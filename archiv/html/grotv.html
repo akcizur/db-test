@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090b" />
+  <meta name="color-scheme" content="dark" />
+  <title>grotv — živá televize</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAACpklEQVR4nOWZPWsUURSGn3TprGwVCwWDoI0gEglYK/kF2whWFlZJYaGxClpZqpjCdBZa2IhudsEkkk3tR9gVAykELdZCE1iyca8MvIPDZT52Zidz7+qBA7Nn78f77Ln3zNwdKG7rwCqj27uSxikEMABmRhhjRmM4AQjsEvAduFyg7zTwrWBf5xDTI4A7h/BOfB4Ib8UPI9B78WlCx0Z8YGdUFvvAnryv2BSe203gN2ASPKj5C2VPupoyoe/exAMRZgQPMvr3wjMzQ3z/bwNMABeAOeAJsAZsAdvAD1WXYVO9pz7bGmNNY85pjomyAU4ArQrXcktzxgEcBxq6bupzKsAk0I4M/h64D1zTDek0cA6YBW4BD4DnEvE1o4ymeVtz2wANXZ+MVp40gFokdiOS3rPAopbA4JAyUYsB+BmzHFMBlhV7qc9HgWeHKNpEfDkGoG61WckC2FDsOnBEv3hVe2EjBuAY8AbYFUzmHugodh64V6F4o7ltgCRLBOgqdkqlr0qAbkYVaigjqQA9xWYrFm80tw3QtKpQIwtgX7FFBwD7MQC/rDa7WQAHir1wAHAQA7BitalnAYTl8qMDgEHCHqjnqUIhQM8TgCTLXEIuvG8JLAQQbmLjySZuW23aWQAulo5JKaOFb2QuvBsDED4ZhL6VBfDZIUCnjAxUeZAxlrfK2APh47QLf1pGBsIDjQuvlbEHJmM6VeGdhCNl7gygA/ZmheI3Uw71uTMQWnAWvgjMA0t6JxYMtqNzQp77RU99djTGusac1xyl/63ig5n/CsCMqQ8CgLceCDEFvWmnZJw81RYiDe/gzu5GdNzO03Ep0nHK8fs2I3+cp+Nr66bh0j5Jy6sinUp/ITfCMvqQ1OAq8Eh/GH3R6d/1Bk3yQFugMdD6ELjyB92A20klFDFWAAAAAElFTkSuQmCC" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090b;
+      --panel: rgba(17, 19, 23, .84);
+      --panel-solid: #14171c;
+      --line: rgba(255,255,255,.10);
+      --line-strong: rgba(255,255,255,.18);
+      --text: #f6f7f9;
+      --muted: #9ba1aa;
+      --soft: #c8cbd0;
+      --accent: #b8e7fa;
+      --accent-ink: #10212a;
+      --green: #6ee7a0;
+      --red: #ff7777;
+      --ease: cubic-bezier(.2,.8,.2,1);
+      font-family: "DM Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text); }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; user-select: none; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .Player { position: fixed; inset: 0; overflow: hidden; isolation: isolate; background: #000; }
+    #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; cursor: pointer; }
+    .SceneShade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.46), transparent 23%, transparent 56%, rgba(0,0,0,.18) 72%, rgba(0,0,0,.78) 100%); opacity: .92; transition: opacity .45s var(--ease); }
+    .Topbar { position: absolute; z-index: 5; inset: max(22px, env(safe-area-inset-top)) 28px auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: opacity .35s var(--ease), transform .4s var(--ease); }
+    .Brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .BrandMark { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 13px; background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.035)); border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.12); }
+    .BrandMark img { width: 24px; height: 24px; object-fit: contain; filter: brightness(0) invert(1); }
+    .BrandName { font-size: 20px; line-height: 1; font-weight: 800; letter-spacing: -.065em; }
+    .BrandDivider { height: 19px; width: 1px; background: rgba(255,255,255,.22); margin: 0 3px 0 5px; }
+    .BrandCaption { color: rgba(255,255,255,.67); font-size: 10px; font-weight: 700; letter-spacing: .16em; white-space: nowrap; }
+    .TopbarRight { display: flex; align-items: center; gap: 10px; }
+    .StatusPill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; color: rgba(255,255,255,.78); background: rgba(10,12,14,.4); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+    .StatusDot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(110,231,160,.85); }
+    .StatusPill[data-state="loading"] .StatusDot { background: #f2cc74; box-shadow: 0 0 12px rgba(242,204,116,.7); animation: pulse 1s ease-in-out infinite; }
+    .StatusPill[data-state="error"] .StatusDot { background: var(--red); box-shadow: 0 0 12px rgba(255,119,119,.7); }
+    .IconButton { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 13px; border: 1px solid var(--line); color: rgba(255,255,255,.88); background: rgba(10,12,14,.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); cursor: pointer; transition: background .2s, border-color .2s, transform .25s var(--ease); }
+    .IconButton:hover { background: rgba(255,255,255,.12); border-color: var(--line-strong); transform: translateY(-1px); }
+    .IconButton svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .LiveInfo { position: absolute; z-index: 2; left: clamp(22px, 5vw, 76px); bottom: clamp(160px, 20vh, 220px); display: flex; align-items: center; gap: 15px; max-width: min(440px, 70vw); pointer-events: none; opacity: 1; transform: translateY(0); transition: opacity .35s var(--ease), transform .4s var(--ease); }
+    .LiveLogo { width: 58px; height: 58px; display: grid; place-items: center; flex: 0 0 auto; padding: 8px; border-radius: 17px; background: rgba(12,14,17,.58); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 35px rgba(0,0,0,.25); }
+    .LiveLogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .LiveText { min-width: 0; text-shadow: 0 2px 16px rgba(0,0,0,.72); }
+    .Eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: rgba(255,255,255,.67); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .LiveTag { display: inline-flex; align-items: center; gap: 5px; color: #fff; }
+    .LiveTag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #ff5858; box-shadow: 0 0 10px rgba(255,88,88,.75); }
+    .LiveTitle { overflow: hidden; color: #fff; font-size: clamp(23px, 3vw, 34px); line-height: 1.08; font-weight: 800; letter-spacing: -.055em; text-overflow: ellipsis; white-space: nowrap; }
+
+    .ControlDockWrap { position: absolute; z-index: 6; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); width: min(1160px, calc(100% - 56px)); transform: translateX(-50%); transition: opacity .35s var(--ease), transform .4s var(--ease); }
+    .ControlDock { min-height: 100px; display: grid; grid-template-columns: minmax(190px, 1fr) auto minmax(260px, 1fr); align-items: center; gap: 22px; padding: 17px 20px; border: 1px solid rgba(255,255,255,.13); border-radius: 25px; background: linear-gradient(145deg, rgba(24,27,32,.88), rgba(12,14,17,.82)); box-shadow: 0 18px 70px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.10); backdrop-filter: blur(26px) saturate(1.25); -webkit-backdrop-filter: blur(26px) saturate(1.25); }
+    .CurrentChannel { min-width: 0; display: flex; align-items: center; gap: 12px; }
+    .CurrentLogo { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; padding: 7px; border: 1px solid rgba(255,255,255,.10); border-radius: 15px; background: rgba(255,255,255,.055); }
+    .CurrentLogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .CurrentMeta { min-width: 0; }
+    .CurrentLabel { margin-bottom: 4px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .CurrentName { overflow: hidden; font-size: 15px; line-height: 1.2; font-weight: 700; letter-spacing: -.025em; white-space: nowrap; text-overflow: ellipsis; }
+    .Transport { display: flex; align-items: center; justify-content: center; gap: 13px; }
+    .ControlButton { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 43px; height: 43px; padding: 0; border: 1px solid rgba(255,255,255,.11); border-radius: 15px; color: rgba(255,255,255,.88); background: rgba(255,255,255,.055); cursor: pointer; transition: transform .22s var(--ease), background .2s, border-color .2s, color .2s; }
+    .ControlButton:hover { transform: translateY(-2px); background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.25); color: #fff; }
+    .ControlButton:active { transform: scale(.96); }
+    .ControlButton svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ControlButton.Primary { width: 58px; height: 58px; border-radius: 19px; color: var(--accent-ink); background: linear-gradient(145deg, #e4f7ff, #a9dced); border-color: rgba(255,255,255,.7); box-shadow: 0 7px 24px rgba(157,220,241,.20), inset 0 1px rgba(255,255,255,.9); }
+    .ControlButton.Primary:hover { background: #f0fbff; box-shadow: 0 10px 32px rgba(157,220,241,.29); }
+    .ControlButton.Primary svg { width: 23px; height: 23px; stroke: none; fill: currentColor; }
+    .DockTools { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .VolumeControl { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0 8px 0 0; }
+    .VolumeControl .ControlButton { width: 38px; height: 38px; border: 0; background: transparent; }
+    .VolumeControl .ControlButton:hover { background: rgba(255,255,255,.10); }
+    .VolumeRange { width: clamp(65px, 8vw, 105px); height: 4px; margin: 0; appearance: none; -webkit-appearance: none; border-radius: 99px; outline: 0; cursor: pointer; background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--volume, 100%), rgba(255,255,255,.2) var(--volume, 100%), rgba(255,255,255,.2) 100%); }
+    .VolumeRange::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #f6fbff; box-shadow: 0 1px 7px rgba(0,0,0,.5), 0 0 0 3px rgba(184,231,250,.12); }
+    .VolumeRange::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #f6fbff; box-shadow: 0 1px 7px rgba(0,0,0,.5); }
+    .ToolDivider { width: 1px; height: 27px; margin: 0 2px; background: rgba(255,255,255,.12); }
+    .ControlHint { position: absolute; left: 50%; bottom: calc(100% + 9px); padding: 5px 8px; border-radius: 7px; color: #e9edf0; background: rgba(8,10,12,.88); border: 1px solid rgba(255,255,255,.1); font-size: 10px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, 4px); transition: opacity .18s, transform .18s; }
+    .ControlButton:hover .ControlHint { opacity: 1; transform: translate(-50%, 0); }
+    .BottomHints { display: flex; justify-content: center; gap: 20px; padding-top: 12px; color: rgba(255,255,255,.42); font-size: 10px; font-weight: 600; letter-spacing: .02em; text-shadow: 0 1px 8px #000; }
+    .BottomHints kbd { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin-right: 4px; border: 1px solid rgba(255,255,255,.18); border-radius: 4px; color: rgba(255,255,255,.72); background: rgba(0,0,0,.28); font: inherit; }
+
+    body.is-idle:not(.is-paused) .Topbar, body.is-idle:not(.is-paused) .ControlDockWrap { opacity: 0; pointer-events: none; transform: translate(-50%, 15px); }
+    body.is-idle:not(.is-paused) .Topbar { transform: translateY(-10px); }
+    body.is-idle:not(.is-paused) .LiveInfo { opacity: 0; transform: translateY(10px); }
+
+    .Loading { position: absolute; z-index: 10; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border: 2px solid rgba(255,255,255,.18); border-top-color: #fff; border-radius: 50%; opacity: 0; pointer-events: none; animation: spin .8s linear infinite; filter: drop-shadow(0 2px 10px rgba(0,0,0,.65)); transition: opacity .2s; }
+    .Loading.show { opacity: 1; }
+    .Toast { position: absolute; z-index: 20; left: 50%; top: max(82px, calc(env(safe-area-inset-top) + 68px)); max-width: calc(100% - 36px); padding: 11px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; color: #fff; background: rgba(26,18,19,.94); box-shadow: 0 12px 40px rgba(0,0,0,.45); font-size: 12px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, -8px); transition: opacity .25s, transform .3s var(--ease); }
+    .Toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .SoundHint { position: absolute; z-index: 4; top: 82px; left: 50%; max-width: calc(100% - 32px); padding: 8px 13px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; color: rgba(255,255,255,.7); background: rgba(10,12,15,.42); backdrop-filter: blur(14px); font-size: 10px; font-weight: 600; white-space: nowrap; opacity: .92; transform: translateX(-50%); transition: opacity .3s; pointer-events: none; }
+    .SoundHint.hidden { opacity: 0; }
+
+    .Overlay { position: fixed; z-index: 30; inset: 0; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(4,5,7,.76); backdrop-filter: blur(22px) saturate(1.08); -webkit-backdrop-filter: blur(22px) saturate(1.08); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s var(--ease), visibility .28s; }
+    .Overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .Panel { width: min(1040px, 100%); max-height: min(820px, 88vh); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 25px; background: linear-gradient(145deg, rgba(27,30,35,.98), rgba(13,15,18,.98)); box-shadow: 0 35px 120px rgba(0,0,0,.65), inset 0 1px rgba(255,255,255,.08); transform: translateY(12px) scale(.985); transition: transform .35s var(--ease); }
+    .Overlay.open .Panel { transform: translateY(0) scale(1); }
+    .PanelHeader { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 25px 18px; }
+    .PanelTitleBlock { min-width: 0; }
+    .PanelEyebrow { margin-bottom: 4px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .PanelTitle { font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.055em; }
+    .PanelCount { margin-left: 9px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .PanelClose { display: inline-grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--soft); background: rgba(255,255,255,.055); cursor: pointer; }
+    .PanelClose:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .PanelClose svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .BrowserTools { display: flex; align-items: center; gap: 15px; padding: 0 25px 17px; }
+    .SearchBox { display: flex; align-items: center; gap: 10px; width: min(340px, 42%); height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.11); border-radius: 12px; background: rgba(0,0,0,.22); color: var(--muted); }
+    .SearchBox svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .SearchBox input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; color: #fff; background: transparent; font-size: 12px; user-select: text; }
+    .SearchBox input::placeholder { color: #818892; }
+    .CategoryFilters { display: flex; align-items: center; gap: 7px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .CategoryFilters::-webkit-scrollbar { display: none; }
+    .FilterChip { flex: 0 0 auto; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; color: #aeb4bd; background: rgba(255,255,255,.035); font-size: 10px; font-weight: 700; cursor: pointer; transition: .2s; }
+    .FilterChip:hover { color: #fff; border-color: rgba(255,255,255,.2); }
+    .FilterChip.active { color: var(--accent-ink); border-color: rgba(207,243,255,.9); background: var(--accent); }
+    .ChannelGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 9px; overflow: auto; min-height: 160px; padding: 4px 25px 22px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+    .ChannelCard { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 76px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.075); border-radius: 15px; color: #fff; background: rgba(255,255,255,.035); text-align: left; cursor: pointer; transition: transform .2s var(--ease), background .2s, border-color .2s, box-shadow .2s; }
+    .ChannelCard:hover, .ChannelCard.focused { z-index: 1; transform: translateY(-2px); border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.09); box-shadow: 0 8px 22px rgba(0,0,0,.2); }
+    .ChannelCard.active { border-color: rgba(184,231,250,.55); background: linear-gradient(120deg, rgba(184,231,250,.12), rgba(255,255,255,.045)); }
+    .ChannelCardLogo { display: grid; place-items: center; width: 49px; height: 49px; flex: 0 0 auto; padding: 7px; border: 1px solid rgba(255,255,255,.075); border-radius: 12px; background: rgba(0,0,0,.22); }
+    .ChannelCardLogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .ChannelCardMeta { min-width: 0; flex: 1; }
+    .ChannelCardName { overflow: hidden; font-size: 12px; font-weight: 700; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+    .ChannelCardCategory { margin-top: 5px; color: #89909a; font-size: 9px; font-weight: 600; }
+    .NowBadge { flex: 0 0 auto; align-self: flex-start; margin-top: 3px; padding: 4px 6px; border-radius: 5px; color: var(--accent); background: rgba(184,231,250,.1); font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+    .EmptyState { grid-column: 1 / -1; padding: 48px 12px; color: var(--muted); text-align: center; font-size: 13px; }
+    .PanelFooter { display: flex; justify-content: space-between; gap: 12px; padding: 13px 25px; border-top: 1px solid rgba(255,255,255,.075); color: #7f8791; font-size: 10px; font-weight: 600; }
+    .PanelFooter kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 5px; color: #c8cdd3; font: inherit; }
+    .HelpPanel { width: min(600px, 100%); }
+    .HelpContent { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 25px 24px; }
+    .HelpItem { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 13px; border: 1px solid rgba(255,255,255,.075); border-radius: 12px; background: rgba(255,255,255,.035); color: #c7cbd1; font-size: 11px; }
+    .HelpItem kbd { flex: 0 0 auto; padding: 5px 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; color: #fff; background: rgba(0,0,0,.2); font: 700 10px "DM Sans", sans-serif; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 50% { opacity: .42; transform: scale(.82); } }
+    @media (max-width: 920px) {
+      .ControlDock { grid-template-columns: minmax(145px, 1fr) auto minmax(205px, 1fr); gap: 12px; padding: 14px; }
+      .DockTools { gap: 5px; }
+      .VolumeRange { width: 66px; }
+      .ChannelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .BottomHints { gap: 12px; }
+    }
+    @media (max-width: 680px) {
+      .Topbar { inset: max(14px, env(safe-area-inset-top)) 15px auto; }
+      .BrandMark { width: 34px; height: 34px; border-radius: 11px; }
+      .BrandName { font-size: 18px; }
+      .BrandCaption, .BrandDivider { display: none; }
+      .StatusPill { height: 31px; font-size: 9px; }
+      .IconButton { width: 35px; height: 35px; }
+      .LiveInfo { left: 18px; bottom: 208px; gap: 10px; max-width: calc(100% - 36px); }
+      .LiveLogo { width: 44px; height: 44px; padding: 6px; border-radius: 13px; }
+      .LiveTitle { font-size: 22px; }
+      .Eyebrow { font-size: 8px; }
+      .ControlDockWrap { width: calc(100% - 20px); bottom: max(10px, env(safe-area-inset-bottom)); }
+      .ControlDock { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "channel tools" "transport transport"; gap: 12px 8px; min-height: 0; padding: 12px; border-radius: 21px; }
+      .CurrentChannel { grid-area: channel; gap: 9px; }
+      .CurrentLogo { width: 38px; height: 38px; padding: 6px; border-radius: 11px; }
+      .CurrentLabel { font-size: 8px; margin-bottom: 2px; }
+      .CurrentName { font-size: 12px; }
+      .DockTools { grid-area: tools; gap: 2px; }
+      .VolumeControl { gap: 2px; padding-right: 1px; }
+      .VolumeControl .ControlButton { width: 34px; height: 34px; }
+      .VolumeRange { width: 58px; }
+      .ToolDivider { height: 22px; margin: 0 2px; }
+      .DockTools > .ControlButton { width: 36px; height: 36px; border-radius: 12px; }
+      .Transport { grid-area: transport; gap: 22px; padding-top: 2px; }
+      .ControlButton { width: 39px; height: 39px; border-radius: 13px; }
+      .ControlButton.Primary { width: 49px; height: 49px; border-radius: 16px; }
+      .BottomHints { display: none; }
+      .SoundHint { top: 62px; font-size: 9px; }
+      .Overlay { align-items: flex-end; padding: 8px; }
+      .Panel { max-height: min(88vh, 760px); border-radius: 21px; }
+      .PanelHeader { padding: 18px 16px 14px; }
+      .PanelTitle { font-size: 22px; }
+      .BrowserTools { display: block; padding: 0 16px 13px; }
+      .SearchBox { width: 100%; margin-bottom: 11px; }
+      .ChannelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 3px 16px 17px; }
+      .ChannelCard { min-height: 68px; gap: 8px; padding: 8px; border-radius: 12px; }
+      .ChannelCardLogo { width: 40px; height: 40px; padding: 5px; border-radius: 10px; }
+      .ChannelCardName { font-size: 11px; }
+      .PanelFooter { padding: 11px 16px; font-size: 9px; }
+      .HelpContent { grid-template-columns: 1fr; padding: 0 16px 18px; }
+    }
+    @media (max-width: 370px) {
+      .StatusPill { display: none; }
+      .VolumeRange { width: 43px; }
+      .DockTools > .ControlButton { width: 33px; }
+      .LiveInfo { bottom: 202px; }
+      .ChannelGrid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="is-paused">
+  <main class="Player" id="player">
+    <video id="video" playsinline webkit-playsinline muted autoplay aria-label="Živý televizní přenos"></video>
+    <div class="SceneShade" aria-hidden="true"></div>
+
+    <header class="Topbar" id="topbar">
+      <div class="Brand" aria-label="grotv">
+        <span class="BrandMark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAACpklEQVR4nOWZPWsUURSGn3TprGwVCwWDoI0gEglYK/kF2whWFlZJYaGxClpZqpjCdBZa2IhudsEkkk3tR9gVAykELdZCE1iyca8MvIPDZT52Zidz7+qBA7Nn78f77Ln3zNwdKG7rwCqj27uSxikEMABmRhhjRmM4AQjsEvAduFyg7zTwrWBf5xDTI4A7h/BOfB4Ib8UPI9B78WlCx0Z8YGdUFvvAnryv2BSe203gN2ASPKj5C2VPupoyoe/exAMRZgQPMvr3wjMzQ3z/bwNMABeAOeAJsAZsAdvAD1WXYVO9pz7bGmNNY85pjomyAU4ArQrXcktzxgEcBxq6bupzKsAk0I4M/h64D1zTDek0cA6YBW4BD4DnEvE1o4ymeVtz2wANXZ+MVp40gFokdiOS3rPAopbA4JAyUYsB+BmzHFMBlhV7qc9HgWeHKNpEfDkGoG61WckC2FDsOnBEv3hVe2EjBuAY8AbYFUzmHugodh64V6F4o7ltgCRLBOgqdkqlr0qAbkYVaigjqQA9xWYrFm80tw3QtKpQIwtgX7FFBwD7MQC/rDa7WQAHir1wAHAQA7BitalnAYTl8qMDgEHCHqjnqUIhQM8TgCTLXEIuvG8JLAQQbmLjySZuW23aWQAulo5JKaOFb2QuvBsDED4ZhL6VBfDZIUCnjAxUeZAxlrfK2APh47QLf1pGBsIDjQuvlbEHJmM6VeGdhCNl7gygA/ZmheI3Uw71uTMQWnAWvgjMA0t6JxYMtqNzQp77RU99djTGusac1xyl/63ig5n/CsCMqQ8CgLceCDEFvWmnZJw81RYiDe/gzu5GdNzO03Ep0nHK8fs2I3+cp+Nr66bh0j5Jy6sinUp/ITfCMvqQ1OAq8Eh/GH3R6d/1Bk3yQFugMdD6ELjyB92A20klFDFWAAAAAElFTkSuQmCC" alt="" /></span>
+        <span class="BrandName">grotv</span>
+        <span class="BrandDivider"></span>
+        <span class="BrandCaption">LIVE TELEVIZE</span>
+      </div>
+      <div class="TopbarRight">
+        <div class="StatusPill" id="statusPill" data-state="loading"><span class="StatusDot"></span><span id="statusText">PŘIPOJOVÁNÍ</span></div>
+        <button class="IconButton" id="helpBtn" type="button" aria-label="Nápověda a klávesové zkratky" title="Nápověda (?)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1.1-1.9 1.4-1.9 3"></path><path d="M12 17.2h.01"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="LiveInfo" id="liveInfo" aria-live="polite">
+      <div class="LiveLogo"><img id="liveLogo" src="" alt="" /></div>
+      <div class="LiveText"><div class="Eyebrow"><span class="LiveTag">ŽIVĚ</span><span id="liveCategory">TELEVIZE</span></div><div class="LiveTitle" id="liveTitle">Načítání kanálu</div></div>
+    </section>
+
+    <footer class="ControlDockWrap" id="controlDockWrap">
+      <div class="ControlDock">
+        <div class="CurrentChannel">
+          <div class="CurrentLogo"><img id="currentLogo" src="" alt="" /></div>
+          <div class="CurrentMeta"><div class="CurrentLabel">Právě sledujete</div><div class="CurrentName" id="currentName">Načítání…</div></div>
+        </div>
+
+        <div class="Transport" aria-label="Ovládání přehrávání">
+          <button class="ControlButton" id="previousBtn" type="button" aria-label="Předchozí kanál" title="Předchozí kanál (←)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"></path><path d="m19 5-10 7 10 7z"></path></svg><span class="ControlHint">Předchozí kanál</span>
+          </button>
+          <button class="ControlButton Primary" id="playBtn" type="button" aria-label="Pozastavit" title="Přehrát / pozastavit (mezerník)">
+            <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+          </button>
+          <button class="ControlButton" id="nextBtn" type="button" aria-label="Další kanál" title="Další kanál (→)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"></path><path d="m5 5 10 7-10 7z"></path></svg><span class="ControlHint">Další kanál</span>
+          </button>
+        </div>
+
+        <div class="DockTools">
+          <div class="VolumeControl" aria-label="Ovládání hlasitosti">
+            <button class="ControlButton" id="muteBtn" type="button" aria-label="Zapnout zvuk" title="Zvuk (M)">
+              <svg id="volumeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M18.5 6.5a9 9 0 0 1 0 11"></path></svg>
+            </button>
+            <input class="VolumeRange" id="volumeSlider" type="range" min="0" max="100" value="80" aria-label="Hlasitost" style="--volume:80%" />
+          </div>
+          <span class="ToolDivider" aria-hidden="true"></span>
+          <button class="ControlButton" id="channelsBtn" type="button" aria-label="Otevřít seznam kanálů" title="Kanály (G)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span class="ControlHint">Výběr kanálu</span>
+          </button>
+          <button class="ControlButton" id="fullscreenBtn" type="button" aria-label="Celá obrazovka" title="Celá obrazovka (F)">
+            <svg id="fullscreenIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg><span class="ControlHint">Celá obrazovka</span>
+          </button>
+        </div>
+      </div>
+      <div class="BottomHints" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> kanály</span><span><kbd>↑</kbd><kbd>↓</kbd> hlasitost</span><span><kbd>G</kbd> seznam kanálů</span><span><kbd>M</kbd> zvuk</span><span><kbd>F</kbd> fullscreen</span></div>
+    </footer>
+
+    <div class="Loading" id="loading" aria-hidden="true"></div>
+    <div class="Toast" id="toast" role="alert" aria-live="assertive"></div>
+    <div class="SoundHint" id="soundHint">Zvuk zapnete tlačítkem hlasitosti nebo klávesou M</div>
+  </main>
+
+  <section class="Overlay" id="channelOverlay" aria-hidden="true">
+    <div class="Panel" role="dialog" aria-modal="true" aria-labelledby="channelPanelTitle">
+      <header class="PanelHeader">
+        <div class="PanelTitleBlock"><div class="PanelEyebrow">grotv · živé vysílání</div><div class="PanelTitle" id="channelPanelTitle">Vyberte kanál <span class="PanelCount" id="channelCount">26 kanálů</span></div></div>
+        <button class="PanelClose" id="closeChannelsBtn" type="button" aria-label="Zavřít seznam kanálů"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"></path></svg></button>
+      </header>
+      <div class="BrowserTools">
+        <label class="SearchBox">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="channelSearch" type="search" autocomplete="off" placeholder="Hledat kanál…" aria-label="Hledat kanál" />
+        </label>
+        <div class="CategoryFilters" id="categoryFilters" aria-label="Kategorie kanálů"></div>
+      </div>
+      <div class="ChannelGrid" id="channelGrid" role="listbox" aria-label="Dostupné televizní kanály"></div>
+      <footer class="PanelFooter"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> pohyb · <kbd>Enter</kbd> vybrat</span><span><kbd>Esc</kbd> zavřít</span></footer>
+    </div>
+  </section>
+
+  <section class="Overlay" id="helpOverlay" aria-hidden="true">
+    <div class="Panel HelpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <header class="PanelHeader"><div class="PanelTitleBlock"><div class="PanelEyebrow">rychlé ovládání</div><div class="PanelTitle" id="helpTitle">Klávesové zkratky</div></div><button class="PanelClose" id="closeHelpBtn" type="button" aria-label="Zavřít nápovědu"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"></path></svg></button></header>
+      <div class="HelpContent">
+        <div class="HelpItem"><span>Přehrát / pozastavit</span><kbd>Mezerník · K</kbd></div>
+        <div class="HelpItem"><span>Předchozí / další kanál</span><kbd>← / →</kbd></div>
+        <div class="HelpItem"><span>Zvýšit / snížit hlasitost</span><kbd>↑ / ↓</kbd></div>
+        <div class="HelpItem"><span>Seznam kanálů</span><kbd>G</kbd></div>
+        <div class="HelpItem"><span>Zapnout / vypnout zvuk</span><kbd>M</kbd></div>
+        <div class="HelpItem"><span>Celá obrazovka</span><kbd>F</kbd></div>
+        <div class="HelpItem"><span>První / poslední kanál</span><kbd>Home / End</kbd></div>
+        <div class="HelpItem"><span>Vyhledávání kanálů</span><kbd>/</kbd></div>
+        <div class="HelpItem"><span>Další / předchozí kanál</span><kbd>Page ↓ / ↑</kbd></div>
+        <div class="HelpItem"><span>Zavřít okno</span><kbd>Esc</kbd></div>
+      </div>
+      <footer class="PanelFooter"><span>Na dotykové obrazovce přejeďte po videu do stran pro změnu kanálu.</span><span><kbd>?</kbd> nápověda</span></footer>
+    </div>
+  </section>
+
+  <script>
+    const streams = [
+
+      { name: "ČT1", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/ct1.png", url: "http://88.212.15.47/live/test_ct1_25p/playlist.m3u8" },
+      { name: "ČT2", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/ct2.png", url: "http://88.212.15.47/live/test_ct2_25p/playlist.m3u8" },
+      { name: "ČT24", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/ct24.png", url: "http://88.212.15.47/live/ct24_avc_25p/playlist.m3u8" },
+      { name: "ČT Sport", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/ctsport.png", url: "http://88.212.15.47/live/test_ct_sport_hevc_25p/playlist.m3u8" },
+      { name: "TV Nova", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/nova.png", url: "http://88.212.15.47/live/nova_avc_25p/playlist.m3u8" },
+      { name: "Nova Cinema", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/novacinema.png", url: "http://88.212.15.47/live/nova_cinema_avc_25p/playlist.m3u8" },
+      { name: "Nova Fun", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/novafun.png", url: "http://88.212.15.47/live/nova_fun_avc_25p/playlist.m3u8" },
+      { name: "Nova Action", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/novaaction.png", url: "http://88.212.15.47/live/nova_action_avc_25p/playlist.m3u8" },
+      { name: "Nova Gold", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/novagold.png", url: "http://88.212.15.47/live/nova_gold_avc_25p/playlist.m3u8" },
+      { name: "Nova Lady", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/novalady.png", url: "http://88.212.15.47/live/test_nova_lady_hevc_25p/playlist.m3u8" },
+      { name: "Prima", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/prima.png", url: "http://88.212.15.47/live/prima_avc_25p/playlist.m3u8" },
+      { name: "Prima COOL", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/primacool.png", url: "http://88.212.15.47/live/prima_cool_cz_hevc/index.m3u8" },
+      { name: "Prima KRIMI", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/primakrimi.png", url: "http://88.212.15.47/live/test_prima_krimi_hevc/playlist.m3u8" },
+      { name: "Prima LOVE", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/primalove.png", url: "http://88.212.15.47/live/test_prima_love_hevc/playlist.m3u8" },
+      { name: "Prima ZOOM", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/primazoom.png", url: "http://88.212.15.47/live/test_prima_zoom_hevc/playlist.m3u8" },
+      { name: "Prima Show", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/primashow.png", url: "http://88.212.15.47/live/prima_show_25p/playlist.m3u8" },
+      { name: "CNN Prima News", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/cnnprimanews.png", url: "http://88.212.15.47/live/test_cnn_pirma_news/playlist.m3u8" },
+      { name: "AMC", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/amc.png", url: "http://88.212.15.47/live/test_amc_25p/playlist.m3u8" },
+      { name: "AXN", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/axn.png", url: "http://88.212.15.47/live/test_axn/playlist.m3u8" },
+      { name: "Cinemax", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/cinemax.png", url: "http://88.212.15.47/live/test_cinemax_hd_hevc/playlist.m3u8" },
+      { name: "Cinemax 2", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/cinemax2.png", url: "http://88.212.15.47/live/test_cinemax2_hd_hevc/playlist.m3u8" },
+      { name: "Film+", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/filmplus.png", url: "http://88.212.15.47/live/test_film_plus_25p/playlist.m3u8" },
+      { name: "Filmbox", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/filmbox.png", url: "http://88.212.15.47/live/test_filmbox/playlist.m3u8" },
+      { name: "HBO", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/hbo.png", url: "http://88.212.15.47/live/test_hbo_hd_hevc/playlist.m3u8" },
+      { name: "HBO 2", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/hbo2.png", url: "http://88.212.15.47/live/test_hbo2_hd_hevc/playlist.m3u8" },
+      { name: "HBO 3", logo: "https://raw.githubusercontent.com/MarhyCZ/picons/refs/heads/master/640/hbo3.png", url: "http://88.212.15.47/live/test_hbo3_hd_hevc/playlist.m3u8" },
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const video = $('video');
+    const channelGrid = $('channelGrid');
+    const channelOverlay = $('channelOverlay');
+    const helpOverlay = $('helpOverlay');
+    const loadingEl = $('loading');
+    const toastEl = $('toast');
+    const statusPill = $('statusPill');
+    const statusText = $('statusText');
+    const volumeSlider = $('volumeSlider');
+    const soundHint = $('soundHint');
+
+    let activeIndex = 0;
+    let focusIndex = 0;
+    let visibleIndices = streams.map((_, i) => i);
+    let activeCategory = 'Vše';
+    let hls = null;
+    let currentLoadId = 0;
+    let retryCount = 0;
+    let idleTimer = null;
+    let toastTimer = null;
+    let clickTimer = null;
+    let gestureStart = null;
+    let ignoreNextClickUntil = 0;
+    let lastNonZeroVolume = 0.8;
+    let pendingSoundHint = true;
+
+    const categoryOrder = ['Vše', 'Veřejnoprávní', 'Zpravodajství', 'Sport', 'Zábava', 'Filmy'];
+    function categoryFor(name) {
+      if (/ČT1|ČT2/.test(name)) return 'Veřejnoprávní';
+      if (/ČT24|CNN/.test(name)) return 'Zpravodajství';
+      if (/Sport/.test(name)) return 'Sport';
+      if (/Cinema|Action|KRIMI|AMC|AXN|Cinemax|Film\+|Filmbox|HBO/.test(name)) return 'Filmy';
+      return 'Zábava';
+    }
+    streams.forEach((stream, index) => { stream.category = categoryFor(stream.name); stream.index = index; });
+
+    function setLoading(on) { loadingEl.classList.toggle('show', Boolean(on)); }
+    function setStatus(state, label) { statusPill.dataset.state = state; statusText.textContent = label; }
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+    }
+    function setVolumeSlider(value) {
+      const rounded = Math.round(value * 100);
+      volumeSlider.value = String(rounded);
+      volumeSlider.style.setProperty('--volume', `${rounded}%`);
+    }
+    function restoreVolume() {
+      try {
+        const saved = Number(localStorage.getItem('grotv.volume'));
+        if (Number.isFinite(saved) && saved >= 0 && saved <= 1) {
+          video.volume = saved;
+          lastNonZeroVolume = saved > 0 ? saved : 0.8;
+        } else video.volume = 0.8;
+      } catch (_) { video.volume = 0.8; }
+      // Autoplay starts muted; sound is enabled only after an explicit user action.
+      video.muted = true;
+      setVolumeSlider(video.volume);
+      updateVolumeIcon();
+    }
+    function persistVolume() {
+      try { localStorage.setItem('grotv.volume', String(video.volume)); } catch (_) {}
+    }
+    function updateVolumeIcon() {
+      const icon = $('volumeIcon');
+      const silent = video.muted || video.volume === 0;
+      icon.innerHTML = silent
+        ? '<path d="M4 10v4h4l5 4V6l-5 4z"></path><path d="m17 9 5 6m0-6-5 6"></path>'
+        : video.volume < .5
+          ? '<path d="M4 10v4h4l5 4V6l-5 4z"></path><path d="M16 9a5 5 0 0 1 0 6"></path>'
+          : '<path d="M4 10v4h4l5 4V6l-5 4z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M18.5 6.5a9 9 0 0 1 0 11"></path>';
+      $('muteBtn').setAttribute('aria-label', silent ? 'Zapnout zvuk' : 'Vypnout zvuk');
+      $('muteBtn').title = silent ? 'Zapnout zvuk (M)' : 'Vypnout zvuk (M)';
+    }
+    function toggleMute() {
+      if (video.muted || video.volume === 0) {
+        if (video.volume === 0) video.volume = lastNonZeroVolume || 0.8;
+        video.muted = false;
+        pendingSoundHint = false;
+        soundHint.classList.add('hidden');
+      } else video.muted = true;
+      setVolumeSlider(video.volume);
+      updateVolumeIcon();
+      persistVolume();
+      wakeControls();
+    }
+    function changeVolume(delta) {
+      const next = Math.max(0, Math.min(1, video.volume + delta));
+      video.volume = next;
+      if (next > 0) { lastNonZeroVolume = next; video.muted = false; pendingSoundHint = false; soundHint.classList.add('hidden'); }
+      else video.muted = true;
+      setVolumeSlider(next);
+      updateVolumeIcon();
+      persistVolume();
+      wakeControls();
+    }
+    volumeSlider.addEventListener('input', () => {
+      const value = Number(volumeSlider.value) / 100;
+      video.volume = value;
+      video.muted = value === 0;
+      if (value > 0) { lastNonZeroVolume = value; pendingSoundHint = false; soundHint.classList.add('hidden'); }
+      updateVolumeIcon();
+      persistVolume();
+      wakeControls();
+    });
+    $('muteBtn').addEventListener('click', toggleMute);
+    video.addEventListener('volumechange', () => { setVolumeSlider(video.volume); updateVolumeIcon(); });
+
+    function destroyHls() {
+      if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
+    }
+    function loadStream(url, channelName) {
+      const loadId = ++currentLoadId;
+      retryCount = 0;
+      setLoading(true);
+      setStatus('loading', 'NAČÍTÁNÍ');
+      destroyHls();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+
+      const nativeHls = video.canPlayType('application/vnd.apple.mpegurl');
+      if (window.Hls && Hls.isSupported()) {
+        const instance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30, maxBufferLength: 30, manifestLoadingTimeOut: 15000, fragLoadingTimeOut: 20000 });
+        hls = instance;
+        instance.loadSource(url);
+        instance.attachMedia(video);
+        instance.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (loadId !== currentLoadId) return;
+          video.play().catch(() => { setLoading(false); setStatus('ready', 'PŘIPRAVENO'); });
+        });
+        instance.on(Hls.Events.ERROR, (_event, data) => {
+          if (loadId !== currentLoadId || !data || !data.fatal) return;
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && retryCount < 2) {
+            retryCount++;
+            try { instance.startLoad(); return; } catch (_) {}
+          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && retryCount < 3) {
+            retryCount++;
+            try { instance.recoverMediaError(); return; } catch (_) {}
+          }
+          destroyHls();
+          setLoading(false);
+          setStatus('error', 'CHYBA PŘENOSU');
+          showToast(`Kanál „${channelName}“ se nepodařilo načíst.`);
+        });
+      } else if (nativeHls) {
+        video.src = url;
+        video.load();
+        video.play().catch(() => { setLoading(false); setStatus('ready', 'PŘIPRAVENO'); });
+      } else {
+        setLoading(false);
+        setStatus('error', 'NEPODPOROVÁNO');
+        showToast('Tento prohlížeč nepodporuje HLS přehrávání.');
+      }
+    }
+
+    function selectChannel(index, options = {}) {
+      if (!Number.isFinite(index)) return;
+      index = (index + streams.length) % streams.length;
+      activeIndex = index;
+      focusIndex = index;
+      const stream = streams[index];
+      $('liveLogo').src = stream.logo;
+      $('currentLogo').src = stream.logo;
+      $('liveTitle').textContent = stream.name;
+      $('currentName').textContent = stream.name;
+      $('liveCategory').textContent = stream.category;
+      document.querySelectorAll('.ChannelCard').forEach((card) => {
+        const active = Number(card.dataset.index) === index;
+        card.classList.toggle('active', active);
+        card.setAttribute('aria-selected', String(active));
+      });
+      loadStream(stream.url, stream.name);
+      wakeControls();
+      if (options.closeBrowser) closeChannels();
+    }
+    function stepChannel(amount) { selectChannel(activeIndex + amount); }
+
+    function renderFilters() {
+      const host = $('categoryFilters');
+      host.replaceChildren();
+      categoryOrder.forEach((category) => {
+        const count = category === 'Vše' ? streams.length : streams.filter((s) => s.category === category).length;
+        if (!count) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `FilterChip${category === activeCategory ? ' active' : ''}`;
+        button.textContent = category;
+        button.setAttribute('aria-pressed', String(category === activeCategory));
+        button.addEventListener('click', () => { activeCategory = category; filterChannels(); });
+        host.appendChild(button);
+      });
+    }
+    function renderChannels() {
+      channelGrid.replaceChildren();
+      streams.forEach((stream, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `ChannelCard${index === activeIndex ? ' active' : ''}`;
+        card.dataset.index = String(index);
+        card.setAttribute('role', 'option');
+        card.setAttribute('aria-selected', String(index === activeIndex));
+        card.setAttribute('aria-label', `${stream.name}, ${stream.category}`);
+        const logoWrap = document.createElement('span');
+        logoWrap.className = 'ChannelCardLogo';
+        const logo = document.createElement('img');
+        logo.src = stream.logo;
+        logo.alt = '';
+        logo.loading = 'lazy';
+        logoWrap.appendChild(logo);
+        const meta = document.createElement('span');
+        meta.className = 'ChannelCardMeta';
+        const name = document.createElement('span');
+        name.className = 'ChannelCardName';
+        name.textContent = stream.name;
+        const category = document.createElement('span');
+        category.className = 'ChannelCardCategory';
+        category.textContent = stream.category;
+        meta.append(name, category);
+        card.append(logoWrap, meta);
+        if (index === activeIndex) {
+          const badge = document.createElement('span');
+          badge.className = 'NowBadge';
+          badge.textContent = 'SLEDUJETE';
+          card.appendChild(badge);
+        }
+        card.addEventListener('click', () => { selectChannel(index); closeChannels(); });
+        card.addEventListener('mouseenter', () => setFocusedChannel(index, false));
+        channelGrid.appendChild(card);
+      });
+      $('channelCount').textContent = `${streams.length} kanálů`;
+      renderFilters();
+      filterChannels();
+    }
+    function filterChannels() {
+      const query = $('channelSearch').value.trim().toLocaleLowerCase('cs');
+      visibleIndices = [];
+      channelGrid.querySelectorAll('.ChannelCard').forEach((card) => {
+        const index = Number(card.dataset.index);
+        const stream = streams[index];
+        const visible = (activeCategory === 'Vše' || stream.category === activeCategory) && (!query || stream.name.toLocaleLowerCase('cs').includes(query) || stream.category.toLocaleLowerCase('cs').includes(query));
+        card.hidden = !visible;
+        if (visible) visibleIndices.push(index);
+      });
+      $('categoryFilters').querySelectorAll('.FilterChip').forEach((chip) => {
+        const active = chip.textContent === activeCategory;
+        chip.classList.toggle('active', active);
+        chip.setAttribute('aria-pressed', String(active));
+      });
+      if (!visibleIndices.includes(focusIndex)) focusIndex = visibleIndices.includes(activeIndex) ? activeIndex : (visibleIndices[0] ?? 0);
+      const empty = channelGrid.querySelector('.EmptyState');
+      if (!visibleIndices.length && !empty) {
+        const state = document.createElement('div'); state.className = 'EmptyState'; state.textContent = 'Tomuto hledání neodpovídá žádný kanál.'; channelGrid.appendChild(state);
+      } else if (visibleIndices.length && empty) empty.remove();
+      updateFocusedCard(false);
+    }
+    function setFocusedChannel(index, scroll = true) {
+      if (!visibleIndices.includes(index)) return;
+      focusIndex = index;
+      updateFocusedCard(scroll);
+    }
+    function updateFocusedCard(scroll = true) {
+      const card = channelGrid.querySelector(`.ChannelCard[data-index="${focusIndex}"]`);
+      channelGrid.querySelectorAll('.ChannelCard').forEach((item) => item.classList.toggle('focused', Number(item.dataset.index) === focusIndex));
+      if (scroll && card) card.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    }
+    function moveBrowserFocus(key) {
+      if (!visibleIndices.length) return;
+      const columns = Math.max(1, getComputedStyle(channelGrid).gridTemplateColumns.split(' ').length);
+      let pos = visibleIndices.indexOf(focusIndex);
+      if (pos < 0) pos = 0;
+      if (key === 'ArrowRight') pos = (pos + 1) % visibleIndices.length;
+      if (key === 'ArrowLeft') pos = (pos - 1 + visibleIndices.length) % visibleIndices.length;
+      if (key === 'ArrowDown') pos = Math.min(visibleIndices.length - 1, pos + columns);
+      if (key === 'ArrowUp') pos = Math.max(0, pos - columns);
+      setFocusedChannel(visibleIndices[pos]);
+    }
+    function openChannels() {
+      closeHelp();
+      $('channelSearch').value = '';
+      activeCategory = 'Vše';
+      filterChannels();
+      focusIndex = activeIndex;
+      channelOverlay.classList.add('open');
+      channelOverlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('overlay-open');
+      wakeControls();
+      updateFocusedCard(true);
+      $('channelSearch').focus({ preventScroll: true });
+    }
+    function closeChannels() {
+      channelOverlay.classList.remove('open');
+      channelOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('overlay-open');
+      $('channelsBtn').focus({ preventScroll: true });
+      wakeControls();
+    }
+    function toggleChannels() { channelOverlay.classList.contains('open') ? closeChannels() : openChannels(); }
+    $('channelSearch').addEventListener('input', filterChannels);
+    $('closeChannelsBtn').addEventListener('click', closeChannels);
+    channelOverlay.addEventListener('click', (event) => { if (event.target === channelOverlay) closeChannels(); });
+
+    function openHelp() {
+      closeChannels();
+      helpOverlay.classList.add('open');
+      helpOverlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('overlay-open');
+      $('closeHelpBtn').focus({ preventScroll: true });
+      wakeControls();
+    }
+    function closeHelp() {
+      helpOverlay.classList.remove('open');
+      helpOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('overlay-open');
+    }
+    $('helpBtn').addEventListener('click', openHelp);
+    $('closeHelpBtn').addEventListener('click', closeHelp);
+    helpOverlay.addEventListener('click', (event) => { if (event.target === helpOverlay) closeHelp(); });
+
+    function updatePlayButton() {
+      const playing = !video.paused && !video.ended;
+      $('playIcon').innerHTML = playing ? '<rect x="6" y="5" width="4.5" height="14" rx="1"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1"></rect>' : '<path d="M8 5v14l11-7z"></path>';
+      $('playBtn').setAttribute('aria-label', playing ? 'Pozastavit' : 'Přehrát');
+      $('playBtn').title = playing ? 'Pozastavit (mezerník)' : 'Přehrát (mezerník)';
+    }
+    function togglePlay() {
+      if (video.paused || video.ended) video.play().catch(() => showToast('Přehrávání se nepodařilo spustit. Zkuste vybrat kanál znovu.'));
+      else video.pause();
+      wakeControls();
+    }
+    $('playBtn').addEventListener('click', togglePlay);
+    $('previousBtn').addEventListener('click', () => stepChannel(-1));
+    $('nextBtn').addEventListener('click', () => stepChannel(1));
+    $('channelsBtn').addEventListener('click', toggleChannels);
+
+    video.addEventListener('play', () => { document.body.classList.remove('is-paused'); updatePlayButton(); setStatus('live', 'ŽIVÉ VYSÍLÁNÍ'); wakeControls(); });
+    video.addEventListener('pause', () => { document.body.classList.add('is-paused'); updatePlayButton(); });
+    video.addEventListener('playing', () => { setLoading(false); setStatus('live', 'ŽIVÉ VYSÍLÁNÍ'); });
+    video.addEventListener('canplay', () => setLoading(false));
+    video.addEventListener('waiting', () => { setLoading(true); setStatus('loading', 'BUFFERING'); });
+    video.addEventListener('error', () => {
+      if (hls || !video.currentSrc) return;
+      setLoading(false); setStatus('error', 'CHYBA PŘENOSU'); showToast('Přenos se přerušil nebo není dostupný.');
+    });
+
+    function getFullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function updateFullscreenButton() {
+      const full = Boolean(getFullscreenElement());
+      $('fullscreenBtn').setAttribute('aria-label', full ? 'Ukončit celou obrazovku' : 'Celá obrazovka');
+      $('fullscreenBtn').title = full ? 'Ukončit celou obrazovku (F)' : 'Celá obrazovka (F)';
+      $('fullscreenIcon').innerHTML = full
+        ? '<path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5"></path>'
+        : '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"></path>';
+    }
+    async function toggleFullscreen() {
+      try {
+        if (!getFullscreenElement()) {
+          const request = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+          if (request) await request.call(document.documentElement);
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) await exit.call(document);
+        }
+      } catch (_) { showToast('Celou obrazovku tento prohlížeč nepovolil.'); }
+      updateFullscreenButton();
+      wakeControls();
+    }
+    $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+    function wakeControls() {
+      document.body.classList.remove('is-idle');
+      clearTimeout(idleTimer);
+      if (document.body.classList.contains('overlay-open') || video.paused) return;
+      idleTimer = setTimeout(() => document.body.classList.add('is-idle'), 3600);
+    }
+    document.addEventListener('pointermove', wakeControls, { passive: true });
+    document.addEventListener('pointerdown', wakeControls, { passive: true });
+    document.addEventListener('keydown', wakeControls);
+
+    // Tap/click toggles playback; double-click toggles fullscreen.
+    video.addEventListener('click', () => {
+      if (Date.now() < ignoreNextClickUntil) return;
+      if (clickTimer) return;
+      clickTimer = setTimeout(() => { clickTimer = null; togglePlay(); }, 220);
+    });
+    video.addEventListener('dblclick', (event) => {
+      event.preventDefault();
+      clearTimeout(clickTimer); clickTimer = null;
+      toggleFullscreen();
+    });
+    video.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch') gestureStart = { x: event.clientX, y: event.clientY };
+    }, { passive: true });
+    video.addEventListener('pointerup', (event) => {
+      if (!gestureStart || event.pointerType !== 'touch') return;
+      const dx = event.clientX - gestureStart.x;
+      const dy = event.clientY - gestureStart.y;
+      gestureStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 55) return;
+      ignoreNextClickUntil = Date.now() + 500;
+      if (Math.abs(dx) > Math.abs(dy)) stepChannel(dx < 0 ? 1 : -1);
+      else changeVolume(dy < 0 ? .06 : -.06);
+    }, { passive: true });
+    video.addEventListener('pointercancel', () => { gestureStart = null; });
+
+    function isTypingTarget(target) { return target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable); }
+    window.addEventListener('keydown', (event) => {
+      const key = event.key;
+      const isChannelOpen = channelOverlay.classList.contains('open');
+      const isHelpOpen = helpOverlay.classList.contains('open');
+      if (key === 'Escape') {
+        if (isChannelOpen) { event.preventDefault(); closeChannels(); return; }
+        if (isHelpOpen) { event.preventDefault(); closeHelp(); return; }
+        if (getFullscreenElement()) { event.preventDefault(); toggleFullscreen(); }
+        return;
+      }
+      if (isHelpOpen) return;
+      if (isChannelOpen) {
+        const searchHasFocus = document.activeElement === $('channelSearch');
+        if (key === 'ArrowUp' || key === 'ArrowDown' || (!searchHasFocus && (key === 'ArrowRight' || key === 'ArrowLeft'))) {
+          event.preventDefault(); moveBrowserFocus(key); return;
+        }
+        if (key === 'Enter') {
+          if (visibleIndices.includes(focusIndex)) { event.preventDefault(); selectChannel(focusIndex); closeChannels(); }
+          return;
+        }
+        if (key === 'Tab') return;
+        if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && document.activeElement !== $('channelSearch')) {
+          $('channelSearch').focus();
+          $('channelSearch').value += key;
+          filterChannels();
+          event.preventDefault();
+        }
+        return;
+      }
+      if (isTypingTarget(event.target)) return;
+      const lower = key.toLowerCase();
+      if (key === ' ' || lower === 'k') { event.preventDefault(); togglePlay(); }
+      else if (key === 'ArrowRight' || key === 'PageDown') { event.preventDefault(); stepChannel(1); }
+      else if (key === 'ArrowLeft' || key === 'PageUp') { event.preventDefault(); stepChannel(-1); }
+      else if (key === 'ArrowUp' || key === '+') { event.preventDefault(); changeVolume(.05); }
+      else if (key === 'ArrowDown' || key === '-') { event.preventDefault(); changeVolume(-.05); }
+      else if (lower === 'g' || lower === 'c') { event.preventDefault(); openChannels(); }
+      else if (lower === 'm') { event.preventDefault(); toggleMute(); }
+      else if (lower === 'f') { event.preventDefault(); toggleFullscreen(); }
+      else if (key === 'Home') { event.preventDefault(); selectChannel(0); }
+      else if (key === 'End') { event.preventDefault(); selectChannel(streams.length - 1); }
+      else if (key === '?') { event.preventDefault(); openHelp(); }
+      else if (key === '/') { event.preventDefault(); openChannels(); }
+    });
+
+    // Mouse wheel adjusts volume; Shift + wheel changes channels.
+    document.addEventListener('wheel', (event) => {
+      if (channelOverlay.classList.contains('open') || helpOverlay.classList.contains('open')) return;
+      if (event.target.closest('.ControlDock') || event.target.closest('.Topbar')) return;
+      if (event.shiftKey) stepChannel(event.deltaY > 0 ? 1 : -1);
+      else changeVolume(event.deltaY < 0 ? .03 : -.03);
+    }, { passive: true });
+
+    // Warm-cache channel artwork so changing channels feels immediate.
+    streams.forEach((stream) => { const image = new Image(); image.src = stream.logo; });
+    restoreVolume();
+    renderChannels();
+    selectChannel(0);
+    updatePlayButton();
+    updateFullscreenButton();
+    wakeControls();
+    setTimeout(() => { if (pendingSoundHint) soundHint.classList.remove('hidden'); }, 1800);
+  </script>
+</body>
+</html>

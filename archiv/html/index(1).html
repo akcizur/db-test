@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="Acme API v1 documentation demo">
+  <title>Acme API — Documentation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0a;
+      --surface: #101010;
+      --surface-2: #141414;
+      --surface-3: #191919;
+      --line: #222;
+      --line-2: #2c2c2c;
+      --text: #f5f5f5;
+      --body: #a1a1aa;
+      --muted: #71717a;
+      --green: #4ade80;
+      --green-bg: #062c18;
+      --green-line: #14532d;
+      --blue: #7dd3fc;
+      --yellow: #fbbf24;
+      --purple: #c4b5fd;
+      --header-h: 58px;
+      --left-w: 258px;
+      --right-w: 226px;
+      --content-w: 760px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 24px); background: var(--bg); }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--bg); color: var(--body); font-size: 14px; line-height: 1.6; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    ::selection { background: #303030; color: white; }
+    :focus-visible { outline: 2px solid #e5e5e5; outline-offset: 3px; }
+    .mono, code, pre, kbd { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+    /* Header */
+    .topbar { position: sticky; top: 0; z-index: 50; height: var(--header-h); border-bottom: 1px solid var(--line); background: rgba(10,10,10,.88); backdrop-filter: blur(18px); }
+    .topbar-inner { max-width: 1440px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 22px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--text); font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
+    .brand-mark { width: 30px; height: 30px; border: 1px solid #333; border-radius: 8px; display: grid; place-items: center; background: #171717; color: white; }
+    .brand-mark svg { width: 16px; height: 16px; }
+    .version { padding: 1px 7px; border: 1px solid var(--line-2); border-radius: 99px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .top-links { display: flex; align-items: center; gap: 4px; }
+    .top-link { padding: 6px 11px; border-radius: 99px; color: var(--body); font-size: 12px; transition: .18s ease; }
+    .top-link:hover { color: var(--text); background: #171717; }
+    .top-link.active { background: #252525; color: var(--text); font-weight: 550; }
+    .top-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+    .search-wrap { position: relative; width: min(270px, 24vw); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+    .search-input { width: 100%; height: 34px; padding: 0 34px 0 34px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #111; color: var(--text); font-size: 12px; transition: border .18s ease, box-shadow .18s ease; }
+    .search-input::placeholder { color: #696970; }
+    .search-input:focus { border-color: #494949; box-shadow: 0 0 0 3px rgba(255,255,255,.035); }
+    .search-key { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 1px solid #303030; border-radius: 5px; padding: 0 5px; color: #85858c; background: #181818; font-size: 10px; line-height: 18px; }
+    .action-btn, .icon-btn { height: 34px; border: 1px solid var(--line-2); border-radius: 8px; background: #171717; color: #e4e4e7; transition: .18s ease; }
+    .action-btn { display: inline-flex; align-items: center; gap: 7px; padding: 0 11px; font-size: 12px; font-weight: 550; }
+    .action-btn:hover, .icon-btn:hover { background: #242424; border-color: #3c3c3c; }
+    .action-btn svg { width: 14px; height: 14px; }
+    .icon-btn { width: 34px; display: none; place-items: center; }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .mobile-search { display: none; }
+
+    /* Three-column docs layout */
+    .layout { display: grid; grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w); max-width: 1440px; margin: 0 auto; min-height: calc(100vh - var(--header-h)); }
+    .left-sidebar { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow: auto; padding: 25px 15px 28px; border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: #303030 transparent; }
+    .side-label { padding: 0 9px; color: #74747c; font-size: 10px; line-height: 1.4; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .side-group { margin-top: 11px; }
+    .side-link, .group-toggle, .endpoint-link { width: 100%; min-height: 33px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 6px; padding: 6px 9px; background: transparent; text-align: left; color: var(--body); font-size: 12px; transition: background .16s ease, color .16s ease; }
+    .side-link:hover, .group-toggle:hover, .endpoint-link:hover { background: #171717; color: #eee; }
+    .side-link svg, .group-toggle svg { width: 15px; height: 15px; flex: 0 0 auto; color: #77777f; }
+    .side-section + .side-section { margin-top: 27px; }
+    .group-list { margin-top: 10px; }
+    .group-toggle { min-height: 34px; color: #dedee2; font-weight: 550; }
+    .group-toggle .group-icon { color: #77777f; }
+    .group-toggle .chevron { width: 14px; height: 14px; margin-left: auto; transition: transform .18s ease; }
+    .group-toggle[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+    .endpoint-list { display: none; padding: 2px 0 5px; }
+    .endpoint-list.open { display: block; }
+    .endpoint-link { position: relative; min-height: 31px; padding-left: 34px; font-size: 12px; }
+    .endpoint-link.active { color: white; background: #1b1b1b; font-weight: 550; }
+    .endpoint-link.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 99px; background: white; }
+    .help-card { margin: 28px 3px 0; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #111; }
+    .help-card strong { display: block; color: #eee; font-size: 12px; font-weight: 600; }
+    .help-card p { margin: 3px 0 9px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .help-card button { padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; font-weight: 550; }
+
+    main { min-width: 0; padding: 30px 34px 54px; }
+    .content { width: 100%; max-width: var(--content-w); margin: 0 auto; }
+    .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: #74747c; font-size: 11px; }
+    .breadcrumbs .crumb-current { color: #dedee2; }
+    .breadcrumbs svg { width: 12px; height: 12px; color: #55555c; }
+    .doc-section { scroll-margin-top: calc(var(--header-h) + 24px); }
+    .overview { margin-top: 24px; }
+    h1 { margin: 0; color: var(--text); font-size: clamp(29px, 3vw, 35px); line-height: 1.16; letter-spacing: -.045em; font-weight: 650; }
+    h2 { margin: 0; color: #f1f1f1; font-size: 19px; letter-spacing: -.025em; line-height: 1.35; font-weight: 620; }
+    .endpoint-line { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .method { display: inline-flex; align-items: center; border: 1px solid var(--green-line); border-radius: 99px; padding: 2px 9px; color: var(--green); background: var(--green-bg); font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+    .method.post { color: #93c5fd; border-color: #1e3a8a; background: #111d38; }
+    .method.put, .method.patch { color: #fcd34d; border-color: #713f12; background: #2a1b08; }
+    .method.delete { color: #fca5a5; border-color: #7f1d1d; background: #2b1111; }
+    .path-chip { display: inline-flex; align-items: center; min-height: 31px; border: 1px solid var(--line); border-radius: 7px; padding: 3px 10px; background: #111; color: #e2e2e6; font-size: 12px; overflow-wrap: anywhere; }
+    .copy-icon-btn { width: 31px; height: 31px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; background: #111; color: #a1a1aa; transition: .16s ease; }
+    .copy-icon-btn:hover, .copy-btn:hover { color: white; background: #222; border-color: #383838; }
+    .copy-icon-btn svg { width: 14px; height: 14px; }
+    .description { max-width: 660px; margin: 16px 0 0; color: #a1a1aa; font-size: 14px; line-height: 1.8; }
+    .meta-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 17px; }
+    .meta-chip { border: 1px solid var(--line); border-radius: 99px; padding: 3px 9px; color: #9999a1; background: #111; font-size: 10px; }
+    .section-block { margin-top: 31px; padding-top: 27px; border-top: 1px solid var(--line); }
+    .section-intro { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .table-wrap { margin-top: 15px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #0f0f0f; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 13px; border-bottom: 1px solid var(--line); color: #777780; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
+    td { padding: 11px 13px; border-bottom: 1px solid #1b1b1b; color: #a1a1aa; font-size: 11px; line-height: 1.55; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background .16s ease; }
+    tbody tr:hover { background: #141414; }
+    td code { color: #e4e4e7; font-size: 11px; }
+    .optional { display: inline-flex; border: 1px solid #2b2b2b; border-radius: 99px; padding: 1px 6px; color: #81818a; background: #171717; font-size: 9px; }
+    .required { color: #fca5a5; font-size: 10px; }
+    .response-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .status-code { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 99px; padding: 3px 9px; color: #bcbcc3; background: #111; font-size: 10px; }
+    .code-card { margin-top: 15px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #0e0e0e; }
+    .code-head { min-height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border-bottom: 1px solid var(--line); background: #111; }
+    .window-dot { width: 7px; height: 7px; border-radius: 50%; background: #515151; }
+    .window-dot.red { background: #ff5f57; }.window-dot.yellow { background: #febc2e; }.window-dot.green { background: #28c840; }
+    .code-label { margin-left: 5px; color: #777780; font-size: 10px; }
+    .copy-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #292929; border-radius: 6px; padding: 3px 8px; background: #171717; color: #a1a1aa; font-size: 10px; transition: .16s ease; }
+    .copy-btn svg { width: 12px; height: 12px; }
+    pre { margin: 0; padding: 15px; overflow: auto; color: #c9c9d0; font-size: 11px; line-height: 1.85; tab-size: 2; }
+    .json-key { color: var(--blue); }.json-string { color: #86efac; }.json-number { color: var(--yellow); }.json-punc { color: #71717a; }
+    .error-list { display: grid; gap: 8px; margin-top: 14px; }
+    .error-item { display: flex; align-items: flex-start; gap: 11px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: #111; }
+    .error-code { flex: 0 0 auto; border: 1px solid #2a2a2a; border-radius: 5px; padding: 2px 6px; color: #ddd; background: #171717; font-size: 10px; }
+    .error-item strong { display: block; color: #e5e5e5; font-size: 11px; font-weight: 550; }
+    .error-item p { margin: 1px 0 0; color: var(--muted); font-size: 10px; }
+    .updated { margin-top: 24px; color: #686870; font-size: 10px; }
+
+    /* Right table of contents */
+    .right-sidebar { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow: auto; padding: 30px 17px 28px 22px; scrollbar-width: thin; scrollbar-color: #303030 transparent; }
+    .toc-nav { display: grid; gap: 2px; margin-top: 11px; }
+    .toc-link { position: relative; min-height: 31px; padding: 6px 8px 6px 12px; border: 0; border-radius: 5px; background: transparent; text-align: left; color: #9999a1; font-size: 11px; transition: color .16s ease, background .16s ease; }
+    .toc-link:hover { color: #eee; background: #151515; }
+    .toc-link.active { color: #f5f5f5; font-weight: 550; }
+    .toc-link.active::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 99px; background: white; }
+    .right-divider { height: 1px; margin: 20px 0 17px; background: var(--line); }
+    .right-errors { display: grid; gap: 8px; margin-top: 11px; }
+    .right-error { display: flex; align-items: center; gap: 8px; color: #96969e; font-size: 10px; }
+    .right-error code { color: #ddd; font-size: 10px; }
+    .base-url { margin-top: 25px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #111; }
+    .base-url strong { display: block; color: #eee; font-size: 11px; font-weight: 550; }
+    .base-url code { display: block; margin-top: 5px; color: #9999a1; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+
+    /* Search results, dialogs and mobile navigation */
+    .search-results { position: absolute; top: calc(100% + 8px); right: 0; z-index: 80; width: min(380px, calc(100vw - 28px)); padding: 7px; border: 1px solid #303030; border-radius: 10px; background: #111; box-shadow: 0 18px 55px rgba(0,0,0,.55); display: none; }
+    .search-results.show { display: block; }
+    .search-hint { padding: 7px 9px 8px; color: #6f6f78; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+    .search-result { width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 9px; border: 0; border-radius: 6px; background: transparent; text-align: left; color: #ddd; font-size: 11px; }
+    .search-result:hover, .search-result:focus { outline: 0; background: #202020; }
+    .result-method { min-width: 37px; color: #86efac; font-size: 9px; font-weight: 700; }
+    .result-path { margin-left: auto; color: #73737b; font-family: monospace; font-size: 9px; }
+    .no-results { padding: 12px 9px; color: #888; font-size: 11px; }
+    .toast { position: fixed; z-index: 100; left: 50%; bottom: 22px; transform: translate(-50%, 12px); padding: 8px 12px; border: 1px solid #333; border-radius: 8px; background: #171717; color: #eee; box-shadow: 0 8px 30px rgba(0,0,0,.4); font-size: 11px; opacity: 0; pointer-events: none; transition: .2s ease; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; padding: 20px; background: rgba(0,0,0,.68); backdrop-filter: blur(7px); }
+    .modal-backdrop.show { display: grid; }
+    .modal { width: min(440px, 100%); padding: 22px; border: 1px solid #333; border-radius: 13px; background: #111; box-shadow: 0 22px 80px rgba(0,0,0,.6); }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .modal h3 { margin: 0; color: white; font-size: 16px; letter-spacing: -.02em; }
+    .modal p { margin: 9px 0 16px; color: #96969e; font-size: 12px; line-height: 1.65; }
+    .modal-field { width: 100%; height: 38px; padding: 0 11px; border: 1px solid #303030; border-radius: 7px; outline: none; background: #0a0a0a; color: #eee; font-size: 11px; }
+    .modal-field:focus { border-color: #555; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+    .modal-button { height: 34px; padding: 0 11px; border: 1px solid #333; border-radius: 7px; background: #1b1b1b; color: #ddd; font-size: 11px; }
+    .modal-button.primary { border-color: #e5e5e5; background: #eee; color: #111; font-weight: 650; }
+    .mobile-drawer { display: none; }
+    .demo-note { margin-top: 12px; padding: 9px 11px; border: 1px dashed #303030; border-radius: 8px; color: #797981; font-size: 10px; }
+
+    @media (max-width: 1120px) {
+      :root { --right-w: 190px; --left-w: 238px; }
+      main { padding-right: 27px; padding-left: 27px; }
+      .right-sidebar { padding-left: 17px; padding-right: 13px; }
+    }
+    @media (max-width: 930px) {
+      .layout { grid-template-columns: var(--left-w) minmax(0, 1fr); }
+      .right-sidebar { display: none; }
+      main { padding: 29px 34px 50px; }
+      .search-wrap { width: min(250px, 31vw); }
+    }
+    @media (max-width: 700px) {
+      :root { --header-h: 56px; }
+      .topbar-inner { padding: 0 14px; gap: 11px; }
+      .icon-btn { display: grid; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 29px; height: 29px; }
+      .top-links { display: none; }
+      .search-wrap { display: none; }
+      .mobile-search { display: grid; }
+      .action-btn { padding: 0 9px; font-size: 11px; }
+      .layout { display: block; min-height: calc(100vh - var(--header-h)); }
+      .left-sidebar { display: none; }
+      main { padding: 25px 18px 42px; }
+      .overview { margin-top: 20px; }
+      h1 { font-size: 30px; }
+      .description { font-size: 13px; }
+      .section-block { margin-top: 26px; padding-top: 23px; }
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 570px; }
+      .mobile-drawer { position: fixed; inset: var(--header-h) 0 0; z-index: 45; display: none; background: rgba(0,0,0,.55); }
+      .mobile-drawer.show { display: block; }
+      .drawer-panel { width: min(330px, 88vw); height: 100%; overflow: auto; padding: 21px 14px 30px; border-right: 1px solid #303030; background: #0d0d0d; box-shadow: 20px 0 55px rgba(0,0,0,.4); }
+      .drawer-search { width: 100%; height: 36px; margin-bottom: 22px; padding: 0 10px; border: 1px solid #303030; border-radius: 7px; outline: none; background: #111; color: white; font-size: 12px; }
+      .drawer-search:focus { border-color: #555; }
+      .drawer-section { margin-bottom: 23px; }
+      .drawer-section .side-label { padding-left: 8px; }
+      .drawer-panel .group-list { margin-top: 8px; }
+      .mobile-nav-top { margin-bottom: 18px; }
+    }
+    @media (max-width: 430px) {
+      .brand-name { font-size: 13px; }
+      .version { display: none; }
+      .action-btn { width: 34px; padding: 0; justify-content: center; overflow: hidden; font-size: 0; }
+      .action-btn svg { flex: 0 0 auto; }
+      .breadcrumbs { font-size: 10px; }
+      .response-head { align-items: center; }
+      .meta-chip { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="#overview" aria-label="Acme API home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg></span>
+        <span class="brand-name">Acme API</span><span class="version">v1</span>
+      </a>
+      <nav class="top-links" aria-label="Primary navigation">
+        <a class="top-link" href="#overview">Docs</a><a class="top-link active" href="#overview">API</a><a class="top-link" href="#errors">Guides</a><a class="top-link" href="#errors">Changelog</a>
+      </nav>
+      <div class="top-actions">
+        <div class="search-wrap" id="desktopSearch">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4.3 4.3"/></svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="Search documentation…" autocomplete="off" aria-label="Search documentation">
+          <kbd class="search-key">/</kbd>
+          <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
+        </div>
+        <button class="icon-btn mobile-search" id="mobileSearchBtn" aria-label="Search documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4.3 4.3"/></svg></button>
+        <button class="action-btn" id="apiKeyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>Get API Key</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-sidebar" id="desktopSidebar" aria-label="API navigation">
+      <div id="desktopNav"></div>
+    </aside>
+
+    <main>
+      <div class="content">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><span>Docs</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg><span>API Reference</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg><span id="breadcrumbGroup">Posts</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg><span class="crumb-current" id="breadcrumbPage">List Posts</span></nav>
+
+        <section class="doc-section overview" id="overview">
+          <h1 id="pageTitle">List Posts</h1>
+          <div class="endpoint-line"><span class="method" id="methodBadge">GET</span><code class="path-chip mono" id="pathText">GET /v1/posts</code><button class="copy-icon-btn" id="copyEndpoint" aria-label="Copy endpoint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
+          <p class="description" id="pageDescription">Retrieve a paginated list of posts. Use query parameters to search, filter by author or category, and control sorting and page size.</p>
+          <div class="meta-chips"><span class="meta-chip">Requires API key</span><span class="meta-chip">Rate limit · 60 / min</span><span class="meta-chip">Response · JSON</span></div>
+        </section>
+
+        <section class="doc-section section-block" id="parameters">
+          <h2>Parameters</h2><p class="section-intro" id="parameterIntro">All parameters are optional and passed as query parameters.</p>
+          <div class="table-wrap"><table><thead><tr><th style="width:18%">Name</th><th style="width:17%">Type</th><th style="width:15%">Required</th><th>Description</th></tr></thead><tbody id="parameterRows"></tbody></table></div>
+        </section>
+
+        <section class="doc-section section-block" id="response">
+          <div class="response-head"><div><h2>Response</h2><p class="section-intro" id="responseIntro">A successful request returns <code>200 OK</code> with a paginated list.</p></div><span class="status-code mono" id="statusCode">200 OK</span></div>
+          <div class="code-card"><div class="code-head"><span class="window-dot red"></span><span class="window-dot yellow"></span><span class="window-dot green"></span><span class="code-label mono">JSON</span><button class="copy-btn" id="copyCode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button></div><pre><code id="responseCode"></code></pre></div>
+        </section>
+
+        <section class="doc-section section-block" id="errors">
+          <h2>Errors</h2><p class="section-intro">Error responses use a consistent JSON shape with a message and code.</p>
+          <div class="error-list" id="errorList"></div>
+          <p class="updated">Last updated January 14, 2025 · API version 1.0</p>
+          <div class="demo-note">Demo frontend · API responses and authentication are illustrative. No live API request is sent.</div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="right-sidebar" aria-label="On this page">
+      <div class="side-label">On this page</div>
+      <nav class="toc-nav" id="tocNav"><button class="toc-link active" data-target="overview">Overview</button><button class="toc-link" data-target="parameters">Parameters</button><button class="toc-link" data-target="response">Response</button><button class="toc-link" data-target="errors">Errors</button></nav>
+      <div class="right-divider"></div>
+      <div class="side-label">Errors</div>
+      <div class="right-errors" id="rightErrors"></div>
+      <div class="base-url"><strong>Base URL</strong><code>https://api.example.com/v1</code></div>
+    </aside>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true"><div class="drawer-panel"><div class="mobile-nav-top"><input class="drawer-search" id="drawerSearch" placeholder="Search endpoints…" aria-label="Search endpoints"></div><div id="mobileNav"></div></div></div>
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-top"><h3 id="modalTitle">Get your API key</h3><button class="copy-icon-btn" id="closeModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p>This is a frontend preview. Connect your authentication flow to issue and manage real API keys.</p><input class="modal-field" value="sk_demo_••••••••••••••••••••••••" readonly aria-label="Example API key"><div class="modal-foot"><button class="modal-button" id="dismissModal">Close</button><button class="modal-button primary" id="copyDemoKey">Copy demo key</button></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+    (() => {
+      'use strict';
+      const groups = [
+        { id: 'posts', label: 'Posts', icon: 'file', items: ['List Posts', 'Get Post', 'Create Post', 'Update Post', 'Delete Post'] },
+        { id: 'users', label: 'Users', icon: 'users', items: ['List Users', 'Get User', 'Create User'] },
+        { id: 'comments', label: 'Comments', icon: 'message', items: ['List Comments', 'Get Comment', 'Create Comment'] },
+        { id: 'categories', label: 'Categories', icon: 'folder', items: ['List Categories', 'Get Category'] }
+      ];
+      const errors = [
+        { code: '400', label: 'Bad Request', desc: 'The request parameters are invalid.' },
+        { code: '401', label: 'Unauthorized', desc: 'A valid API key is required.' },
+        { code: '404', label: 'Not Found', desc: 'The requested resource does not exist.' },
+        { code: '429', label: 'Too Many Requests', desc: 'The rate limit has been exceeded.' },
+        { code: '500', label: 'Internal Server Error', desc: 'Something went wrong on our side.' }
+      ];
+      const postsParams = [
+        ['page', 'integer', false, 'Page number for pagination. Defaults to 1.'],
+        ['limit', 'integer', false, 'Number of posts per page. Defaults to 20, max 100.'],
+        ['search', 'string', false, 'Search posts by title or content.'],
+        ['author_id', 'integer', false, 'Filter posts by a specific author ID.'],
+        ['category', 'string', false, 'Filter posts by category slug.'],
+        ['sort', 'string', false, 'Sort field: created_at or title. Defaults to created_at.'],
+        ['order', 'string', false, 'Sort direction: asc or desc. Defaults to desc.']
+      ];
+      const definitions = {
+        'List Posts': { group: 'Posts', method: 'GET', path: '/v1/posts', description: 'Retrieve a paginated list of posts. Use query parameters to search, filter by author or category, and control sorting and page size.', params: postsParams, intro: 'All parameters are optional and passed as query parameters.', status: '200 OK', responseIntro: 'A successful request returns 200 OK with a paginated list.', sample: { data: [{ id: 1, title: 'Getting Started with the API', author_id: 12, category: 'guides', published_at: '2025-01-14T09:00:00Z' }], meta: { page: 1, limit: 20, total: 128 } } },
+        'Get Post': { group: 'Posts', method: 'GET', path: '/v1/posts/{id}', description: 'Retrieve one post by its unique ID.', params: [['id', 'integer', true, 'Unique identifier of the post.']], intro: 'Path parameters are included directly in the endpoint URL.', status: '200 OK', responseIntro: 'A successful request returns the requested post.', sample: { data: { id: 1, title: 'Getting Started with the API', author_id: 12, category: 'guides', published_at: '2025-01-14T09:00:00Z' } } },
+        'Create Post': { group: 'Posts', method: 'POST', path: '/v1/posts', description: 'Create a new post using the supplied title, content, and category.', params: [['title', 'string', true, 'Title of the new post.'], ['content', 'string', true, 'Body content of the post.'], ['category', 'string', false, 'Category slug for the post.']], intro: 'Send these fields in a JSON request body.', status: '201 Created', responseIntro: 'The created post is returned in the response.', sample: { data: { id: 129, title: 'A new post', category: 'guides', status: 'draft' } } },
+        'Update Post': { group: 'Posts', method: 'PATCH', path: '/v1/posts/{id}', description: 'Update selected fields of an existing post.', params: [['id', 'integer', true, 'Unique identifier of the post.'], ['title', 'string', false, 'Updated title.'], ['content', 'string', false, 'Updated body content.'], ['category', 'string', false, 'Updated category slug.']], intro: 'Path parameters identify the post. Include only fields that should change in the JSON body.', status: '200 OK', responseIntro: 'The updated post is returned in the response.', sample: { data: { id: 1, title: 'Updated post title', category: 'guides', updated: true } } },
+        'Delete Post': { group: 'Posts', method: 'DELETE', path: '/v1/posts/{id}', description: 'Delete a post by its unique ID.', params: [['id', 'integer', true, 'Unique identifier of the post.']], intro: 'Provide the post ID as a path parameter.', status: '204 No Content', responseIntro: 'The post is deleted. No response body is returned.', sample: { message: 'Post deleted successfully' } },
+        'List Users': { group: 'Users', method: 'GET', path: '/v1/users', description: 'Retrieve a paginated list of users.', params: [['page', 'integer', false, 'Page number. Defaults to 1.'], ['limit', 'integer', false, 'Number of users per page. Defaults to 20.'], ['search', 'string', false, 'Search users by name or email.']], intro: 'All parameters are optional and passed as query parameters.', status: '200 OK', responseIntro: 'A successful request returns a paginated list of users.', sample: { data: [{ id: 12, name: 'Alex Morgan', email: 'alex@example.com' }], meta: { page: 1, limit: 20, total: 42 } } },
+        'Get User': { group: 'Users', method: 'GET', path: '/v1/users/{id}', description: 'Retrieve a user profile by its unique ID.', params: [['id', 'integer', true, 'Unique identifier of the user.']], intro: 'Path parameters are included directly in the endpoint URL.', status: '200 OK', responseIntro: 'A successful request returns the requested user.', sample: { data: { id: 12, name: 'Alex Morgan', email: 'alex@example.com', role: 'editor' } } },
+        'Create User': { group: 'Users', method: 'POST', path: '/v1/users', description: 'Create a new user account.', params: [['name', 'string', true, 'Display name of the user.'], ['email', 'string', true, 'Unique email address.'], ['role', 'string', false, 'Role assigned to the user.']], intro: 'Send these fields in a JSON request body.', status: '201 Created', responseIntro: 'The newly created user is returned in the response.', sample: { data: { id: 43, name: 'Jamie Lee', email: 'jamie@example.com', role: 'user' } } },
+        'List Comments': { group: 'Comments', method: 'GET', path: '/v1/comments', description: 'Retrieve comments, optionally filtered by a post or author.', params: [['page', 'integer', false, 'Page number. Defaults to 1.'], ['limit', 'integer', false, 'Number of comments per page.'], ['post_id', 'integer', false, 'Filter comments by post ID.'], ['author_id', 'integer', false, 'Filter comments by author ID.']], intro: 'All parameters are optional and passed as query parameters.', status: '200 OK', responseIntro: 'A successful request returns a paginated list of comments.', sample: { data: [{ id: 501, post_id: 1, author_id: 12, body: 'Great introduction!' }], meta: { page: 1, limit: 20, total: 86 } } },
+        'Get Comment': { group: 'Comments', method: 'GET', path: '/v1/comments/{id}', description: 'Retrieve a comment by its unique ID.', params: [['id', 'integer', true, 'Unique identifier of the comment.']], intro: 'Path parameters are included directly in the endpoint URL.', status: '200 OK', responseIntro: 'A successful request returns the requested comment.', sample: { data: { id: 501, post_id: 1, author_id: 12, body: 'Great introduction!' } } },
+        'Create Comment': { group: 'Comments', method: 'POST', path: '/v1/comments', description: 'Add a comment to an existing post.', params: [['post_id', 'integer', true, 'ID of the post being commented on.'], ['body', 'string', true, 'Comment content.']], intro: 'Send these fields in a JSON request body.', status: '201 Created', responseIntro: 'The created comment is returned in the response.', sample: { data: { id: 587, post_id: 1, author_id: 12, body: 'Thanks for sharing.' } } },
+        'List Categories': { group: 'Categories', method: 'GET', path: '/v1/categories', description: 'Retrieve the available post categories.', params: [['page', 'integer', false, 'Page number. Defaults to 1.'], ['limit', 'integer', false, 'Number of categories per page.']], intro: 'All parameters are optional and passed as query parameters.', status: '200 OK', responseIntro: 'A successful request returns a list of categories.', sample: { data: [{ id: 1, name: 'Guides', slug: 'guides' }, { id: 2, name: 'News', slug: 'news' }], meta: { page: 1, limit: 20, total: 8 } } },
+        'Get Category': { group: 'Categories', method: 'GET', path: '/v1/categories/{id}', description: 'Retrieve a category by its unique ID.', params: [['id', 'integer', true, 'Unique identifier of the category.']], intro: 'Path parameters are included directly in the endpoint URL.', status: '200 OK', responseIntro: 'A successful request returns the requested category.', sample: { data: { id: 1, name: 'Guides', slug: 'guides', post_count: 24 } } }
+      };
+      const state = { active: 'List Posts', open: { posts: true, users: false, comments: false, categories: false }, toastTimer: null, scrollObserver: null };
+      const $ = (id) => document.getElementById(id);
+      const icon = (name) => {
+        const paths = {
+          file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+          users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+          message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+          folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+          home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>',
+          book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+          zap: '<path d="m13 2-3 8h7l-6 12 1-9H5z"/>',
+          chevron: '<path d="m9 18 6-6-6-6"/>'
+        };
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+      };
+      const groupFor = (page) => groups.find(g => g.items.includes(page));
+      const renderNav = (targetId) => {
+        const target = $(targetId);
+        const isMobile = targetId === 'mobileNav';
+        let html = `<section class="side-section ${isMobile ? 'drawer-section' : ''}"><div class="side-label">Getting Started</div><div class="side-group">`;
+        [['Introduction','home'], ['Authentication','book'], ['Rate Limits','zap']].forEach(([label, ico]) => {
+          html += `<button class="side-link" data-static="${label}">${icon(ico)}<span>${label}</span></button>`;
+        });
+        html += `</div></section><section class="side-section ${isMobile ? 'drawer-section' : ''}"><div class="side-label">API Reference</div><div class="group-list">`;
+        groups.forEach(g => {
+          html += `<div class="nav-group"><button class="group-toggle" data-group="${g.id}" aria-expanded="${state.open[g.id]}">${icon(g.icon)}<span>${g.label}</span>${icon('chevron')}</button><div class="endpoint-list ${state.open[g.id] ? 'open' : ''}" data-list="${g.id}">`;
+          g.items.forEach(item => { html += `<button class="endpoint-link ${state.active === item ? 'active' : ''}" data-endpoint="${item}">${item}</button>`; });
+          html += `</div></div>`;
+        });
+        html += `</div></section>`;
+        if (!isMobile) html += `<div class="help-card"><strong>Need help?</strong><p>Find answers in the guides or contact support.</p><button data-static="Guides">View guides →</button></div>`;
+        target.innerHTML = html;
+      };
+      const renderParameters = (def) => {
+        const rows = def.params.length ? def.params.map(p => `<tr><td><code>${escapeHtml(p[0])}</code></td><td><code>${escapeHtml(p[1])}</code></td><td>${p[2] ? '<span class="required">Required</span>' : '<span class="optional">Optional</span>'}</td><td>${escapeHtml(p[3])}</td></tr>`).join('') : '<tr><td colspan="4">No parameters required.</td></tr>';
+        $('parameterRows').innerHTML = rows;
+      };
+      const renderErrors = () => {
+        $('errorList').innerHTML = errors.map(e => `<div class="error-item"><code class="error-code mono">${e.code}</code><div><strong>${e.label}</strong><p>${e.desc}</p></div></div>`).join('');
+        $('rightErrors').innerHTML = errors.map(e => `<div class="right-error"><code>${e.code}</code><span>${e.label}</span></div>`).join('');
+      };
+      const renderPage = (page, scroll = true) => {
+        const def = definitions[page];
+        if (!def) return;
+        state.active = page;
+        const group = groupFor(page);
+        if (group) state.open[group.id] = true;
+        $('pageTitle').textContent = page;
+        $('breadcrumbGroup').textContent = def.group;
+        $('breadcrumbPage').textContent = page;
+        $('methodBadge').textContent = def.method;
+        $('methodBadge').className = `method ${def.method.toLowerCase()}`;
+        $('pathText').textContent = `${def.method} ${def.path}`;
+        $('pageDescription').textContent = def.description;
+        $('parameterIntro').textContent = def.intro;
+        $('responseIntro').textContent = def.responseIntro;
+        $('statusCode').textContent = def.status;
+        $('responseCode').textContent = JSON.stringify(def.sample, null, 2);
+        renderParameters(def);
+        renderNav('desktopNav');
+        renderNav('mobileNav');
+        if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        closeDrawer();
+        $('searchResults').classList.remove('show');
+      };
+      const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const showToast = (message) => {
+        $('toast').textContent = message;
+        $('toast').classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1800);
+      };
+      const copyText = async (value, message = 'Copied to clipboard') => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
+          else {
+            const area = document.createElement('textarea'); area.value = value; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.appendChild(area); area.select();
+            const ok = document.execCommand('copy'); area.remove(); if (!ok) throw new Error('Copy failed');
+          }
+          showToast(message);
+        } catch (e) { showToast('Clipboard unavailable in this browser'); }
+      };
+      const closeDrawer = () => { $('mobileDrawer').classList.remove('show'); $('mobileDrawer').setAttribute('aria-hidden','true'); $('menuToggle').setAttribute('aria-expanded','false'); };
+      const openDrawer = () => { $('mobileDrawer').classList.add('show'); $('mobileDrawer').setAttribute('aria-hidden','false'); $('menuToggle').setAttribute('aria-expanded','true'); };
+      const toggleGroup = (id) => { state.open[id] = !state.open[id]; renderNav('desktopNav'); renderNav('mobileNav'); };
+      const searchMatches = (value) => Object.keys(definitions).filter(name => `${name} ${definitions[name].path} ${definitions[name].group}`.toLowerCase().includes(value.toLowerCase())).slice(0, 7);
+      const showSearchResults = (value) => {
+        const box = $('searchResults');
+        if (!value.trim()) { box.classList.remove('show'); box.innerHTML = ''; return; }
+        const matches = searchMatches(value.trim());
+        box.innerHTML = `<div class="search-hint">Endpoints</div>` + (matches.length ? matches.map(name => { const d = definitions[name]; return `<button class="search-result" role="option" data-search-endpoint="${name}"><span class="result-method">${d.method}</span><span>${name}</span><span class="result-path">${d.path}</span></button>`; }).join('') : '<div class="no-results">No matching endpoints.</div>');
+        box.classList.add('show');
+      };
+      const searchInput = $('searchInput');
+      searchInput.addEventListener('input', () => showSearchResults(searchInput.value));
+      searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') { const name = searchMatches(searchInput.value)[0]; if (name) { renderPage(name); searchInput.value = ''; } } if (e.key === 'Escape') $('searchResults').classList.remove('show'); });
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (window.innerWidth <= 700) { openDrawer(); $('drawerSearch').focus(); } else searchInput.focus(); }
+        if (e.key === 'Escape') { closeDrawer(); $('apiModal').classList.remove('show'); $('searchResults').classList.remove('show'); }
+      });
+      document.addEventListener('click', e => {
+        const endpoint = e.target.closest('[data-endpoint], [data-search-endpoint]');
+        if (endpoint) { renderPage(endpoint.dataset.endpoint || endpoint.dataset.searchEndpoint); searchInput.value = ''; $('drawerSearch').value = ''; return; }
+        const group = e.target.closest('[data-group]'); if (group) { toggleGroup(group.dataset.group); return; }
+        const staticLink = e.target.closest('[data-static]'); if (staticLink) { const name = staticLink.dataset.static; showToast(`${name} section is a demo placeholder`); return; }
+        const toc = e.target.closest('[data-target]'); if (toc) { document.getElementById(toc.dataset.target)?.scrollIntoView({behavior:'smooth'}); setToc(toc.dataset.target); }
+        if (!e.target.closest('.search-wrap')) $('searchResults').classList.remove('show');
+      });
+      $('copyEndpoint').addEventListener('click', () => copyText($('pathText').textContent, 'Endpoint copied'));
+      $('copyCode').addEventListener('click', () => copyText($('responseCode').textContent, 'JSON copied'));
+      $('apiKeyBtn').addEventListener('click', () => $('apiModal').classList.add('show'));
+      const closeModal = () => $('apiModal').classList.remove('show');
+      $('closeModal').addEventListener('click', closeModal); $('dismissModal').addEventListener('click', closeModal);
+      $('apiModal').addEventListener('click', e => { if (e.target === $('apiModal')) closeModal(); });
+      $('copyDemoKey').addEventListener('click', () => copyText('sk_demo_acme_api_preview_only', 'Demo key copied'));
+      $('menuToggle').addEventListener('click', () => $('mobileDrawer').classList.contains('show') ? closeDrawer() : openDrawer());
+      $('mobileDrawer').addEventListener('click', e => { if (e.target === $('mobileDrawer')) closeDrawer(); });
+      $('mobileSearchBtn').addEventListener('click', () => { openDrawer(); $('drawerSearch').focus(); });
+      $('drawerSearch').addEventListener('input', () => {
+        const q = $('drawerSearch').value.trim().toLowerCase();
+        document.querySelectorAll('#mobileNav .endpoint-link').forEach(el => { el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+        document.querySelectorAll('#mobileNav .nav-group').forEach(group => { if (q) { group.querySelector('.endpoint-list').classList.add('open'); group.querySelector('.group-toggle').setAttribute('aria-expanded','true'); } });
+      });
+      let tocObserver;
+      const setToc = (id) => { document.querySelectorAll('.toc-link').forEach(el => el.classList.toggle('active', el.dataset.target === id)); };
+      if ('IntersectionObserver' in window) {
+        tocObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if (entry.isIntersecting) setToc(entry.target.id); }); }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+        document.querySelectorAll('.doc-section').forEach(section => tocObserver.observe(section));
+      }
+      renderErrors();
+      renderNav('desktopNav');
+      renderNav('mobileNav');
+      renderPage('List Posts', false);
+    })();
+  </script>
+</body>
+</html>

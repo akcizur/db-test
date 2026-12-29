@@ -1,0 +1,392 @@
+<!-- ... existing code ... -->
+    .ui-shell {
+      position: relative;
+      z-index: 10;
+      width: min(88vw, 430px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      padding: clamp(1rem, 2.8vw, 1.65rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      background: rgba(2, 7, 3, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 3px solid var(--neon);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.92),
+        inset 0 0 16px rgba(56, 255, 104, 0.08);
+      transform: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(1, 3, 2, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .inv-slot {
+      aspect-ratio: 1 / 1;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 10px;
+      color: #dcffe2;
+      background: #020804;
+      border: 2px solid rgba(56, 255, 104, 0.45);
+      cursor: pointer;
+    }
+
+    .inv-slot.is-selected {
+      color: #020803;
+      background: var(--neon);
+      border-color: var(--neon);
+    }
+
+    .ui-shell.compact-hud {
+<!-- ... existing code ... -->
+      <main id="main-menu" class="ui-shell">
+        <div class="panel-header">
+          <h1 class="title-glow" style="font-size:clamp(1.05rem,2.4vw,1.5rem);letter-spacing:0.18em;">
+            ENTITIE
+          </h1>
+          <span style="font-size:10px;opacity:0.7;">#0042-A</span>
+        </div>
+
+        <nav id="menu-list" class="menu-list" aria-label="Hlavní menu">
+          <button type="button" class="menu-row active" data-index="0" data-action="start">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>PLAY</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="1" data-action="inventory">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>INVENTORY</span></span>
+            <span id="row-inv-val" style="font-size:10px;opacity:0.75;">4/8</span>
+          </button>
+          <button type="button" class="menu-row" data-index="2" data-action="chest">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>CHEST</span></span>
+            <span id="row-chest-val" style="font-size:10px;opacity:0.75;">3/8</span>
+          </button>
+          <button type="button" class="menu-row" data-index="3" data-action="seed">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>SEED</span></span>
+            <span id="row-seed-val" style="font-size:10px;opacity:0.75;">0042-A</span>
+          </button>
+          <button type="button" class="menu-row" data-index="4" data-action="options">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>OPTIONS</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="5" data-action="exit">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>EXIT</span></span>
+          </button>
+        </nav>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-size:10px;opacity:0.75;letter-spacing:0.08em;">
+          <span>▲▼ ENTER</span>
+          <button type="button" id="btn-open-dialog" class="retro-btn" style="padding:0.35rem 0.6rem;font-size:9px;">MODAL [M]</button>
+        </div>
+      </main>
+
+      <!-- Modální okno: SEED -->
+      <section id="panel-seed" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="seed-title">
+        <div class="ui-shell dialog-box">
+          <div class="panel-header">
+            <h2 id="seed-title" style="margin:0;font-size:13px;letter-spacing:0.12em;">SEED</h2>
+            <button type="button" class="close-square-btn" data-back="true" aria-label="Zavřít">X</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <label for="seed-input" style="font-size:10px;opacity:0.8;">WORLD SEED CODE</label>
+            <input id="seed-input" type="text" maxlength="16" class="retro-input" value="0042-A" />
+            <div class="btn-row">
+              <button type="button" id="btn-random-seed" class="retro-btn" style="flex:1;">RANDOM</button>
+              <button type="button" id="btn-apply-seed" class="retro-btn" style="flex:1;">APPLY</button>
+            </div>
+          </div>
+          <button type="button" class="retro-btn" data-back="true">BACK [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Modální okno: OPTIONS -->
+      <section id="panel-options" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="options-title">
+        <div class="ui-shell dialog-box">
+          <div class="panel-header">
+            <h2 id="options-title" style="margin:0;font-size:13px;letter-spacing:0.12em;">OPTIONS</h2>
+            <button type="button" class="close-square-btn" data-back="true" aria-label="Zavřít">X</button>
+          </div>
+          <div class="menu-list">
+            <button type="button" id="btn-toggle-audio" class="menu-row active">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>CRT AUDIO</span></span>
+              <span id="opt-audio-val">ON</span>
+            </button>
+            <button type="button" id="btn-toggle-scanlines" class="menu-row">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>SCANLINES</span></span>
+              <span id="opt-scan-val">ON</span>
+            </button>
+            <button type="button" id="btn-toggle-noise" class="menu-row">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>NOISE FX</span></span>
+              <span id="opt-noise-val">ON</span>
+            </button>
+          </div>
+          <button type="button" class="retro-btn" data-back="true">BACK [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Modální okno: INVENTORY -->
+      <section id="panel-inventory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+        <div class="ui-shell dialog-box">
+          <div class="panel-header">
+            <h2 id="inv-title" style="margin:0;font-size:13px;letter-spacing:0.12em;">INVENTORY</h2>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span id="inv-count-tag" style="font-size:10px;opacity:0.8;">4/8</span>
+              <button type="button" class="close-square-btn" data-back="true" aria-label="Zavřít">X</button>
+            </div>
+          </div>
+          <div id="inv-grid" class="slot-grid"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-size:10px;">
+            <span id="inv-selected-label">ITEM: CELL</span>
+            <button type="button" id="btn-inv-to-chest" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">TO CHEST</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modální okno: CHEST -->
+      <section id="panel-chest" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chest-title">
+        <div class="ui-shell dialog-box">
+          <div class="panel-header">
+            <h2 id="chest-title" style="margin:0;font-size:13px;letter-spacing:0.12em;">CHEST</h2>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span id="chest-count-tag" style="font-size:10px;opacity:0.8;">3/8</span>
+              <button type="button" class="close-square-btn" data-back="true" aria-label="Zavřít">X</button>
+            </div>
+          </div>
+          <div id="chest-grid" class="slot-grid"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-size:10px;">
+            <span id="chest-selected-label">SLOT: FUSE</span>
+            <button type="button" id="btn-chest-to-inv" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">TAKE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dialogový / Modal panel -->
+      <section id="panel-dialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="ui-shell dialog-box">
+          <div class="panel-header">
+            <h2 id="dialog-title" style="margin:0;font-size:13px;letter-spacing:0.12em;">MODAL</h2>
+            <button type="button" class="close-square-btn" data-back="true" aria-label="Zavřít">X</button>
+          </div>
+          <p id="dialog-text" style="margin:0;font-size:11px;line-height:1.6;">
+            Signal drift detected across sector grid. Active seed synchronized with CRT console.
+          </p>
+          <div class="btn-row">
+            <button type="button" id="btn-dialog-next" class="retro-btn" style="flex:1;">NEXT</button>
+            <button type="button" class="retro-btn" style="flex:1;" data-back="true">CLOSE [ESC]</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aktivní svět HUD -->
+      <aside id="world-hud" class="ui-shell compact-hud hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:10px;">
+          <span>WORLD: <strong id="hud-seed">0042-A</strong></span>
+          <span id="hud-stats">TRAFFIC: MED | NPC: ON</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="hud-inv" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">INV [I]</button>
+          <button type="button" id="hud-chest" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">CHEST [C]</button>
+          <button type="button" id="hud-dialog" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">MODAL [M]</button>
+          <button type="button" id="hud-menu" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">MENU [ESC]</button>
+        </div>
+      </aside>
+<!-- ... existing code ... -->
+    const MODAL_VIEWS = ['seed', 'options', 'dialog', 'inventory', 'chest'];
+    const TRAFFIC_LABELS = ['OFF', 'MED', 'HIGH'];
+    const DIALOG_LINES = [
+      'Signal drift detected across sector grid. Active seed synchronized with CRT console.',
+      'Phosphor decay nominal. Press X or ESC to return to previous view.',
+      'Console power LED toggles standby state at any time.'
+    ];
+    let dialogIndex = 0;
+
+    const invSlots = ['CELL', 'WIRE', 'KEY', 'CORE', null, null, null, null];
+    const chestSlots = ['FUSE', 'TAPE', 'LENS', null, null, null, null, null];
+    let selectedInvIdx = 0;
+    let selectedChestIdx = 0;
+<!-- ... existing code ... -->
+    const panelSeed = document.getElementById('panel-seed');
+    const panelOptions = document.getElementById('panel-options');
+    const panelDialog = document.getElementById('panel-dialog');
+    const panelInventory = document.getElementById('panel-inventory');
+    const panelChest = document.getElementById('panel-chest');
+    const worldHud = document.getElementById('world-hud');
+<!-- ... existing code ... -->
+    function renderSlotGrid(containerId, slots, selectedIdx, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      slots.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inv-slot' + (idx === selectedIdx ? ' is-selected' : '');
+        btn.innerHTML = `<span>0${idx + 1}</span><span>${item || '--'}</span>`;
+        btn.addEventListener('click', () => onSelect(idx));
+        container.appendChild(btn);
+      });
+    }
+
+    function syncStorageUI() {
+      const invUsed = invSlots.filter(Boolean).length;
+      const chestUsed = chestSlots.filter(Boolean).length;
+      const rowInv = document.getElementById('row-inv-val');
+      const rowChest = document.getElementById('row-chest-val');
+      if (rowInv) rowInv.textContent = `${invUsed}/8`;
+      if (rowChest) rowChest.textContent = `${chestUsed}/8`;
+      document.getElementById('inv-count-tag').textContent = `${invUsed}/8`;
+      document.getElementById('chest-count-tag').textContent = `${chestUsed}/8`;
+
+      renderSlotGrid('inv-grid', invSlots, selectedInvIdx, (idx) => {
+        selectedInvIdx = idx;
+        syncStorageUI();
+        playBlip(520, 0.03);
+      });
+      renderSlotGrid('chest-grid', chestSlots, selectedChestIdx, (idx) => {
+        selectedChestIdx = idx;
+        syncStorageUI();
+        playBlip(560, 0.03);
+      });
+
+      document.getElementById('inv-selected-label').textContent = `ITEM: ${invSlots[selectedInvIdx] || 'EMPTY'}`;
+      document.getElementById('chest-selected-label').textContent = `SLOT: ${chestSlots[selectedChestIdx] || 'EMPTY'}`;
+    }
+
+    function syncLabels() {
+      document.getElementById('row-seed-val').textContent = state.seed;
+      document.getElementById('hud-seed').textContent = state.seed;
+      document.getElementById('hud-stats').textContent =
+        `TRAFFIC: ${TRAFFIC_LABELS[state.trafficLevel]} | NPC: ${state.npcEnabled ? 'ON' : 'OFF'}`;
+      document.getElementById('opt-audio-val').textContent = state.audioEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-scan-val').textContent = state.scanlinesEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-noise-val').textContent = state.noiseEnabled ? 'ON' : 'OFF';
+      phosphorMask.style.opacity = state.scanlinesEnabled ? '1' : '0';
+      canvas.style.opacity = state.noiseEnabled ? '1' : '0';
+      syncStorageUI();
+    }
+
+    function setView(nextView) {
+      if (!MODAL_VIEWS.includes(state.view) && MODAL_VIEWS.includes(nextView)) {
+        state.previousView = state.view;
+      }
+      state.view = nextView;
+      mainMenu.classList.toggle('hidden', nextView !== 'menu');
+      panelSeed.classList.toggle('hidden', nextView !== 'seed');
+      panelOptions.classList.toggle('hidden', nextView !== 'options');
+      panelDialog.classList.toggle('hidden', nextView !== 'dialog');
+      panelInventory.classList.toggle('hidden', nextView !== 'inventory');
+      panelChest.classList.toggle('hidden', nextView !== 'chest');
+      worldHud.classList.toggle('hidden', nextView !== 'world');
+      crtScreen.classList.toggle('powered-off', nextView === 'standby');
+      syncLabels();
+    }
+<!-- ... existing code ... -->
+    function executeMenuAction(action) {
+      playBlip(760, 0.09, 'sawtooth');
+      if (action === 'start') {
+        setView('world');
+      } else if (action === 'inventory') {
+        setView('inventory');
+      } else if (action === 'chest') {
+        setView('chest');
+      } else if (action === 'seed') {
+        document.getElementById('seed-input').value = state.seed;
+        setView('seed');
+      } else if (action === 'options') {
+        setView('options');
+      } else if (action === 'exit') {
+        setView('standby');
+      }
+    }
+<!-- ... existing code ... -->
+    document.getElementById('btn-open-dialog').addEventListener('click', () => {
+      setView('dialog');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('hud-dialog').addEventListener('click', () => {
+      setView('dialog');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('hud-inv').addEventListener('click', () => {
+      setView('inventory');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('hud-chest').addEventListener('click', () => {
+      setView('chest');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('btn-inv-to-chest').addEventListener('click', () => {
+      const item = invSlots[selectedInvIdx];
+      const emptyIdx = chestSlots.findIndex((x) => x === null);
+      if (item && emptyIdx !== -1) {
+        chestSlots[emptyIdx] = item;
+        invSlots[selectedInvIdx] = null;
+        syncStorageUI();
+        playBlip(720, 0.05);
+      }
+    });
+    document.getElementById('btn-chest-to-inv').addEventListener('click', () => {
+      const item = chestSlots[selectedChestIdx];
+      const emptyIdx = invSlots.findIndex((x) => x === null);
+      if (item && emptyIdx !== -1) {
+        invSlots[emptyIdx] = item;
+        chestSlots[selectedChestIdx] = null;
+        syncStorageUI();
+        playBlip(680, 0.05);
+      }
+    });
+    document.getElementById('btn-dialog-next').addEventListener('click', () => {
+<!-- ... existing code ... -->
+    [panelSeed, panelOptions, panelDialog, panelInventory, panelChest].forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (state.view === 'standby') {
+        setView('menu');
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (MODAL_VIEWS.includes(state.view)) closeModal();
+        else setView('menu');
+        return;
+      }
+      if ((e.key === 'm' || e.key === 'M') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        setView('dialog');
+        playBlip(540, 0.06);
+        return;
+      }
+      if ((e.key === 'i' || e.key === 'I') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        setView('inventory');
+        playBlip(540, 0.06);
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        setView('chest');
+        playBlip(540, 0.06);
+        return;
+      }
+      if (state.view === 'menu') {
+<!-- ... existing code ... -->

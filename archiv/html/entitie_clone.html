@@ -1,0 +1,880 @@
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENTITIE</title>
+  <style>
+    :root {
+      --neon: #38ff68;
+      --neon-dim: rgba(56, 255, 104, 0.45);
+      --bg-void: #010302;
+      --bezel: #0b0d0b;
+    }
+
+    /* Opravený univerzální selektor z vloženého HTML */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 50% 45%, #111612 0%, #050705 55%, #010201 100%);
+      color: var(--neon);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Vnější tělo staré rozbité konzole / monitoru */
+    .crt-casing {
+      position: relative;
+      width: min(95vw, 980px);
+      height: min(92dvh, 720px);
+      padding: clamp(12px, 2.8vw, 34px);
+      border-radius: 36px;
+      background:
+        linear-gradient(145deg, #1b1f1b 0%, #0d100d 45%, #070807 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.08),
+        inset 0 -8px 20px rgba(0, 0, 0, 0.9),
+        0 35px 90px rgba(0, 0, 0, 0.95),
+        0 0 80px rgba(56, 255, 104, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crt-casing::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 28px;
+      border: 2px solid rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+    }
+
+    /* Vypouklá CRT obrazovka */
+    .crt-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12% / 14%;
+      overflow: hidden;
+      background: #020804;
+      box-shadow:
+        inset 0 0 70px rgba(0, 0, 0, 0.96),
+        inset 0 0 18px rgba(56, 255, 104, 0.16),
+        0 0 0 6px #040504,
+        0 0 0 9px #181c18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: perspective(900px) scale(1.01);
+      filter: contrast(1.08) saturate(1.1);
+      transition: filter 0.3s ease;
+    }
+
+    .crt-screen.powered-off {
+      filter: brightness(0) contrast(1);
+    }
+
+    /* Gameplay vrstva pod menu */
+    .gameplay-layer {
+      position: absolute;
+      inset: -4%;
+      background:
+        radial-gradient(ellipse at 50% 50%, #05190c 0%, #020a05 55%, #010302 100%);
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .iso-grid-bg {
+      position: absolute;
+      inset: -55%;
+      width: 210%;
+      height: 210%;
+      background-image:
+        linear-gradient(to right, rgba(56, 255, 104, 0.14) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(56, 255, 104, 0.14) 2px, transparent 2px);
+      background-size: 64px 64px;
+      transform: perspective(480px) rotateX(62deg) rotateZ(45deg);
+      animation: gridDrift 26s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: perspective(480px) rotateX(62deg) rotateZ(45deg) translateY(0); }
+      100% { transform: perspective(480px) rotateX(62deg) rotateZ(45deg) translateY(64px); }
+    }
+
+    /* UI menu panel s drop blur stínem nad gameplay vrstvou */
+    .ui-shell {
+      position: relative;
+      z-index: 10;
+      width: min(86%, 540px);
+      max-height: 86%;
+      overflow-y: auto;
+      padding: clamp(1.3rem, 3.5vw, 2.5rem) clamp(1.1rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      background: rgba(2, 7, 3, 0.84);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      border: 4px solid var(--neon);
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.92),
+        0 0 28px rgba(56, 255, 104, 0.16),
+        inset 0 0 22px rgba(56, 255, 104, 0.08);
+      transform: perspective(700px) translateZ(14px);
+    }
+
+    .ui-shell.compact-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: auto;
+      max-width: calc(100% - 32px);
+      padding: 0.75rem 1rem;
+      gap: 0.55rem;
+      transform: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid rgba(56, 255, 104, 0.35);
+    }
+
+    .close-square-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--neon);
+      background: #020803;
+      border: 2px solid var(--neon);
+      cursor: pointer;
+    }
+
+    .close-square-btn:hover {
+      color: #020803;
+      background: var(--neon);
+    }
+
+    .title-glow {
+      margin: 0;
+      text-shadow:
+        -2px 0 rgba(255, 45, 85, 0.35),
+        2px 0 rgba(0, 210, 255, 0.35),
+        0 0 14px rgba(56, 255, 104, 0.65);
+      animation: subtleFlicker 4.2s infinite steps(1, end);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: 100%;
+    }
+
+    .menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.95rem;
+      padding: 0.85rem 1.1rem;
+      font-family: inherit;
+      font-size: clamp(0.75rem, 1.7vw, 0.98rem);
+      line-height: 1.4;
+      text-align: left;
+      text-transform: uppercase;
+      color: #dcffe2;
+      text-shadow:
+        -1px 0 rgba(255, 40, 80, 0.28),
+        1px 0 rgba(0, 220, 255, 0.28),
+        0 0 8px rgba(56, 255, 104, 0.3);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transform: scale(1);
+      transform-origin: center center;
+      transition: transform 0.07s steps(2, end), background-color 0.05s linear, color 0.05s linear;
+    }
+
+    .menu-row-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .menu-row .cursor {
+      display: inline-block;
+      width: 1rem;
+      opacity: 0;
+    }
+
+    .menu-row.active {
+      color: #020803;
+      background: var(--neon);
+      text-shadow: none;
+      transform: scale(1.06);
+      font-size: clamp(0.84rem, 1.9vw, 1.06rem);
+      box-shadow:
+        0 0 22px rgba(56, 255, 104, 0.5),
+        0 6px 20px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+    }
+
+    .menu-row.active .cursor {
+      opacity: 1;
+      color: #020803;
+      animation: hardBlink 0.68s steps(1, end) infinite;
+    }
+
+    .menu-row.active.glitch-burst {
+      animation: glitchStep 0.16s steps(2, end);
+    }
+
+    .retro-btn {
+      padding: 0.65rem 1rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: #020803;
+      background: var(--neon);
+      border: 2px solid var(--neon);
+      cursor: pointer;
+    }
+
+    .retro-btn:hover {
+      background: #020803;
+      color: var(--neon);
+    }
+
+    .retro-input {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      background: #010402;
+      border: 2px solid var(--neon);
+      color: var(--neon);
+      font-family: inherit;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @keyframes glitchStep {
+      0% { transform: scale(1.08) translate(-5px, 1px) skewX(-6deg); filter: brightness(1.3); }
+      35% { transform: scale(1.05) translate(5px, -1px) skewX(5deg); filter: hue-rotate(15deg); }
+      70% { transform: scale(1.07) translate(-3px, 0) skewX(-2deg); }
+      100% { transform: scale(1.06) translate(0, 0); }
+    }
+
+    @keyframes hardBlink {
+      0%, 52% { opacity: 1; }
+      53%, 100% { opacity: 0; }
+    }
+
+    @keyframes subtleFlicker {
+      0%, 92%, 95%, 100% { opacity: 1; }
+      93% { opacity: 0.72; }
+      94% { opacity: 0.94; }
+    }
+
+    /* Dynamický digitální šum, tracking pruhy, prachové částice, vadné pixely */
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      image-rendering: pixelated;
+    }
+
+    /* RGB fosforová maska (aperture grille) + jemné scanlines */
+    .phosphor-mask {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.28) 0px,
+          rgba(0, 0, 0, 0.28) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 0, 40, 0.045) 0px,
+          rgba(255, 0, 40, 0.045) 1px,
+          rgba(0, 255, 80, 0.055) 1px,
+          rgba(0, 255, 80, 0.055) 2px,
+          rgba(0, 140, 255, 0.045) 2px,
+          rgba(0, 140, 255, 0.045) 3px
+        );
+    }
+
+    /* Rolující obnovovací pás CRT paprsku */
+    .crt-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 18%;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(56, 255, 104, 0.045) 50%,
+        transparent 100%
+      );
+      z-index: 19;
+      pointer-events: none;
+      animation: beamSweep 5.5s linear infinite;
+    }
+
+    @keyframes beamSweep {
+      0% { top: -22%; }
+      100% { top: 105%; }
+    }
+
+    /* Skleněná bulb textura: viněta, zakřivený odlesk, špína a škrábance */
+    .glass-reflection {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+      border-radius: 12% / 14%;
+      background:
+        radial-gradient(ellipse at 28% 16%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 26%, transparent 52%),
+        radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.58) 84%, rgba(0, 0, 0, 0.94) 100%),
+        linear-gradient(125deg, transparent 42%, rgba(255, 255, 255, 0.035) 49%, rgba(255, 255, 255, 0.07) 50%, transparent 52%);
+      box-shadow:
+        inset 0 10px 30px rgba(255, 255, 255, 0.06),
+        inset 0 -18px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Jemná prasklinka ve skle v horním rohu */
+    .glass-scratch {
+      position: absolute;
+      top: 7%;
+      right: 11%;
+      width: 110px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(220, 255, 230, 0.25), transparent);
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 23;
+      opacity: 0.55;
+    }
+
+    .glass-scratch::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 24px;
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(220, 255, 230, 0.18), transparent);
+      transform: rotate(38deg);
+    }
+
+    /* LED kontrolka napájení na plastovém rámu */
+    .power-led {
+      position: absolute;
+      bottom: 11px;
+      right: 36px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff2e2e;
+      box-shadow: 0 0 8px #ff2e2e, 0 0 16px rgba(255, 46, 46, 0.6);
+      animation: ledPulse 2.8s infinite;
+      cursor: pointer;
+    }
+
+    @keyframes ledPulse {
+      0%, 88%, 100% { opacity: 1; }
+      91% { opacity: 0.35; }
+      94% { opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-casing">
+    <div id="crt-screen" class="crt-screen">
+      <div class="gameplay-layer">
+        <div class="iso-grid-bg"></div>
+      </div>
+
+      <canvas id="fx" class="fx-canvas"></canvas>
+      <div id="phosphor-mask" class="phosphor-mask"></div>
+      <div class="crt-beam"></div>
+      <div class="glass-reflection"></div>
+      <div class="glass-scratch"></div>
+
+      <main id="main-menu" class="ui-shell">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.35rem;">
+          <h1 class="title-glow" style="font-size:clamp(1.1rem,2.6vw,1.65rem);letter-spacing:0.18em;text-align:center;">
+            ENTITIE
+          </h1>
+          <div id="seed-badge" style="font-size:10px;opacity:0.75;letter-spacing:0.14em;">
+            SEED: #0042-A
+          </div>
+        </div>
+
+        <nav id="menu-list" class="menu-list" aria-label="Hlavní menu">
+          <button type="button" class="menu-row active" data-index="0" data-action="start">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>START WORLD</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="1" data-action="seed">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>LOAD SEED</span></span>
+            <span id="row-seed-val" style="font-size:10px;opacity:0.75;">0042-A</span>
+          </button>
+          <button type="button" class="menu-row" data-index="2" data-action="traffic">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>TRAFFIC</span></span>
+            <span id="row-traffic-val" style="font-size:10px;opacity:0.75;">MED</span>
+          </button>
+          <button type="button" class="menu-row" data-index="3" data-action="npc">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>LIVING NPC</span></span>
+            <span id="row-npc-val" style="font-size:10px;opacity:0.75;">ON</span>
+          </button>
+          <button type="button" class="menu-row" data-index="4" data-action="options">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>OPTIONS</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="5" data-action="exit">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>EXIT</span></span>
+          </button>
+        </nav>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-size:10px;opacity:0.75;letter-spacing:0.08em;">
+          <span>▲▼ MOVE &nbsp; ENTER SELECT</span>
+          <button type="button" id="btn-open-dialog" class="retro-btn" style="padding:0.35rem 0.6rem;font-size:9px;">LOG [D]</button>
+        </div>
+      </main>
+
+      <!-- Modální okno: LOAD SEED -->
+      <section id="panel-seed" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="seed-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="seed-title" class="text-xs sm:text-sm tracking-wider">LOAD SEED</h2>
+            <div class="flex items-center gap-2">
+              <span class="asset-tag">MODAL</span>
+              <button type="button" class="asset-close-btn" data-back="true" aria-label="Zavřít">X</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-3">
+            <label for="seed-input" class="text-[9px] text-[#88e8a0]/80">WORLD SEED CODE</label>
+            <input id="seed-input" type="text" maxlength="16" class="retro-input" value="0042-A" />
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-random-seed" class="retro-btn flex-1">RANDOM</button>
+              <button type="button" id="btn-apply-seed" class="retro-btn flex-1">APPLY</button>
+            </div>
+          </div>
+          <button type="button" class="retro-btn w-full" data-back="true">BACK [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Modální okno: OPTIONS -->
+      <section id="panel-options" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="options-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="options-title" class="text-xs sm:text-sm tracking-wider">OPTIONS</h2>
+            <div class="flex items-center gap-2">
+              <span class="asset-tag">CFG</span>
+              <button type="button" class="asset-close-btn" data-back="true" aria-label="Zavřít">X</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 text-[10px]">
+            <button type="button" id="btn-toggle-audio" class="menu-row active">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>CRT AUDIO</span></span>
+              <span id="opt-audio-val">ON</span>
+            </button>
+            <button type="button" id="btn-toggle-scanlines" class="menu-row">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>SCANLINES</span></span>
+              <span id="opt-scan-val">ON</span>
+            </button>
+            <button type="button" id="btn-toggle-noise" class="menu-row">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>NOISE FX</span></span>
+              <span id="opt-noise-val">ON</span>
+            </button>
+          </div>
+          <button type="button" class="retro-btn w-full" data-back="true">BACK [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Dialogový / Modal panel -->
+          <button type="button" class="retro-btn" style="flex:1;" data-back="true">CLOSE [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Aktivní svět HUD -->
+      <aside id="world-hud" class="ui-shell compact-hud hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:10px;">
+          <span>WORLD: <strong id="hud-seed">0042-A</strong></span>
+          <span id="hud-stats">TRAFFIC: MED | NPC: ON</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="hud-dialog" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">LOG [D]</button>
+          <button type="button" id="hud-menu" class="retro-btn" style="padding:0.4rem 0.65rem;font-size:9px;">MENU [ESC]</button>
+        </div>
+      </aside>
+    </div>
+    <div id="power-led" class="power-led" title="POWER"></div>
+  </div>
+
+  <script>
+    const state = {
+      activeIndex: 0,
+      view: 'menu',
+      previousView: 'menu',
+      seed: '0042-A',
+      trafficLevel: 1,
+      npcEnabled: true,
+      audioEnabled: true,
+      scanlinesEnabled: true,
+      noiseEnabled: true
+    };
+
+    const MODAL_VIEWS = ['seed', 'options', 'dialog'];
+    const TRAFFIC_LABELS = ['OFF', 'MED', 'HIGH'];
+    const DIALOG_LINES = [
+      'Signal drift detected across sector grid. Active seed synchronized with CRT console.',
+      'Phosphor decay nominal. Press X or ESC to return to previous view.',
+      'Console power LED toggles standby state at any time.'
+    ];
+    let dialogIndex = 0;
+
+    let audioCtx = null;
+    function playBlip(freq = 520, duration = 0.05, type = 'square') {
+      if (!state.audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    const items = Array.from(document.querySelectorAll('#menu-list .menu-row'));
+    const mainMenu = document.getElementById('main-menu');
+    const panelSeed = document.getElementById('panel-seed');
+    const panelOptions = document.getElementById('panel-options');
+    const panelDialog = document.getElementById('panel-dialog');
+    const worldHud = document.getElementById('world-hud');
+    const crtScreen = document.getElementById('crt-screen');
+    const phosphorMask = document.getElementById('phosphor-mask');
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    const powerLed = document.getElementById('power-led');
+
+    function syncLabels() {
+      document.getElementById('seed-badge').textContent = `SEED: #${state.seed}`;
+      document.getElementById('row-seed-val').textContent = state.seed;
+      document.getElementById('hud-seed').textContent = state.seed;
+      document.getElementById('row-traffic-val').textContent = TRAFFIC_LABELS[state.trafficLevel];
+      document.getElementById('row-npc-val').textContent = state.npcEnabled ? 'ON' : 'OFF';
+      document.getElementById('hud-stats').textContent =
+        `TRAFFIC: ${TRAFFIC_LABELS[state.trafficLevel]} | NPC: ${state.npcEnabled ? 'ON' : 'OFF'}`;
+      document.getElementById('opt-audio-val').textContent = state.audioEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-scan-val').textContent = state.scanlinesEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-noise-val').textContent = state.noiseEnabled ? 'ON' : 'OFF';
+      phosphorMask.style.opacity = state.scanlinesEnabled ? '1' : '0';
+      canvas.style.opacity = state.noiseEnabled ? '1' : '0';
+    }
+
+    function setView(nextView) {
+      if (!MODAL_VIEWS.includes(state.view) && MODAL_VIEWS.includes(nextView)) {
+        state.previousView = state.view;
+      }
+      state.view = nextView;
+      mainMenu.classList.toggle('hidden', nextView !== 'menu');
+      panelSeed.classList.toggle('hidden', nextView !== 'seed');
+      panelOptions.classList.toggle('hidden', nextView !== 'options');
+      panelDialog.classList.toggle('hidden', nextView !== 'dialog');
+      worldHud.classList.toggle('hidden', nextView !== 'world');
+      crtScreen.classList.toggle('powered-off', nextView === 'standby');
+      syncLabels();
+    }
+
+    function closeModal() {
+      const target = MODAL_VIEWS.includes(state.view) ? state.previousView : 'menu';
+      setView(target);
+      playBlip(330, 0.06);
+    }
+
+    function triggerGlitch(el) {
+      if (!el) return;
+      el.classList.remove('glitch-burst');
+      void el.offsetWidth;
+      el.classList.add('glitch-burst');
+    }
+
+    function setActive(index) {
+      state.activeIndex = (index + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('active', i === state.activeIndex));
+      triggerGlitch(items[state.activeIndex]);
+      playBlip(440 + state.activeIndex * 45, 0.04, 'square');
+    }
+
+    function executeMenuAction(action) {
+      playBlip(760, 0.09, 'sawtooth');
+      if (action === 'start') {
+        setView('world');
+      } else if (action === 'seed') {
+        document.getElementById('seed-input').value = state.seed;
+        setView('seed');
+      } else if (action === 'traffic') {
+        state.trafficLevel = (state.trafficLevel + 1) % TRAFFIC_LABELS.length;
+        syncLabels();
+      } else if (action === 'npc') {
+        state.npcEnabled = !state.npcEnabled;
+        syncLabels();
+      } else if (action === 'options') {
+        setView('options');
+      } else if (action === 'exit') {
+        setView('standby');
+      }
+    }
+
+    items.forEach((el, idx) => {
+      el.addEventListener('mouseenter', () => {
+        if (state.view === 'menu') setActive(idx);
+      });
+      el.addEventListener('click', () => {
+        setActive(idx);
+        executeMenuAction(el.dataset.action);
+      });
+    });
+
+    document.getElementById('btn-random-seed').addEventListener('click', () => {
+      const chars = 'ABCDEF0123456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      code += '-' + (Math.random() > 0.5 ? 'A' : 'X');
+      document.getElementById('seed-input').value = code;
+      playBlip(620, 0.05);
+    });
+
+    document.getElementById('btn-apply-seed').addEventListener('click', () => {
+      const val = document.getElementById('seed-input').value.trim().toUpperCase();
+      state.seed = val || '0042-A';
+      closeModal();
+      playBlip(880, 0.08);
+    });
+
+    document.getElementById('btn-toggle-audio').addEventListener('click', () => {
+      state.audioEnabled = !state.audioEnabled;
+      syncLabels();
+      playBlip(520, 0.05);
+    });
+    document.getElementById('btn-toggle-scanlines').addEventListener('click', () => {
+      state.scanlinesEnabled = !state.scanlinesEnabled;
+      syncLabels();
+    });
+    document.getElementById('btn-toggle-noise').addEventListener('click', () => {
+      state.noiseEnabled = !state.noiseEnabled;
+      syncLabels();
+    });
+
+    document.getElementById('btn-open-dialog').addEventListener('click', () => {
+      setView('dialog');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('hud-dialog').addEventListener('click', () => {
+      setView('dialog');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('btn-dialog-next').addEventListener('click', () => {
+      dialogIndex = (dialogIndex + 1) % DIALOG_LINES.length;
+      document.getElementById('dialog-text').textContent = DIALOG_LINES[dialogIndex];
+      playBlip(660, 0.05);
+    });
+    document.getElementById('hud-menu').addEventListener('click', () => {
+      setView('menu');
+      playBlip(330, 0.06);
+    });
+
+    document.querySelectorAll('[data-back="true"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeModal();
+      });
+    });
+
+    powerLed.addEventListener('click', () => {
+      if (state.view === 'standby') {
+        setView('menu');
+        playBlip(660, 0.1);
+      } else {
+        setView('standby');
+        playBlip(140, 0.18, 'sawtooth');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (state.view === 'standby') {
+        setView('menu');
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (MODAL_VIEWS.includes(state.view)) closeModal();
+        else setView('menu');
+        return;
+      }
+      if ((e.key === 'd' || e.key === 'D') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        setView('dialog');
+        playBlip(540, 0.06);
+        return;
+      }
+      if (state.view === 'menu') {
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          setActive(state.activeIndex + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          setActive(state.activeIndex - 1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          executeMenuAction(items[state.activeIndex].dataset.action);
+        }
+      }
+    });
+
+    setInterval(() => {
+      if (state.view === 'menu' && Math.random() < 0.3) triggerGlitch(items[state.activeIndex]);
+    }, 2600);
+
+    const dustParticles = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0007,
+      vy: -0.0002 - Math.random() * 0.0005,
+      size: Math.random() > 0.7 ? 2 : 1,
+      alpha: 0.12 + Math.random() * 0.32
+    }));
+
+    function resizeFx() {
+      const rect = crtScreen.getBoundingClientRect();
+      canvas.width = Math.max(180, Math.floor(rect.width / 3));
+      canvas.height = Math.max(120, Math.floor(rect.height / 3));
+      ctx.imageSmoothingEnabled = false;
+    }
+
+    let lastNoise = 0;
+    let trackingBand = null;
+
+    function renderFx(ts) {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      if (state.noiseEnabled && state.view !== 'standby' && ts - lastNoise > 65) {
+        lastNoise = ts;
+        ctx.clearRect(0, 0, w, h);
+
+        const noiseCount = Math.floor(w * h * 0.032);
+        for (let i = 0; i < noiseCount; i++) {
+          const nx = Math.random() * w;
+          const ny = Math.random() * h;
+          ctx.fillStyle = Math.random() > 0.85
+            ? 'rgba(220, 255, 225, 0.24)'
+            : 'rgba(56, 255, 104, 0.14)';
+          ctx.fillRect(nx, ny, 1, 1);
+        }
+
+        for (const p of dustParticles) {
+          p.x = (p.x + p.vx + 1) % 1;
+          p.y = (p.y + p.vy + 1) % 1;
+          ctx.fillStyle = `rgba(180, 255, 195, ${p.alpha})`;
+          ctx.fillRect(Math.floor(p.x * w), Math.floor(p.y * h), p.size, p.size);
+        }
+
+        if (Math.random() < 0.35) {
+          const lines = 1 + Math.floor(Math.random() * 2);
+          for (let l = 0; l < lines; l++) {
+            const ly = Math.floor(Math.random() * h);
+            const lx = Math.floor(Math.random() * w * 0.45);
+            const len = Math.floor(w * (0.18 + Math.random() * 0.65));
+            ctx.fillStyle = Math.random() > 0.25
+              ? 'rgba(56, 255, 104, 0.32)'
+              : 'rgba(255, 255, 255, 0.42)';
+            ctx.fillRect(lx, ly, len, 1);
+          }
+        }
+
+        if (Math.random() < 0.65) {
+          const dead = 2 + Math.floor(Math.random() * 5);
+          for (let d = 0; d < dead; d++) {
+            const dx = Math.floor(Math.random() * w);
+            const dy = Math.floor(Math.random() * h);
+            ctx.fillStyle = Math.random() > 0.4
+              ? 'rgba(56, 255, 104, 0.8)'
+              : 'rgba(255, 70, 90, 0.65)';
+            ctx.fillRect(dx, dy, 1, 1);
+          }
+        }
+
+        if (!trackingBand && Math.random() < 0.03) {
+          trackingBand = {
+            y: Math.random() * h,
+            height: 4 + Math.random() * 10,
+            life: 6 + Math.floor(Math.random() * 8)
+          };
+        }
+
+        if (trackingBand) {
+          ctx.fillStyle = 'rgba(200, 255, 215, 0.14)';
+          ctx.fillRect(0, trackingBand.y, w, trackingBand.height);
+          ctx.fillStyle = 'rgba(56, 255, 104, 0.45)';
+          ctx.fillRect(0, trackingBand.y + trackingBand.height - 1, w, 1);
+          trackingBand.y += 2;
+          trackingBand.life -= 1;
+          if (trackingBand.life <= 0 || trackingBand.y > h) trackingBand = null;
+        }
+      }
+
+      requestAnimationFrame(renderFx);
+    }
+
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+    syncLabels();
+    requestAnimationFrame(renderFx);
+  </script>
+</body>
+</html>

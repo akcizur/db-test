@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvie OS - Dark Theme App</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           ZÁKLADNÍ STYLY & PROMĚNNÉ
+           ========================================= */
+        :root {
+            --bg-app: #12181b;
+            --bg-screen: #202b30;
+            --bg-card: #2a373d;
+            --bg-input: #1c262a;
+            
+            --primary: #2dd494;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffc048;
+            --accent-blue: #1e90ff;
+            
+            --text-main: #ffffff;
+            --text-muted: #8a9ba6;
+            
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* Hlavní kontejner simulující telefon */
+        .app-container {
+            width: 100%;
+            max-width: 414px; /* Šířka iPhone Max */
+            height: 100vh;
+            max-height: 896px;
+            background-color: var(--bg-screen);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        @media (min-width: 415px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 40px;
+                border: 8px solid #000;
+            }
+        }
+
+        /* Zobrazení/skrytí obrazovek */
+        .view {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 100px; /* Místo pro spodní navigaci */
+            scrollbar-width: none;
+        }
+        .view::-webkit-scrollbar { display: none; }
+        .view.active { display: flex; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           OBRAZOVKA 1: ONBOARDING
+           ========================================= */
+        #view-onboarding {
+            justify-content: center;
+            padding: 24px;
+            padding-bottom: 24px;
+            text-align: center;
+        }
+        
+        .onboard-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #2a373d, #151f24);
+            border-radius: var(--radius-xl);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 80px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+            background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1000&auto=format&fit=crop'); /* Fallback obrázek přírody */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .onboard-title { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+        .onboard-text { color: var(--text-muted); font-size: 15px; line-height: 1.5; margin-bottom: 40px; }
+
+        .dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 30px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); opacity: 0.5; }
+        .dot.active { background: var(--primary); opacity: 1; transform: scale(1.2); }
+
+        .btn-group { display: flex; gap: 12px; width: 100%; }
+        
+        /* Tlačítka */
+        .btn {
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.97); }
+        
+        .btn-primary { background: var(--primary); color: #fff; padding: 18px; flex: 1; }
+        .btn-icon { background: #1c3230; color: var(--primary); width: 56px; height: 56px; flex-shrink: 0; }
+        .btn-full { width: 100%; padding: 18px; }
+
+        /* =========================================
+           OBRAZOVKA 2: SIGN UP
+           ========================================= */
+        #view-signup {
+            padding: 40px 24px;
+        }
+        
+        .logo-square {
+            width: 40px; height: 40px;
+            background: var(--primary);
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .page-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+        .page-subtitle { color: var(--text-muted); font-size: 16px; margin-bottom: 40px; }
+
+        .input-group {
+            display: flex;
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+        
+        .country-select {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #243136;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            color: var(--primary);
+            border-right: 1px solid #333;
+        }
+
+        .phone-input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            padding: 12px 16px;
+            outline: none;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+
+        /* =========================================
+           HLAVIČKY A SDÍLENÉ KOMPONENTY
+           ========================================= */
+        .top-bar {
+            padding: 30px 24px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 30px 24px 10px;
+        }
+
+        .avatar-box {
+            width: 64px; height: 64px;
+            background: #fff;
+            border-radius: var(--radius-md);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 32px;
+            border: 2px dashed #5a6b73;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin: 0 24px 20px;
+        }
+
+        /* =========================================
+           OBRAZOVKA 3: HOME (Stats)
+           ========================================= */
+        .hero-card {
+            height: 350px;
+            border-radius: var(--radius-xl);
+            margin: 0 24px 20px;
+            position: relative;
+            overflow: hidden;
+            background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+        }
+        
+        .hero-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        }
+
+        .hero-top { position: relative; display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+        .hero-bottom { position: relative; }
+        .hero-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .hero-meta { display: flex; justify-content: space-between; font-weight: 600; }
+
+        .stats-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .chart-container { display: flex; justify-content: space-between; align-items: flex-end; height: 100px; }
+        .chart-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 12%; }
+        .bar-bg { width: 10px; height: 80px; background: #3a4b53; border-radius: 5px; display: flex; align-items: flex-end; overflow: hidden; }
+        .bar-fill { width: 100%; border-radius: 5px; }
+        .chart-lbl { color: var(--text-muted); font-size: 10px; font-weight: 600; }
+
+        /* =========================================
+           OBRAZOVKA 4: SHOP
+           ========================================= */
+        .categories-scroll {
+            display: flex;
+            gap: 16px;
+            padding: 0 24px 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .categories-scroll::-webkit-scrollbar { display: none; }
+
+        .cat-btn {
+            min-width: 80px;
+            height: 100px;
+            background: var(--bg-card);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .cat-btn i { font-size: 20px; }
+        .cat-btn.active { background: var(--accent-red); color: #fff; }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 0 24px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-img {
+            height: 160px;
+            background: #e2e8f0; /* Světlé pozadí pro oblečení */
+            display: flex; justify-content: center; align-items: center;
+            font-size: 50px;
+            position: relative;
+        }
+
+        .fav-btn {
+            position: absolute;
+            bottom: 10px; left: 10px;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--accent-red);
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .product-info { padding: 16px; }
+        .product-title { color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
+        .product-price { font-size: 16px; font-weight: 700; }
+
+        /* =========================================
+           OBRAZOVKA 5: CHAT / FEED
+           ========================================= */
+        .feed-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin: 0 24px 16px;
+        }
+        .feed-head { display: flex; gap: 12px; margin-bottom: 16px; }
+        .feed-av { width: 44px; height: 44px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-weight: bold; }
+        .feed-author { font-weight: 600; font-size: 15px; }
+        .feed-time { color: var(--text-muted); font-size: 12px; }
+        .feed-text { font-size: 14px; line-height: 1.5; color: #d1d8dc; margin-bottom: 16px; }
+        .feed-actions { display: flex; gap: 20px; color: var(--text-muted); font-size: 13px; border-top: 1px solid #3a4b53; padding-top: 16px; }
+
+        /* =========================================
+           OBRAZOVKA 6: PROFILE
+           ========================================= */
+        .menu-list { padding: 0 24px; }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .menu-item i { width: 24px; text-align: center; font-size: 18px; }
+        .menu-item.active { color: var(--text-main); }
+
+        /* =========================================
+           SPODNÍ NAVIGACE
+           ========================================= */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            background: var(--bg-card);
+            border-radius: 30px;
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            display: none; /* Skryto na onboardingu/login */
+            z-index: 100;
+        }
+        .bottom-nav.visible { display: block; }
+
+        .nav-inner { display: flex; justify-content: space-around; align-items: center; }
+        
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 22px;
+            padding: 12px 28px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .nav-btn.active { background: var(--primary); color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- =======================
+             VIEW 1: ONBOARDING
+             ======================= -->
+        <div id="view-onboarding" class="view active">
+            <div class="onboard-image"></div>
+            <h2 class="onboard-title">Join our awesome community</h2>
+            <p class="onboard-text">It looks like you are on track. Please continue to follow your daily plan.</p>
+            
+            <div class="dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-icon"><i class="fa-solid fa-arrow-left"></i></button>
+                <button class="btn btn-primary" onclick="navigate('view-signup')">
+                    Next <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- =======================
+             VIEW 2: SIGN UP
+             ======================= -->
+        <div id="view-signup" class="view">
+            <div class="logo-square"></div>
+            <h1 class="page-title">Sign up</h1>
+            <p class="page-subtitle">to start working</p>
+
+            <div class="input-group">
+                <div class="country-select">
+                    🇳🇱 +31 <i class="fa-solid fa-chevron-down" style="font-size: 12px; margin-left: 4px;"></i>
+                </div>
+                <input type="tel" class="phone-input" placeholder="20 666 13 13" value="20 666 13 13">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-icon" onclick="navigate('view-onboarding')"><i class="fa-solid fa-arrow-left"></i></button>
+                <button class="btn btn-primary" onclick="navigate('view-home')">
+                    Next <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- =======================
+             VIEW 3: HOME / STATS
+             ======================= -->
+        <div id="view-home" class="view">
+            <div class="top-bar">
+                <h1 class="page-title" style="font-size: 24px; margin:0;">Statistics</h1>
+                <i class="fa-solid fa-bell" style="font-size: 20px; color: var(--text-muted);"></i>
+            </div>
+
+            <!-- Hero Map Card -->
+            <div class="hero-card">
+                <div class="hero-top">
+                    <span><i class="fa-solid fa-location-dot"></i> Barcelona</span>
+                    <span><i class="fa-solid fa-fire"></i> 2500</span>
+                </div>
+                <div class="hero-bottom">
+                    <div class="hero-title">Natural walk<br>to the top</div>
+                    <div class="hero-meta">
+                        <span>$120</span>
+                        <span style="color: var(--accent-yellow);"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Widget -->
+            <div class="card" id="stats-widget">
+                <!-- Generováno JS -->
+            </div>
+        </div>
+
+        <!-- =======================
+             VIEW 4: SHOP
+             ======================= -->
+        <div id="view-shop" class="view">
+            <div class="top-bar">
+                <h1 class="page-title" style="font-size: 24px; margin:0;">Shop</h1>
+                <i class="fa-solid fa-cart-shopping" style="font-size: 20px; color: var(--text-muted);"></i>
+            </div>
+
+            <!-- Kategorie -->
+            <div class="categories-scroll">
+                <button class="cat-btn active"><i class="fa-solid fa-fire"></i> Hot</button>
+                <button class="cat-btn"><i class="fa-solid fa-person-dress"></i> Woman</button>
+                <button class="cat-btn"><i class="fa-solid fa-shirt"></i> Man</button>
+                <button class="cat-btn"><i class="fa-solid fa-child"></i> Kids</button>
+            </div>
+
+            <!-- Produkty -->
+            <div class="product-grid" id="product-grid">
+                <!-- Generováno JS -->
+            </div>
+        </div>
+
+        <!-- =======================
+             VIEW 5: CHAT
+             ======================= -->
+        <div id="view-chat" class="view">
+            <div class="top-bar">
+                <h1 class="page-title" style="font-size: 24px; margin:0;">Community</h1>
+                <i class="fa-solid fa-magnifying-glass" style="font-size: 20px; color: var(--text-muted);"></i>
+            </div>
+            
+            <div id="feed-container">
+                <!-- Generováno JS -->
+            </div>
+        </div>
+
+        <!-- =======================
+             VIEW 6: PROFILE
+             ======================= -->
+        <div id="view-profile" class="view">
+            <div class="profile-header">
+                <div class="avatar-box">🐥</div>
+                <h1 class="page-title" style="margin:0;">Shelly</h1>
+            </div>
+
+            <div class="menu-list">
+                <a href="#" class="menu-item"><i class="fa-solid fa-bag-shopping"></i> Shop</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-credit-card"></i> Payment</a>
+                <a href="#" class="menu-item active"><i class="fa-solid fa-comment-dots"></i> Chat</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-bell"></i> Notifications</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-star"></i> Rate Us</a>
+            </div>
+
+            <div style="padding: 30px 24px;">
+                <button class="btn btn-primary btn-full" onclick="navigate('view-onboarding')">Log out</button>
+            </div>
+        </div>
+
+        <!-- =======================
+             SPODNÍ NAVIGACE
+             ======================= -->
+        <nav class="bottom-nav" id="main-nav">
+            <div class="nav-inner">
+                <button class="nav-btn" onclick="navigate('view-shop', this)"><i class="fa-regular fa-heart"></i></button>
+                <button class="nav-btn active" onclick="navigate('view-home', this)"><i class="fa-solid fa-house"></i></button>
+                <button class="nav-btn" onclick="navigate('view-chat', this)"><i class="fa-regular fa-comment"></i></button>
+                <button class="nav-btn" onclick="navigate('view-profile', this)"><i class="fa-regular fa-user"></i></button>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- =========================================
+         JAVASCRIPT LOGIKA A DATA
+         ========================================= -->
+    <script>
+        // --- 1. DATA (Simulace JSONu) ---
+        const db = {
+            stats: {
+                title: "Weekly progress",
+                percentage: 75,
+                data: [40, 60, 30, 80, 50, 70, 45],
+                labels: ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+            },
+            products: [
+                { id: 1, title: "Belt suit blazer", price: "$120", icon: "🧥" },
+                { id: 2, title: "Hoodie yellow", price: "$95", icon: "🧥" },
+                { id: 3, title: "Denim jacket", price: "$110", icon: "👖" },
+                { id: 4, title: "Red Hoodie", price: "$90", icon: "👕" }
+            ],
+            feeds: [
+                {
+                    id: 1, author: "Alice Smith", color: "#ff4757", time: "4:20 PM",
+                    text: "We're interested in your ideas and would be glad to build something bigger out of it.",
+                    likes: 49, comments: 7
+                },
+                {
+                    id: 2, author: "Bob Johnson", color: "#2dd494", time: "2 hours ago",
+                    text: "Share your ideas about features/design and we'll bring them to our full case of this product design.",
+                    likes: 120, comments: 14
+                }
+            ]
+        };
+
+        // --- 2. NAVIGAČNÍ LOGIKA (Router) ---
+        function navigate(viewId, btnElement = null) {
+            // Skrytí všech obrazovek
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // Zobrazení cílové obrazovky
+            document.getElementById(viewId).classList.add('active');
+
+            // Logika pro spodní navigaci
+            const mainNav = document.getElementById('main-nav');
+            const navButtons = document.querySelectorAll('.nav-btn');
+
+            // Zobrazit navigaci pouze na hlavních obrazovkách
+            if (viewId === 'view-onboarding' || viewId === 'view-signup') {
+                mainNav.classList.remove('visible');
+            } else {
+                mainNav.classList.add('visible');
+            }
+
+            // Zvýraznění aktivního tlačítka v menu
+            if (btnElement) {
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+            } else {
+                // Pokud navigujeme programově (např. po loginu), nastavíme Home jako aktivní
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.nav-btn:nth-child(2)').classList.add('active');
+            }
+        }
+
+        // --- 3. RENDEROVÁNÍ DAT ---
+        
+        // Render Statistik
+        function renderStats() {
+            const container = document.getElementById('stats-widget');
+            const colors = ['#ffc048', '#ff4757', '#2dd494'];
+            
+            let barsHTML = '';
+            db.stats.data.forEach((val, i) => {
+                const color = colors[i % colors.length];
+                barsHTML += `
+                    <div class="chart-col">
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="height: ${val}%; background-color: ${color};"></div>
+                        </div>
+                        <span class="chart-lbl">${db.stats.labels[i]}</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="stats-header">
+                    <span class="stats-title" style="font-weight:600;">${db.stats.title}</span>
+                    <span class="stats-percentage" style="color:var(--accent-red); font-weight:600;">${db.stats.percentage}%</span>
+                </div>
+                <div class="chart-container">${barsHTML}</div>
+            `;
+        }
+
+        // Render E-shopu
+        function renderShop() {
+            const grid = document.getElementById('product-grid');
+            let html = '';
+            
+            db.products.forEach(prod => {
+                html += `
+                    <div class="product-card">
+                        <div class="product-img">
+                            ${prod.icon}
+                            <button class="fav-btn"><i class="fa-solid fa-heart"></i></button>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-title">${prod.title}</div>
+                            <div class="product-price">${prod.price}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        // Render Chatu
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            let html = '';
+
+            db.feeds.forEach(feed => {
+                const initials = feed.author.split(' ').map(n => n[0]).join('');
+                html += `
+                    <div class="feed-card">
+                        <div class="feed-head">
+                            <div class="feed-av" style="background:${feed.color}">${initials}</div>
+                            <div>
+                                <div class="feed-author">${feed.author}</div>
+                                <div class="feed-time">${feed.time}</div>
+                            </div>
+                        </div>
+                        <div class="feed-text">${feed.text}</div>
+                        <div class="feed-actions">
+                            <span><i class="fa-regular fa-comment"></i> ${feed.comments}</span>
+                            <span><i class="fa-solid fa-heart"></i> ${feed.likes}</span>
+                            <span><i class="fa-solid fa-share-nodes"></i> Share</span>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- 4. INICIALIZACE ---
+        document.addEventListener("DOMContentLoaded", () => {
+            renderStats();
+            renderShop();
+            renderFeed();
+        });
+    </script>
+</body>
+</html>

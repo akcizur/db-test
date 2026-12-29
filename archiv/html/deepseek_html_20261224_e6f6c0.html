@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font layout A4 — mřížka + ghost znaků</title>
+<style>
+@page { size: A4 portrait; margin: 0; }
+
+:root{
+  --ink:#111;
+  --line-soft:#cfcfcf;
+  --line-mid:#9a9a9a;
+  --line-base:#444;
+  --border:#d8d8d8;
+  --pad:12mm;
+  --ghost: rgba(0,0,0,0.07);   /* jemnost ghost znaku – uprav podle potřeby */
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+
+body{
+  background:#eceff1;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color:var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---------- toolbar (jen obrazovka) ---------- */
+.toolbar{ display:flex; gap:3mm; align-items:center; justify-content:center; padding:5mm 0 0; font-size:9pt; }
+.toolbar button{ font:inherit; padding:2mm 5mm; border:1px solid #999; background:#fff; border-radius:1.5mm; cursor:pointer; }
+.toolbar button:hover{ background:#f3f3f3; }
+.toolbar .hint{ color:#777; }
+
+/* ---------- A4 stránka ---------- */
+.sheet{
+  width:210mm; height:297mm;
+  padding:var(--pad);
+  margin:8mm auto;
+  background:#fff;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);
+  display:flex; flex-direction:column; gap:3mm;
+  overflow:hidden;
+}
+
+.head{
+  flex:0 0 auto;
+  display:flex; align-items:baseline; justify-content:space-between; gap:4mm;
+  border-bottom:1px solid var(--border); padding-bottom:2mm;
+}
+.head h1{ font-size:11pt; margin:0; font-weight:600; letter-spacing:.2px; }
+.head .num{ font-size:8pt; color:#9a9a9a; font-variant-numeric:tabular-nums; }
+
+.legend{
+  flex:0 0 auto;
+  display:flex; gap:6mm; flex-wrap:wrap;
+  font-size:7pt; color:#9a9a9a;
+}
+.legend span{ display:inline-flex; align-items:center; gap:1.5mm; }
+.legend i{ display:block; width:5mm; height:0; border-top:1px dashed var(--line-soft); }
+.legend i.l-cap, .legend i.l-xh{ border-top-color:var(--line-mid); }
+.legend i.l-base{ border-top:1px solid var(--line-base); }
+.legend i.l-desc{ border-top:1px dotted var(--line-soft); }
+
+/* ---------- TABULKOVÁ MŘÍŽKA ---------- */
+table.fontgrid{
+  width:100%;
+  flex:1 1 auto;                 /* vyplní zbytek A4 */
+  border-collapse:separate;
+  border-spacing:2.5mm;          /* mezery mezi buňkami */
+  table-layout:fixed;
+  margin:0;
+}
+table.fontgrid col{ width:16.6666%; }   /* 6 sloupců */
+
+table.fontgrid td{
+  border:1px solid var(--border);
+  border-radius:1.5mm;
+  padding:1.5mm;
+  vertical-align:top;
+  height:36mm;                   /* minimum – řádky se roztáhnou podle flexu */
+}
+
+.cellbox{
+  display:flex; flex-direction:column;
+  height:100%; min-height:0;
+}
+
+.tag{
+  flex:0 0 auto;
+  height:4mm;
+  display:flex; align-items:center; gap:1.5mm;
+  font-size:7pt; line-height:1;
+  color:#9a9a9a;
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;
+}
+.tag .ch{ font-size:8.5pt; color:#666; font-weight:600; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.tag .cp{ font-size:6.5pt; letter-spacing:.2px; color:#b5b5b5; }
+
+/* ---------- kreslicí plocha = size container pro cqh ---------- */
+.draw{
+  position:relative;
+  flex:1 1 auto;
+  margin-top:0.5mm;
+  min-height:0;
+  container-type:size;
+  overflow:hidden;
+}
+
+/* ---------- GHOST znak (jemný obrys) ---------- */
+.ghost{
+  position:absolute;
+  left:0; right:0;
+  bottom:25%;                    /* baseline je 25 % od spodku */
+  text-align:center;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight:400;
+  font-size:30mm;                /* fallback pro staré prohlížeče */
+  font-size:86cqh;               /* cap-height sedí na vodítku 15 % */
+  line-height:0.6;               /* doladí baseline na 75 % */
+  color:var(--ghost);
+  pointer-events:none;
+  user-select:none;
+  white-space:nowrap;
+  z-index:0;
+}
+
+/* ---------- vodítka ---------- */
+.g{
+  position:absolute; left:0; right:0; height:0;
+  border-top:1px dashed var(--line-soft);
+  z-index:1;
+}
+.g.asc { top:8%; }
+.g.cap { top:15%; border-top-color:var(--line-mid); }
+.g.xh  { top:33%; border-top-color:var(--line-mid); }
+.g.base{ top:75%; border-top:1px solid var(--line-base); }
+.g.desc{ top:95%; border-top:1px dotted var(--line-soft); }
+
+/* ---------- tisk na A4 ---------- */
+@media print{
+  body{ background:#fff; }
+  .toolbar{ display:none; }
+  .sheet{ margin:0; box-shadow:none; height:297mm; }
+  .sheet:not(:last-of-type){ break-after:page; page-break-after:always; }
+  table.fontgrid tr, table.fontgrid td{ break-inside:avoid; page-break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">🖨 Tisk / Uložit PDF (A4)</button>
+  <span class="hint">Měřítko 100 %, okraje „žádné“ (None)</span>
+</div>
+
+<div id="app"></div>
+
+<script>
+const COLS = 6, ROWS = 6, PER = COLS * ROWS;
+
+const SYMBOLS = [
+  '.', ',', ':', ';', '!', '?', "'", '"',
+  '-', '–', '—', '(', ')', '[', ']', '{', '}',
+  '/', '\\', '&', '@', '#', '*', '+', '=',
+  '<', '>', '%', '_', '~', '$', '€', '§', '°'
+];
+
+const SHEETS = [
+  { n:'01', title:'Velká písmena + číslice',
+    glyphs:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...'0123456789'] },
+  { n:'02', title:'Malá písmena',
+    glyphs:[...'abcdefghijklmnopqrstuvwxyz'] },
+  { n:'03', title:'Symboly',
+    glyphs:SYMBOLS }
+];
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const cp  = ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+
+const GUIDES = ['asc','cap','xh','base','desc']
+  .map(c => `<span class="g ${c}"></span>`).join('');
+
+function cell(glyph){
+  const tag = glyph
+    ? `<div class="tag"><span class="ch">${esc(glyph)}</span><span class="cp">${cp(glyph)}</span></div>`
+    : `<div class="tag"><span class="cp">—</span></div>`;
+  const ghost = glyph ? `<span class="ghost">${esc(glyph)}</span>` : '';
+  return `<td><div class="cellbox">${tag}<div class="draw">${ghost}${GUIDES}</div></div></td>`;
+}
+
+function buildTable(glyphs){
+  const cols = `<colgroup>${'<col>'.repeat(COLS)}</colgroup>`;
+  let rows = '';
+  for (let r = 0; r < ROWS; r++){
+    let tds = '';
+    for (let c = 0; c < COLS; c++){
+      tds += cell(glyphs[r * COLS + c] || '');
+    }
+    rows += `<tr>${tds}</tr>`;
+  }
+  return `<table class="fontgrid">${cols}<tbody>${rows}</tbody></table>`;
+}
+
+const legend = `
+  <div class="legend">
+    <span><i class="l-asc"></i>ascender</span>
+    <span><i class="l-cap"></i>cap height</span>
+    <span><i class="l-xh"></i>x-height</span>
+    <span><i class="l-base"></i>baseline</span>
+    <span><i class="l-desc"></i>descender</span>
+  </div>`;
+
+const app = document.getElementById('app');
+
+SHEETS.forEach(s => {
+  app.insertAdjacentHTML('beforeend', `
+    <section class="sheet">
+      <header class="head">
+        <h1>${s.n} · ${s.title}</h1>
+        <span class="num">${s.glyphs.length} / ${PER}</span>
+      </header>
+      ${legend}
+      ${buildTable(s.glyphs)}
+    </section>`);
+});
+</script>
+</body>
+</html>

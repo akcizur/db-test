@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070809">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="NOCTURNE TV — minimalist cinematic streaming library interface.">
+<title>NOCTURNE TV — Nuvio-inspired theme</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{
+  color-scheme:dark;
+  --bg:#08090c;--surface:#101217;--surface2:#171a21;--line:rgba(255,255,255,.105);
+  --text:#f5f5f7;--muted:#a0a4ad;--subtle:#737985;--accent:#f4f4f5;
+  --focus:#d9e3ff;--radius:17px;--nav-h:58px;
+  --shadow:0 24px 80px rgba(0,0,0,.52);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:#333842 transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 "DM Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #d5e0ff;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{min-height:100vh;position:relative;isolation:isolate}
+.top-nav-wrap{position:fixed;z-index:30;top:18px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.top-nav{pointer-events:auto;height:var(--nav-h);display:flex;align-items:center;gap:4px;padding:5px 7px;border-radius:999px;background:rgba(22,24,29,.82);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 42px #0008,inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(140%)}
+.brand-mini{height:44px;display:flex;align-items:center;gap:9px;padding:0 13px 0 10px;margin-right:3px}
+.brand-mark{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#bfc4ce);color:#101116;font-size:12px;font-weight:900;letter-spacing:-.08em}
+.brand-mini strong{font-size:11px;letter-spacing:.14em;font-weight:800}
+.nav-tab{height:44px;min-width:88px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:#a6a9b0;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:650;transition:background .2s,color .2s}
+.nav-tab svg{width:16px;height:16px}
+.nav-tab:hover{color:#fff;background:#ffffff0b}
+.nav-tab.active{background:#ffffff13;color:#fff;box-shadow:inset 0 1px #ffffff12}
+.profile-tab{min-width:44px;padding:0 8px}
+.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c59b7a,#655d85);color:white;font-size:10px;font-weight:800;border:1px solid #ffffff44}
+.hero{height:min(790px,88vh);min-height:620px;position:relative;overflow:hidden;background:#17191f}
+.hero-image{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2400&q=88');background-position:center 42%;background-size:cover;transform:scale(1.015);transition:background-image .4s,transform 1.2s}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,12,.94) 0%,rgba(8,9,12,.68) 34%,rgba(8,9,12,.13) 76%),linear-gradient(0deg,#08090c 0%,rgba(8,9,12,.82) 11%,rgba(8,9,12,.12) 56%,rgba(8,9,12,.24) 100%)}
+.hero:before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:160px;background:linear-gradient(0deg,#08090c,transparent)}
+.hero-topline{position:absolute;z-index:2;top:104px;left:clamp(24px,6vw,92px);right:clamp(24px,6vw,92px);display:flex;justify-content:space-between;align-items:center;color:#ffffffc2}
+.hero-topline .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+.hero-topline .feature-count{font-size:10px;letter-spacing:.13em;color:#ffffff99}
+.hero-content{position:absolute;z-index:3;left:clamp(24px,7vw,112px);bottom:128px;width:min(540px,62vw)}
+.hero-kicker{display:flex;align-items:center;gap:11px;color:#e3e5e9;font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:800;margin-bottom:16px}
+.hero-kicker .rule{height:1px;width:28px;background:#ffffff99}
+.hero-title{font-size:clamp(46px,7vw,88px);line-height:.96;letter-spacing:-.075em;font-weight:800;margin:0 0 17px;text-shadow:0 3px 28px #0007}
+.hero-meta{display:flex;align-items:center;gap:11px;flex-wrap:wrap;color:#e0e1e4;font-size:12px;margin-bottom:15px}
+.hero-meta .rating{color:#e8d39b}
+.dot{width:3px;height:3px;border-radius:50%;background:#c6c8cd}
+.hero-description{max-width:455px;color:#d0d1d5;font-size:13px;line-height:1.7;margin:0 0 24px;text-shadow:0 2px 12px #000}
+.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.action-main,.action-secondary,.round-action{height:46px;padding:0 18px;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:750;transition:transform .2s,background .2s,border-color .2s}
+.action-main{background:#f4f4f5;color:#111216}
+.action-main:hover{background:#fff;transform:translateY(-2px)}
+.action-secondary{background:#ffffff17;border-color:#ffffff20;color:white;backdrop-filter:blur(10px)}
+.action-secondary:hover,.round-action:hover{background:#ffffff28;transform:translateY(-2px)}
+.round-action{width:46px;padding:0;background:#ffffff17;border-color:#ffffff25;color:#fff;border-radius:50%;backdrop-filter:blur(10px)}
+.hero-progress{position:absolute;z-index:4;right:clamp(24px,6vw,92px);bottom:150px;display:flex;align-items:center;gap:7px}
+.hero-progress button{height:3px;width:25px;padding:0;border:0;background:#ffffff58;border-radius:10px;transition:width .25s,background .25s}
+.hero-progress button.active{width:48px;background:#fff}
+.content{position:relative;z-index:4;margin-top:-72px;padding:0 clamp(20px,5.2vw,80px) 100px}
+.shelf{margin:0 0 36px;position:relative}
+.shelf-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+.shelf-title-wrap{display:flex;align-items:center;gap:11px;min-width:0}
+.shelf h2{font-size:19px;letter-spacing:-.045em;font-weight:750;margin:0;white-space:nowrap}
+.shelf-sub{font-size:10px;color:var(--subtle);margin-top:3px}
+.view-all{border:0;background:transparent;color:#b5b8bf;font-size:11px;font-weight:650;display:flex;align-items:center;gap:7px;padding:8px 0}
+.view-all:hover{color:white}
+.rail-controls{display:flex;gap:6px;margin-left:auto}
+.rail-btn{width:29px;height:29px;border:1px solid #ffffff19;border-radius:50%;background:#ffffff08;color:#c5c7cd;display:grid;place-items:center}
+.rail-btn:hover{background:#ffffff18;color:#fff}
+.rail-btn svg{width:14px;height:14px}
+.rail{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;padding:3px 2px 14px}
+.rail::-webkit-scrollbar{display:none}
+.poster-card{flex:0 0 clamp(128px,12.2vw,174px);min-width:0;scroll-snap-align:start;border:0;padding:0;background:transparent;text-align:left;position:relative;transition:transform .24s;isolation:isolate}
+.poster-art{width:100%;aspect-ratio:2/2.95;border-radius:12px;position:relative;overflow:hidden;background:var(--poster-bg,linear-gradient(145deg,#3b465c,#13171f));box-shadow:0 8px 22px #0005,inset 0 0 0 1px #ffffff10;transition:box-shadow .24s,transform .24s}
+.poster-art:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08090caa,transparent 58%),var(--poster-image,none);background-size:cover;background-position:center;mix-blend-mode:normal}
+.poster-art:after{content:"";position:absolute;inset:0;border:1px solid #ffffff19;border-radius:inherit;pointer-events:none}
+.poster-card:hover{transform:translateY(-5px)}
+.poster-card:hover .poster-art{box-shadow:0 16px 35px #0009,0 0 0 1px #ffffff55}
+.poster-card:focus-visible{outline:0}
+.poster-card:focus-visible .poster-art{box-shadow:0 0 0 3px #f4f4f5}
+.poster-wordmark{position:absolute;z-index:1;left:10px;right:10px;bottom:15px;font-size:clamp(13px,1.5vw,19px);font-weight:900;line-height:.95;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 2px 12px #000b}
+.poster-eyebrow{position:absolute;z-index:1;left:10px;top:11px;font-size:8px;letter-spacing:.16em;font-weight:900;color:#ffffffc9;text-transform:uppercase}
+.poster-check{position:absolute;z-index:2;top:9px;right:9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#f2f2f3;color:#17181b;opacity:0;transform:scale(.8);transition:.2s}
+.poster-card.saved .poster-check{opacity:1;transform:scale(1)}
+.poster-check svg{width:13px;height:13px;stroke-width:2.5}
+.poster-name{display:block;color:#ececef;font-size:11px;line-height:1.35;margin:8px 1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-year{display:block;color:#777d87;font-size:10px;margin:0 1px}
+.poster-progress{height:3px;background:#ffffff26;overflow:hidden;border-radius:6px;margin:8px 1px 0}
+.poster-progress span{display:block;height:100%;background:#e8e8ed;border-radius:6px}
+.wide-card{flex-basis:clamp(210px,22vw,310px)}
+.wide-card .poster-art{aspect-ratio:16/9}
+.wide-card .poster-wordmark{font-size:18px}
+.live-card{flex-basis:clamp(155px,15vw,210px)}
+.live-card .poster-art{aspect-ratio:16/10}
+.live-card .poster-wordmark{font-size:15px}
+.live-now{position:absolute;z-index:1;top:10px;left:10px;display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.1em;font-weight:800}
+.live-now i{width:6px;height:6px;background:#f16a70;border-radius:50%;box-shadow:0 0 10px #f16a70}
+.empty-state{color:#8e949f;font-size:12px;padding:25px 0}
+.bottom-note{border-top:1px solid #ffffff0d;padding:25px 0 0;color:#626873;font-size:10px;display:flex;justify-content:space-between;gap:15px}
+.overlay{position:fixed;inset:0;z-index:60;background:#000a;backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.dialog{width:min(640px,100%);max-height:min(80vh,760px);overflow:auto;border:1px solid #ffffff1a;border-radius:20px;background:#13151b;box-shadow:var(--shadow);padding:24px}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+.dialog h2{font-size:21px;letter-spacing:-.05em;margin:0}
+.close-btn{width:34px;height:34px;border:1px solid #ffffff17;border-radius:50%;background:#ffffff08;display:grid;place-items:center}
+.close-btn svg{width:16px;height:16px}
+.search-box{height:52px;border:1px solid #ffffff20;background:#ffffff08;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 15px}
+.search-box input{width:100%;border:0;outline:0;background:transparent;color:white;font-size:14px}
+.search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:13px;margin-top:18px}
+.search-results .poster-card{flex:auto;width:100%}
+.profile-options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.profile-option{border:1px solid #ffffff17;border-radius:14px;background:#ffffff06;padding:17px 10px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.profile-option:hover,.profile-option.selected{background:#ffffff12;border-color:#ffffff55}
+.profile-avatar{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;background:linear-gradient(145deg,#c9a184,#675e8f)}
+.profile-option span:last-child{font-size:11px;color:#c8cad0}
+.settings-list{display:grid;gap:10px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #ffffff12;background:#ffffff05;border-radius:12px}
+.setting-row strong{display:block;font-size:12px}.setting-row small{display:block;font-size:10px;color:#8b909a;margin-top:3px}
+.setting-row input[type=checkbox]{accent-color:#e9e9ee;width:17px;height:17px}
+.player-overlay{position:fixed;inset:0;z-index:80;background:#030406;display:none;align-items:center;justify-content:center}
+.player-overlay.open{display:flex}
+.player-screen{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#20242c,#06070a 65%)}
+.player-screen:before{content:"";width:min(560px,70vw);aspect-ratio:16/9;border-radius:50%;background:radial-gradient(ellipse,#41485440,transparent 70%);filter:blur(24px)}
+.player-empty{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;color:#8e949e}
+.player-empty svg{width:38px;height:38px;color:#c8cbd2}
+.player-empty strong{font-size:13px;color:#e6e7ea}
+.player-empty span{font-size:11px}
+.player-top{position:absolute;top:26px;left:30px;right:30px;display:flex;justify-content:space-between;align-items:center}
+.player-controls{position:absolute;left:30px;right:30px;bottom:26px;display:flex;align-items:center;gap:14px}
+.player-controls button{width:38px;height:38px;border:1px solid #ffffff24;background:#ffffff0d;border-radius:50%;display:grid;place-items:center}
+.player-controls .player-main{width:47px;height:47px;background:#f2f2f4;color:#101115;border:0}
+.player-track{height:4px;background:#ffffff30;border-radius:5px;flex:1;position:relative}
+.player-track:before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:white;border-radius:5px}
+.player-time{font-size:10px;color:#b0b4bc}
+.toast{position:fixed;z-index:100;bottom:24px;left:50%;transform:translate(-50%,20px);padding:10px 15px;border:1px solid #ffffff1b;border-radius:10px;background:#191c23;color:#f5f5f6;font-size:11px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 12px 30px #0009}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-bottom{display:none}
+@media(max-width:900px){
+ .hero{height:730px;min-height:640px}
+ .hero-content{bottom:125px;width:min(520px,80vw)}
+ .hero:after{background:linear-gradient(90deg,#08090ce8 0%,#08090c8c 56%,#08090c20),linear-gradient(0deg,#08090c 0%,#08090c90 15%,transparent 68%)}
+ .content{padding-left:22px;padding-right:22px}
+ .poster-card{flex-basis:145px}.wide-card{flex-basis:245px}
+}
+@media(max-width:620px){
+ :root{--nav-h:52px}
+ body{padding-bottom:66px}
+ .top-nav-wrap{top:10px;padding:0 10px}
+ .top-nav{height:52px;width:100%;justify-content:space-between;padding:4px 5px;gap:2px}
+ .brand-mini{height:42px;padding:0 7px;margin:0}.brand-mini strong{display:none}
+ .brand-mark{width:28px;height:28px}
+ .nav-tab{height:42px;min-width:0;padding:0 11px;font-size:10px;gap:6px}
+ .nav-tab svg{width:15px;height:15px}
+ .nav-tab.profile-tab{padding:0 6px}
+ .hero{height:690px;min-height:620px}
+ .hero-image{background-position:58% center}
+ .hero-topline{top:82px;left:20px;right:20px}
+ .hero-content{left:21px;right:21px;bottom:113px;width:auto}
+ .hero-title{font-size:54px}
+ .hero-description{font-size:12px;max-width:100%}
+ .hero-progress{right:22px;bottom:88px}
+ .content{margin-top:-51px;padding:0 16px 65px}
+ .shelf{margin-bottom:27px}
+ .shelf h2{font-size:16px}
+ .poster-card{flex-basis:126px}
+ .wide-card{flex-basis:220px}
+ .live-card{flex-basis:155px}
+ .poster-name{font-size:10px}
+ .rail-controls{display:none}
+ .bottom-note{display:none}
+ .mobile-bottom{position:fixed;z-index:35;bottom:9px;left:12px;right:12px;height:55px;border:1px solid #ffffff19;border-radius:17px;background:#16181ddf;backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:space-around;box-shadow:0 12px 35px #0009}
+ .mobile-bottom button{border:0;background:transparent;color:#9da1aa;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;padding:4px 11px}
+ .mobile-bottom button.active{color:#fff}
+ .mobile-bottom svg{width:18px;height:18px}
+ .profile-options{grid-template-columns:1fr}
+ .profile-option{flex-direction:row;justify-content:flex-start;padding:10px 13px}
+ .profile-avatar{width:39px;height:39px;font-size:12px}
+ .dialog{padding:19px}
+ .search-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .player-top{top:17px;left:15px;right:15px}
+ .player-controls{left:15px;right:15px;bottom:18px;gap:8px}
+ .player-time{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
+<style id="nocturne-atmosphere-upgrade">
+:root{
+  --poster-width:clamp(128px,12.2vw,174px);
+  --shadow-deep:0 30px 100px rgba(0,0,0,.62),0 8px 26px rgba(0,0,0,.34);
+  --ambient:rgba(127,157,190,.12);
+  --edge-light:rgba(220,232,248,.18);
+}
+body{
+  background:radial-gradient(ellipse at 50% -18%,#202733 0%,#10141b 30%,#08090c 68%);
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.105;
+  mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.48'/%3E%3C/svg%3E");
+}
+body:after{
+  content:"";position:fixed;inset:-20vh -10vw;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 15% 15%,rgba(90,119,153,.12),transparent 40%),radial-gradient(ellipse at 85% 50%,rgba(65,91,119,.095),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(90,100,122,.07),transparent 36%);
+  filter:blur(45px);
+}
+.top-nav{
+  position:relative;isolation:isolate;overflow:hidden;
+  backdrop-filter:blur(30px) saturate(155%);
+  box-shadow:0 18px 55px rgba(0,0,0,.48),0 4px 14px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(0,0,0,.28);
+}
+.top-nav:before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),transparent 32%,transparent 68%,rgba(151,180,210,.035)),linear-gradient(180deg,rgba(255,255,255,.035),transparent 55%);
+  box-shadow:inset 0 1px rgba(255,255,255,.12),inset 0 -1px rgba(0,0,0,.24);
+}
+.top-nav>*{position:relative;z-index:1}
+.hero-image{
+  transform:scale(1.04) translate(var(--hero-shift-x,0px),var(--hero-shift-y,0px));
+  filter:saturate(.88) contrast(1.06) brightness(.88);
+  transition:background-image .4s,transform 1.2s cubic-bezier(.2,.7,.2,1),filter .7s;
+}
+.hero-image:before{
+  content:"";position:absolute;inset:-2%;pointer-events:none;
+  background:radial-gradient(ellipse at 72% 34%,rgba(177,202,225,.19),transparent 34%),radial-gradient(ellipse at 48% 72%,rgba(105,128,157,.12),transparent 42%),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.055) 50%,transparent 66%);
+  mix-blend-mode:screen;opacity:.72;
+}
+.hero-image:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.42'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;
+}
+.hero.is-interacting .hero-image{transition:background-image .4s,transform .28s ease-out,filter .7s}
+.hero:after{
+  background:radial-gradient(ellipse at 70% 38%,rgba(126,157,190,.12),transparent 38%),linear-gradient(90deg,rgba(8,9,12,.94) 0%,rgba(8,9,12,.68) 34%,rgba(8,9,12,.13) 76%),linear-gradient(0deg,#08090c 0%,rgba(8,9,12,.82) 11%,rgba(8,9,12,.12) 56%,rgba(8,9,12,.24) 100%);
+}
+.hero:before{
+  height:190px;
+  background:linear-gradient(0deg,#08090c 4%,rgba(8,9,12,.82) 27%,rgba(8,9,12,.22) 72%,transparent);
+}
+.hero-title{
+  color:#f5f6f8;
+  text-shadow:0 2px 2px #0008,0 8px 36px #000b,0 0 54px rgba(192,211,235,.10);
+}
+.content:before{
+  content:"";position:absolute;z-index:-1;top:-34px;left:8%;right:8%;height:160px;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(115,142,174,.105),transparent 68%);filter:blur(28px);
+}
+.shelf{margin-bottom:39px}
+.shelf:after{
+  content:"";position:absolute;left:0;right:0;bottom:-20px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.055) 18%,rgba(255,255,255,.035) 82%,transparent);
+}
+.poster-card:not(.wide-card):not(.live-card){flex-basis:var(--poster-width)}
+.poster-card{transition:transform .3s cubic-bezier(.2,.75,.2,1),filter .3s;filter:drop-shadow(0 10px 13px rgba(0,0,0,.12))}
+.poster-art{
+  box-shadow:0 9px 23px rgba(0,0,0,.42),0 2px 5px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.19),inset 0 -22px 35px rgba(0,0,0,.18);
+  transition:box-shadow .3s,transform .3s;transform:translateZ(0);
+}
+.poster-art:after{
+  border:1px solid rgba(255,255,255,.16);
+  background:radial-gradient(240px circle at var(--light-x,50%) var(--light-y,0%),rgba(255,255,255,.16),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.10),transparent 24%,transparent 72%,rgba(143,172,205,.055));
+  box-shadow:inset 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(0,0,0,.22);
+  transition:background .22s,border-color .22s;
+}
+.poster-card:hover{transform:translateY(-6px);filter:drop-shadow(0 18px 22px rgba(0,0,0,.25))}
+.poster-card:hover .poster-art{
+  box-shadow:0 20px 38px rgba(0,0,0,.58),0 5px 13px rgba(0,0,0,.36),0 0 0 1px rgba(225,237,250,.34),inset 0 1px rgba(255,255,255,.24),inset 0 -24px 38px rgba(0,0,0,.18);
+}
+.poster-card:hover .poster-art:after{border-color:rgba(255,255,255,.31)}
+.overlay{
+  background:radial-gradient(ellipse at 50% 35%,rgba(32,42,55,.38),transparent 58%),rgba(0,0,0,.72);
+  backdrop-filter:blur(18px) saturate(125%);
+}
+.dialog{
+  position:relative;isolation:isolate;border:1px solid rgba(255,255,255,.15);border-radius:22px;
+  background:linear-gradient(145deg,rgba(31,35,44,.97),rgba(15,17,22,.985) 52%,rgba(17,21,28,.98));
+  box-shadow:var(--shadow-deep),inset 0 1px rgba(255,255,255,.10),inset 0 -1px rgba(0,0,0,.38);
+}
+.dialog:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse at 12% 0%,rgba(175,198,225,.10),transparent 42%),linear-gradient(120deg,rgba(255,255,255,.035),transparent 36%);
+}
+.action-main{
+  background:linear-gradient(180deg,#fff 0%,#e4e6eb 100%);
+  box-shadow:0 5px 16px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.95),inset 0 -1px rgba(0,0,0,.08);
+}
+.action-secondary,.round-action{
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055));
+  border-color:rgba(255,255,255,.21);backdrop-filter:blur(14px) saturate(135%);
+  box-shadow:inset 0 1px rgba(255,255,255,.14),0 5px 16px rgba(0,0,0,.16);
+}
+.round-action{border-color:rgba(255,255,255,.25);box-shadow:inset 0 1px rgba(255,255,255,.14),0 5px 17px rgba(0,0,0,.2)}
+.player-screen{
+  background:radial-gradient(ellipse at 50% 38%,rgba(91,111,138,.30),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(33,43,59,.24),transparent 53%),linear-gradient(155deg,#11151c,#050609 68%);
+}
+.player-screen:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background-image:radial-gradient(rgba(255,255,255,.28) .55px,transparent .8px);background-size:4px 4px;
+  mask-image:linear-gradient(transparent,#000 35%,#000 85%,transparent);
+}
+.toast{
+  border-color:rgba(255,255,255,.16);border-radius:12px;
+  background:linear-gradient(145deg,rgba(35,40,50,.96),rgba(17,19,25,.97));
+  box-shadow:0 16px 42px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(18px);
+}
+@media(max-width:900px){:root{--poster-width:145px}}
+@media(max-width:620px){:root{--poster-width:126px}}
+html.motion-reduced *,html.motion-reduced *:before,html.motion-reduced *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
+
+<style id="nocturne-interface-refinement-v3">
+:root{
+  --rail-width:66px;
+  --page:#070809;
+  --rail-border:rgba(255,255,255,.075);
+  --poster-width:clamp(112px,6.6vw,142px);
+}
+html{background:var(--page)}
+body{
+  background:
+    radial-gradient(ellipse at 63% -12%,rgba(49,58,70,.22),transparent 42%),
+    radial-gradient(ellipse at 2% 55%,rgba(35,51,70,.11),transparent 34%),
+    #070809;
+}
+.app{min-height:100vh;background:linear-gradient(180deg,rgba(255,255,255,.009),transparent 32%)}
+.top-nav-wrap{display:none!important}
+.side-rail{
+  position:fixed;z-index:45;inset:0 auto 0 0;width:var(--rail-width);
+  display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 8px 13px;
+  background:linear-gradient(180deg,rgba(7,8,10,.985),rgba(5,6,8,.97));
+  border-right:1px solid var(--rail-border);
+  box-shadow:12px 0 36px rgba(0,0,0,.24),inset -1px 0 rgba(255,255,255,.018);
+  backdrop-filter:blur(24px);
+}
+.side-brand{width:38px;height:38px;display:grid;place-items:center;margin-bottom:3px}
+.side-brand-mark{
+  width:29px;height:29px;border-radius:50%;display:grid;place-items:center;
+  color:#66d7f0;font-size:13px;font-weight:800;letter-spacing:-.07em;
+  border:1px solid rgba(67,197,228,.72);
+  background:radial-gradient(circle at 34% 24%,rgba(71,206,239,.23),rgba(10,32,43,.86) 67%);
+  box-shadow:0 0 0 3px rgba(67,197,228,.055),0 0 19px rgba(37,174,211,.13),inset 0 1px rgba(255,255,255,.18);
+}
+.side-divider{height:1px;width:28px;background:rgba(255,255,255,.09);margin:0 0 7px}
+.side-nav{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.side-nav-btn{
+  appearance:none;width:39px;height:39px;border:1px solid transparent;border-radius:12px;
+  display:grid;place-items:center;background:transparent;color:#9da3ad;
+  transition:background .18s,color .18s,transform .18s,border-color .18s,box-shadow .18s;
+}
+.side-nav-btn svg{width:18px;height:18px;stroke-width:1.9}
+.side-nav-btn:hover{color:#fff;background:rgba(255,255,255,.085);transform:translateY(-1px)}
+.side-nav-btn.active{
+  color:#101215;background:linear-gradient(180deg,#fff,#e8e9eb);
+  border-color:rgba(255,255,255,.8);border-radius:11px;
+  box-shadow:0 5px 16px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.96);
+}
+.side-nav-btn.active svg{stroke-width:2.1}
+.side-spacer{flex:1}
+.side-settings{margin-bottom:2px}
+.side-rail-caption{font-size:7px;letter-spacing:.13em;color:#626974;writing-mode:vertical-rl;transform:rotate(180deg);margin-top:5px}
+.hero{
+  margin-left:var(--rail-width);height:min(510px,47vh);min-height:445px;
+  background:#14171c;isolation:isolate;
+  box-shadow:0 20px 55px rgba(0,0,0,.28);
+}
+.hero-image{transform:scale(1.035) translate(var(--hero-shift-x,0px),var(--hero-shift-y,0px));filter:saturate(.91) contrast(1.08) brightness(.91)}
+.hero:after{
+  background:
+    radial-gradient(ellipse at 78% 34%,rgba(227,211,182,.075),transparent 30%),
+    linear-gradient(90deg,rgba(5,6,8,.89) 0%,rgba(5,6,8,.69) 30%,rgba(5,6,8,.22) 63%,rgba(5,6,8,.06) 100%),
+    linear-gradient(0deg,#070809 0%,rgba(7,8,9,.79) 9%,rgba(7,8,9,.12) 48%,rgba(7,8,9,.22) 100%);
+}
+.hero:before{height:105px;background:linear-gradient(0deg,#070809 0%,rgba(7,8,9,.50) 34%,transparent 100%)}
+.hero-topline{top:24px;left:28px;right:28px;opacity:.76}
+.hero-topline .tag{font-size:9px;letter-spacing:.17em}
+.hero-content{left:clamp(25px,2.2vw,38px);bottom:31px;width:min(880px,62vw)}
+.hero-kicker{font-size:9px;letter-spacing:.17em;margin-bottom:10px;color:#e5e8ed}
+.hero-title{font-size:clamp(48px,5.1vw,76px);line-height:.91;letter-spacing:-.07em;margin-bottom:12px;text-wrap:balance}
+.hero-meta{font-size:11px;gap:9px;margin-bottom:10px}
+.hero-description{font-size:12px;line-height:1.55;max-width:880px;color:rgba(245,246,248,.88);margin-bottom:17px;text-shadow:0 2px 15px #000}
+.hero-actions{gap:9px}
+.action-main,.action-secondary,.round-action{height:40px;border-radius:999px;font-size:11px;padding:0 16px}
+.action-main{box-shadow:0 7px 20px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.9)}
+.action-secondary{background:rgba(18,20,24,.46);border-color:rgba(255,255,255,.2)}
+.round-action{width:40px;padding:0}
+.hero-progress{right:25px;bottom:30px;gap:6px}
+.hero-progress button{height:5px;width:7px;border-radius:10px;background:rgba(255,255,255,.55)}
+.hero-progress button.active{width:28px;background:#fff}
+.hero-fullscreen{
+  position:absolute;z-index:5;top:24px;right:26px;width:39px;height:39px;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.17);border-radius:50%;
+  color:#fff;background:rgba(15,17,20,.36);backdrop-filter:blur(14px);
+  box-shadow:0 5px 18px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.16);
+  transition:background .2s,transform .2s;
+}
+.hero-fullscreen:hover{background:rgba(255,255,255,.17);transform:scale(1.04)}
+.hero-fullscreen svg{width:17px;height:17px}
+.content{
+  margin:0 0 0 var(--rail-width);padding:10px clamp(18px,1.25vw,28px) 74px;
+  background:linear-gradient(180deg,#070809 0%,#08090b 70%,#070809 100%);
+}
+.shelf{margin:0 0 22px}
+.shelf-head{margin-bottom:8px;min-height:23px}
+.shelf h2{font-size:15px;font-weight:750;letter-spacing:-.025em;color:#f0f1f3}
+.heading-local{font-weight:550;color:#aab0ba}
+.shelf-sub{display:none}
+.view-all{display:none}
+.rail-controls{gap:4px}
+.rail-controls button:first-child{display:none}
+.rail-btn{width:28px;height:28px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.11);color:#d8dbe0;box-shadow:0 4px 12px rgba(0,0,0,.24)}
+.rail-btn:hover{background:rgba(255,255,255,.17)}
+.rail{gap:9px;padding:2px 2px 10px;scroll-padding-left:2px}
+.poster-card{flex:0 0 var(--poster-width);transition:transform .23s ease,filter .23s ease}
+.poster-art{border-radius:9px;box-shadow:0 7px 17px rgba(0,0,0,.44),inset 0 0 0 1px rgba(255,255,255,.075);transition:box-shadow .23s,transform .23s}
+.poster-art:before{background:linear-gradient(0deg,rgba(3,5,8,.73),transparent 59%),linear-gradient(180deg,rgba(255,255,255,.08),transparent 26%),var(--poster-image,none);background-size:cover;background-position:center}
+.poster-art:after{border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px rgba(255,255,255,.10)}
+.poster-card:hover{transform:translateY(-4px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.22))}
+.poster-card:hover .poster-art{box-shadow:0 16px 31px rgba(0,0,0,.59),0 0 0 1px rgba(222,235,248,.26),inset 0 1px rgba(255,255,255,.2)}
+.poster-wordmark{left:8px;right:8px;bottom:12px;font-size:clamp(11px,1.1vw,15px);line-height:.95}
+.poster-eyebrow{left:8px;top:8px;font-size:7px}
+.poster-name{font-size:10px;margin:6px 1px 2px;color:#e5e7ea}
+.poster-year{font-size:9px;color:#9298a2}
+.poster-progress{height:2px;margin-top:6px}
+.wide-card{flex-basis:clamp(190px,18vw,260px)}
+.live-card{flex-basis:clamp(140px,12.5vw,185px)}
+.bottom-note{border-color:rgba(255,255,255,.07);margin-top:28px}
+.overlay{z-index:70}
+.mobile-bottom{z-index:55}
+@media(max-width:1050px){
+  .hero-content{width:min(760px,73vw)}
+  .hero-title{font-size:clamp(46px,6vw,68px)}
+  .poster-card{flex-basis:clamp(112px,12.5vw,138px)}
+}
+@media(max-width:760px){
+  :root{--rail-width:0px}
+  .side-rail{display:none}
+  .hero{margin-left:0;height:580px;min-height:540px}
+  .hero-content{left:22px;right:22px;bottom:55px;width:auto}
+  .hero-title{font-size:clamp(46px,11vw,62px)}
+  .hero-description{max-width:100%;font-size:11px}
+  .hero-progress{right:22px;bottom:19px}
+  .hero-fullscreen{top:17px;right:17px}
+  .hero-topline{left:20px;top:20px}
+  .content{margin-left:0;padding:13px 15px 70px}
+  .shelf{margin-bottom:21px}
+  .shelf h2{font-size:14px}
+  .poster-card{flex-basis:116px}
+  .wide-card{flex-basis:205px}
+  .live-card{flex-basis:150px}
+}
+@media(max-width:620px){
+  .hero{height:620px;min-height:570px}
+  .hero:after{background:linear-gradient(90deg,rgba(5,6,8,.76),rgba(5,6,8,.14)),linear-gradient(0deg,#070809 0%,rgba(7,8,9,.80) 15%,rgba(7,8,9,.09) 66%)}
+  .hero-content{bottom:61px}
+  .hero-meta{font-size:10px}
+  .hero-actions .action-main,.hero-actions .action-secondary{height:38px}
+  .content{padding-left:13px;padding-right:13px}
+  .poster-card{flex-basis:112px}
+  .rail{gap:8px}
+  .rail-controls{display:none}
+}
+@media(prefers-reduced-motion:reduce){.side-nav-btn,.poster-card,.hero-fullscreen{transition:none!important}}
+</style>
+
+
+<style id="nocturne-minimal-resize-v4">
+/* V4: dimension-only refinement. Visual language and existing interactions remain unchanged. */
+:root{
+  --rail-width:54px;
+  --poster-width:clamp(124px,8.1vw,160px);
+}
+.side-rail{padding:16px 6px 12px;gap:10px}
+.side-brand{width:34px;height:34px}
+.side-brand-mark{width:27px;height:27px;font-size:12px}
+.side-divider{width:25px;margin-bottom:6px}
+.side-nav{gap:8px}
+.side-nav-btn{width:36px;height:36px;border-radius:11px}
+.side-nav-btn svg{width:17px;height:17px}
+.hero{height:clamp(450px,53vh,580px);min-height:450px}
+.hero-content{left:clamp(22px,1.6vw,30px);bottom:32px;width:min(820px,66vw)}
+.hero-title{font-size:clamp(50px,5.2vw,86px);line-height:.93}
+.hero-description{max-width:min(840px,64vw);font-size:12px;line-height:1.55}
+.hero-topline{left:clamp(22px,1.6vw,30px);right:clamp(22px,1.6vw,30px)}
+.hero-progress{right:clamp(20px,1.6vw,30px)}
+.hero-fullscreen{right:clamp(18px,1.55vw,28px)}
+.content{padding:10px clamp(18px,1.45vw,28px) 74px}
+.shelf{margin-bottom:24px}
+.shelf-head{margin-bottom:9px}
+.shelf h2{font-size:14px}
+.rail{gap:9px}
+.poster-card{flex-basis:var(--poster-width)}
+.poster-art{border-radius:8px}
+.poster-wordmark{font-size:clamp(11px,.95vw,15px)}
+.poster-name{font-size:10px}
+.poster-year{font-size:9px}
+.wide-card{flex-basis:clamp(190px,17vw,270px)}
+.live-card{flex-basis:clamp(142px,13vw,200px)}
+@media(max-width:1100px){
+  :root{--rail-width:50px;--poster-width:clamp(116px,11vw,136px)}
+  .hero{height:clamp(420px,51vh,520px);min-height:420px}
+  .hero-content{width:min(760px,70vw)}
+  .hero-title{font-size:clamp(46px,6.1vw,70px)}
+  .content{padding-left:18px;padding-right:18px}
+}
+@media(max-width:760px){
+  :root{--rail-width:0px;--poster-width:116px}
+  .hero{height:580px;min-height:540px}
+  .hero-content{left:22px;right:22px;bottom:55px;width:auto}
+  .hero-title{font-size:clamp(46px,11vw,62px)}
+  .hero-description{max-width:100%;font-size:11px}
+  .content{padding:13px 15px 70px}
+  .shelf{margin-bottom:21px}
+  .shelf h2{font-size:14px}
+  .wide-card{flex-basis:205px}
+  .live-card{flex-basis:150px}
+}
+@media(max-width:620px){
+  :root{--poster-width:112px}
+  .hero{height:620px;min-height:570px}
+  .content{padding-left:13px;padding-right:13px}
+  .wide-card{flex-basis:195px}
+  .live-card{flex-basis:145px}
+}
+</style>
+
+<style id="nocturne-iconic-standards-v5">
+:root{
+  --rail-width:72px;
+  --poster-width:clamp(148px,10vw,202px);
+  --page-gutter:clamp(26px,2.2vw,46px);
+  --section-gap:34px;
+  --type-primary:#f5f6f8;
+  --type-secondary:#aeb4be;
+  --hairline:rgba(255,255,255,.105);
+}
+html{scroll-padding-top:18px}
+body{font-size:14px;line-height:1.55}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible{
+  outline:2px solid #e8edf5;
+  outline-offset:3px;
+}
+.side-rail{
+  width:var(--rail-width);
+  padding:20px 10px 16px;
+  gap:13px;
+}
+.side-brand{width:44px;height:44px;margin-bottom:2px}
+.side-brand-mark{
+  width:36px;height:36px;border-radius:50%;font-size:16px;
+  border-width:1.5px;letter-spacing:-.08em;
+  box-shadow:0 0 0 4px rgba(67,197,228,.065),0 0 24px rgba(37,174,211,.16),inset 0 1px rgba(255,255,255,.2);
+}
+.side-divider{width:32px;margin:2px 0 8px}
+.side-nav{gap:12px}
+.side-nav-btn{
+  width:46px;height:46px;min-width:44px;min-height:44px;
+  border-radius:14px;
+}
+.side-nav-btn svg{width:20px;height:20px}
+.side-nav-btn.active{border-radius:13px}
+.side-rail-caption{font-size:8px;letter-spacing:.16em}
+.hero{
+  margin-left:var(--rail-width);
+  height:clamp(540px,62vh,710px);
+  min-height:540px;
+}
+.hero-image{transform:scale(1.045) translate(var(--hero-shift-x,0px),var(--hero-shift-y,0px))}
+.hero:after{
+  background:
+    linear-gradient(90deg,rgba(5,6,8,.91) 0%,rgba(5,6,8,.72) 28%,rgba(5,6,8,.28) 58%,rgba(5,6,8,.05) 100%),
+    linear-gradient(0deg,#070809 0%,rgba(7,8,9,.78) 8%,rgba(7,8,9,.10) 48%,rgba(7,8,9,.20) 100%);
+}
+.hero:before{height:150px;background:linear-gradient(0deg,#070809 0%,rgba(7,8,9,.54) 38%,transparent 100%)}
+.hero-topline{top:29px;left:34px;right:92px}
+.hero-topline .tag{font-size:10px;letter-spacing:.19em}
+.hero-topline .feature-count{font-size:11px}
+.hero-content{
+  left:clamp(34px,3vw,58px);
+  bottom:clamp(45px,5.2vh,68px);
+  width:min(940px,68vw);
+}
+.hero-kicker{font-size:10px;letter-spacing:.2em;margin-bottom:15px}
+.hero-title{
+  font-size:clamp(66px,6.35vw,112px);
+  line-height:.9;letter-spacing:-.078em;
+  margin:0 0 20px;max-width:100%;
+}
+.hero-meta{font-size:13px;gap:12px;margin-bottom:15px}
+.hero-description{max-width:700px;font-size:14px;line-height:1.68;margin-bottom:25px}
+.action-main,.action-secondary,.round-action{
+  height:48px;min-height:44px;padding:0 21px;
+  font-size:13px;gap:11px;
+}
+.round-action{width:48px;min-width:48px;padding:0}
+.hero-progress{right:34px;bottom:47px;gap:8px}
+.hero-progress button{width:9px;height:6px;min-height:10px;padding:2px 0}
+.hero-progress button.active{width:36px}
+.hero-fullscreen{
+  top:25px;right:28px;width:44px;height:44px;
+  background:rgba(8,10,13,.44);
+}
+.hero-fullscreen svg{width:19px;height:19px}
+.content{
+  margin-left:var(--rail-width);
+  padding:22px var(--page-gutter) 88px;
+}
+.shelf{margin:0 0 var(--section-gap)}
+.shelf-head{min-height:32px;margin-bottom:13px;gap:18px}
+.shelf h2{font-size:18px;line-height:1.25;letter-spacing:-.035em;font-weight:750}
+.heading-local{font-weight:550;color:#aeb4be}
+.rail{gap:14px;padding:3px 2px 15px;scroll-padding-left:2px}
+.poster-card{flex:0 0 var(--poster-width);border-radius:12px}
+.poster-art{aspect-ratio:2/3;border-radius:11px}
+.poster-card:hover{transform:translateY(-5px)}
+.poster-wordmark{left:11px;right:11px;bottom:16px;font-size:clamp(13px,1vw,18px);line-height:.98}
+.poster-eyebrow{left:11px;top:11px;font-size:8px}
+.poster-check{width:25px;height:25px;top:10px;right:10px}
+.poster-name{font-size:12px;line-height:1.4;margin:9px 1px 3px}
+.poster-year{font-size:10px;margin:0 1px}
+.poster-progress{height:3px;margin-top:8px}
+.wide-card{flex-basis:clamp(250px,20vw,360px)}
+.wide-card .poster-art{aspect-ratio:16/9}
+.wide-card .poster-wordmark{font-size:19px}
+.live-card{flex-basis:clamp(180px,14vw,235px)}
+.live-card .poster-art{aspect-ratio:16/10}
+.live-card .poster-wordmark{font-size:17px}
+.live-now{top:12px;left:12px;font-size:9px}
+.rail-btn{width:36px;height:36px;min-width:36px;min-height:36px}
+.rail-btn svg{width:16px;height:16px}
+.overlay{padding:24px}
+.dialog{width:min(720px,100%);max-height:min(84vh,820px);padding:30px;border-radius:22px}
+.dialog h2{font-size:25px}
+.search-box{height:58px}
+.search-box input{font-size:15px}
+.search-results{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px}
+.profile-option{min-height:90px}
+.setting-row{min-height:62px;padding:15px}
+.mobile-bottom{height:64px}
+.mobile-bottom button{min-width:56px;min-height:48px;font-size:9px}
+.mobile-bottom svg{width:20px;height:20px}
+.toast{font-size:12px;padding:12px 17px}
+@media(min-width:1900px){
+  :root{--rail-width:78px;--poster-width:clamp(180px,9vw,220px)}
+  .hero-content{left:64px;max-width:1040px}
+  .hero-title{font-size:clamp(100px,5.6vw,132px)}
+  .hero-description{font-size:15px;max-width:780px}
+  .content{padding-left:52px;padding-right:52px}
+}
+@media(max-width:1280px) and (min-width:761px){
+  :root{--rail-width:66px;--poster-width:clamp(142px,11vw,168px);--page-gutter:26px;--section-gap:30px}
+  .hero{height:clamp(520px,59vh,650px);min-height:520px}
+  .hero-title{font-size:clamp(62px,6.3vw,90px)}
+  .hero-content{width:min(850px,72vw)}
+  .hero-description{max-width:650px;font-size:13px}
+  .shelf h2{font-size:17px}
+}
+@media(max-height:760px) and (min-width:761px){
+  .hero{height:540px;min-height:520px}
+  .hero-content{bottom:42px}
+  .hero-title{font-size:clamp(62px,5.7vw,92px)}
+}
+@media(max-width:760px){
+  :root{--rail-width:0px;--poster-width:145px;--page-gutter:20px;--section-gap:29px}
+  .side-rail{display:none}
+  .hero{margin-left:0;height:590px;min-height:560px}
+  .hero-topline{left:22px;right:76px;top:20px}
+  .hero-fullscreen{top:14px;right:15px;width:42px;height:42px}
+  .hero-content{left:25px;right:25px;bottom:58px;width:auto}
+  .hero-title{font-size:clamp(54px,9vw,76px);margin-bottom:15px}
+  .hero-description{font-size:13px;line-height:1.55;max-width:650px;margin-bottom:20px}
+  .hero-meta{font-size:11px;gap:9px}
+  .hero-progress{right:23px;bottom:19px}
+  .content{margin-left:0;padding:19px var(--page-gutter) 82px}
+  .shelf{margin-bottom:var(--section-gap)}
+  .shelf h2{font-size:17px}
+  .poster-card{flex-basis:var(--poster-width)}
+  .poster-name{font-size:11px}
+  .wide-card{flex-basis:clamp(220px,43vw,280px)}
+  .live-card{flex-basis:170px}
+  .mobile-bottom{left:14px;right:14px;bottom:10px;height:62px;border-radius:18px}
+  .mobile-bottom button{min-width:52px}
+  .dialog{padding:23px}
+  .profile-options{grid-template-columns:1fr}
+  .profile-option{min-height:58px}
+}
+@media(max-width:480px){
+  :root{--poster-width:132px;--page-gutter:15px;--section-gap:25px}
+  .hero{height:610px;min-height:575px}
+  .hero-content{left:20px;right:20px;bottom:57px}
+  .hero-title{font-size:clamp(48px,12vw,62px)}
+  .hero-description{font-size:12px}
+  .hero-actions{gap:8px}
+  .hero-actions .action-main,.hero-actions .action-secondary{height:42px;padding:0 14px;font-size:11px}
+  .hero-actions .round-action{width:42px;min-width:42px;height:42px}
+  .rail{gap:10px}
+  .wide-card{flex-basis:218px}
+  .live-card{flex-basis:156px}
+  .dialog{padding:19px}
+  .search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+@media(hover:none){
+  .poster-card:hover,.side-nav-btn:hover,.hero-fullscreen:hover{transform:none;filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side-rail" aria-label="Boční navigace">
+    <div class="side-brand" aria-label="NOCTURNE TV"><span class="side-brand-mark">N</span></div>
+    <div class="side-divider"></div>
+    <nav class="side-nav" aria-label="Sekce aplikace">
+      <button class="side-nav-btn active" data-tab="home" aria-label="Domů" title="Domů"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button>
+      <button class="side-nav-btn" data-tab="search" aria-label="Hledat" title="Hledat"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+      <button class="side-nav-btn" data-tab="library" aria-label="Knihovna" title="Knihovna"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 6v13M8 8h8M8 12h8"/></svg></button>
+      <button class="side-nav-btn" data-tab="profile" aria-label="Profil" title="Profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    </nav>
+    <div class="side-spacer"></div>
+    <button class="side-nav-btn side-settings" data-side-settings aria-label="Nastavení" title="Nastavení"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.2 1.7 1.7 0 0 0-.8 1.5v.2h-3.4v-.2a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.2l-.2.1-1.7-2.9.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H5.7v-3.4h.2a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.2-1.8l-.1-.2 2.9-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4.5h3.4v.2a1.7 1.7 0 0 0 1.1 1.6 1.7 1.7 0 0 0 1.8-.2l.2-.1 1.7 2.9-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3.4h-.2a1.7 1.7 0 0 0-1.5-.3z"/></svg></button>
+    <div class="side-rail-caption">NOCTURNE</div>
+  </aside>
+  <header class="top-nav-wrap">
+    <nav class="top-nav" aria-label="Hlavní navigace">
+      <div class="brand-mini"><span class="brand-mark">N</span><strong>NOCTURNE</strong></div>
+      <button class="nav-tab active" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button class="nav-tab" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Search</span></button>
+      <button class="nav-tab" data-tab="library"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 6v13M8 8h8M8 12h8"/></svg><span>Library</span></button>
+      <button class="nav-tab profile-tab" data-tab="profile" aria-label="Profil"><span class="avatar" id="navAvatar">J</span><span class="desktop-profile-label">Profile</span></button>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-image" id="heroImage"></div>
+    <div class="hero-topline"><span class="tag" id="heroSource">FEATURED · MOVIE</span><span class="feature-count" id="heroCounter">01 / 05</span></div>
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="rule"></span><span id="heroKicker">NOCTURNE ORIGINAL SELECTION</span></div>
+      <h1 class="hero-title" id="heroTitle">THE<br>LAST FRONTIER</h1>
+      <div class="hero-meta" id="heroMeta"><span class="rating">★ 8.7</span><span class="dot"></span><span>2026</span><span class="dot"></span><span>2 h 08 min</span><span class="dot"></span><span>4K UHD</span></div>
+      <p class="hero-description" id="heroDescription">Na hranici známého vesmíru se poslední expedice vydává hledat odpovědi, které mohou změnit budoucnost lidstva.</p>
+      <div class="hero-actions">
+        <button class="action-main" id="heroPlay"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg>Přehrát</button>
+        <button class="action-secondary" id="heroDetails"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Více informací</button>
+        <button class="round-action" id="heroSave" aria-label="Přidat do knihovny"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <button class="hero-fullscreen" id="heroFullscreen" type="button" aria-label="Celá obrazovka" title="Celá obrazovka"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg></button>
+    <div class="hero-progress" id="heroProgress">
+      <button class="active" data-hero="0" aria-label="Položka 1"></button><button data-hero="1" aria-label="Položka 2"></button><button data-hero="2" aria-label="Položka 3"></button><button data-hero="3" aria-label="Položka 4"></button><button data-hero="4" aria-label="Položka 5"></button>
+    </div>
+  </section>
+
+  <main class="content" id="content">
+    <section class="shelf" id="continueShelf">
+      <div class="shelf-head">
+        <div class="shelf-title-wrap"><div><h2>Pokračovat ve sledování</h2><div class="shelf-sub">Navázat tam, kde jste skončili</div></div></div>
+        <div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="continueRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="continueRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+      <div class="rail" id="continueRail"></div>
+    </section>
+
+    <section class="shelf" id="popularMovies">
+      <div class="shelf-head"><div class="shelf-title-wrap"><div><h2>Trending Movies <span class="heading-local">— Filmy</span></h2><div class="shelf-sub">Výběr z filmových katalogů</div></div></div><button class="view-all" data-view="movies">Zobrazit vše <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="movieRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="movieRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="rail" id="movieRail"></div>
+    </section>
+
+    <section class="shelf" id="popularSeries">
+      <div class="shelf-head"><div class="shelf-title-wrap"><div><h2>Trending Series <span class="heading-local">— Seriály</span></h2><div class="shelf-sub">Seriály, které stojí za pozornost</div></div></div><button class="view-all" data-view="series">Zobrazit vše <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="seriesRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="seriesRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="rail" id="seriesRail"></div>
+    </section>
+
+    <section class="shelf" id="liveShelf">
+      <div class="shelf-head"><div class="shelf-title-wrap"><div><h2>Live TV <span class="heading-local">— Živé vysílání</span></h2><div class="shelf-sub">TV kanály dostupné ve vašem přehledu</div></div></div><button class="view-all" data-view="live">Zobrazit vše <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="liveRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="liveRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="rail" id="liveRail"></div>
+    </section>
+
+    <div class="bottom-note"><span>NOCTURNE TV · STREAMING LIBRARY THEME</span><span>Obsah je ukázkový · streamy a katalogy lze připojit samostatně</span></div>
+  </main>
+
+  <nav class="mobile-bottom" aria-label="Mobilní navigace">
+    <button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Search</button>
+    <button data-tab="library"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/></svg>Library</button>
+    <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+  </nav>
+</div>
+
+<div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Vyhledávání">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Vyhledávání</h2><button class="close-btn" data-close="searchOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Hledat filmy, seriály nebo kanály…" autocomplete="off"></label>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<div class="overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-label="Profily">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Kdo se dívá?</h2><button class="close-btn" data-close="profileOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="profile-options">
+      <button class="profile-option selected" data-profile="Jakub"><span class="profile-avatar">J</span><span>Jakub</span></button>
+      <button class="profile-option" data-profile="Guest"><span class="profile-avatar" style="background:linear-gradient(145deg,#658ca1,#344b62)">G</span><span>Host</span></button>
+      <button class="profile-option" data-profile="Kids"><span class="profile-avatar" style="background:linear-gradient(145deg,#d9a85b,#865c74)">K</span><span>Děti</span></button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="action-secondary" id="openSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.6 2.8-2.2-.4a7 7 0 0 1-1.4.8l-.8 2h-3.2l-.8-2a7 7 0 0 1-1.4-.8l-2.2.4-1.6-2.8 1.1-1.9a7 7 0 0 1 0-1.6l-1.1-1.9 1.6-2.8 2.2.4a7 7 0 0 1 1.4-.8l.8-2h3.2l.8 2a7 7 0 0 1 1.4.8l2.2-.4 1.6 2.8-1.1 1.9a7 7 0 0 1 0 1.6z"/></svg>Nastavení</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Nastavení">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Nastavení vzhledu</h2><button class="close-btn" data-close="settingsOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="settings-list">
+      <label class="setting-row"><span><strong>Automatické přepínání hero</strong><small>Rotovat vybraný obsah na úvodní ploše</small></span><input type="checkbox" id="autoHero" checked></label>
+      <label class="setting-row"><span><strong>Zobrazit pokračování</strong><small>Řada rozkoukaných titulů na domovské stránce</small></span><input type="checkbox" id="showContinue" checked></label>
+      <label class="setting-row"><span><strong>Omezené animace</strong><small>Vypnout pohybové efekty rozhraní</small></span><input type="checkbox" id="reducedMotion"></label>
+      <label class="setting-row"><span><strong>Kompaktní plakáty</strong><small>Zmenšit šířku karet v katalozích</small></span><input type="checkbox" id="compactPosters"></label>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Detail titulu">
+  <div class="dialog">
+    <div class="dialog-head"><h2 id="detailTitle">Detail</h2><button class="close-btn" data-close="detailOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div id="detailBody" style="color:#b8bbc2;font-size:12px;line-height:1.75"></div>
+    <div style="display:flex;gap:9px;margin-top:19px"><button class="action-main" id="detailPlay"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg>Přehrát</button><button class="action-secondary" id="detailSave">Přidat do knihovny</button></div>
+  </div>
+</div>
+
+<div class="player-overlay" id="playerOverlay">
+  <div class="player-screen"></div>
+  <div class="player-top"><span style="font-size:11px;font-weight:700;letter-spacing:.08em" id="playerTitle">NOCTURNE PLAYER</span><button class="close-btn" id="closePlayer" aria-label="Zavřít přehrávač"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="player-empty"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><strong>Čeká se na stream</strong><span>Pro skutečné přehrávání připojte video URL nebo M3U/M3U8 zdroj.</span></div>
+  <div class="player-controls">
+    <button id="playerPlay" class="player-main"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg></button>
+    <span class="player-time">00:00</span><div class="player-track"></div><span class="player-time">00:00</span>
+    <button id="playerVolume" aria-label="Hlasitost"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a5 5 0 0 1 0 6"/></svg></button>
+    <button id="playerFullscreen" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const art = [
+    {id:'frontier',title:'The Last Frontier',year:'2026',type:'movie',rating:'8.7',runtime:'2 h 08 min',genre:'Sci-fi · Dobrodružný',description:'Na hranici známého vesmíru se poslední expedice vydává hledat odpovědi, které mohou změnit budoucnost lidstva.',bg:"url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80')",word:'LAST<br>FRONTIER',color:'linear-gradient(145deg,#253c5c,#080c18)'},
+    {id:'desert',title:'Distant Suns',year:'2025',type:'movie',rating:'8.4',runtime:'1 h 56 min',genre:'Sci-fi · Drama',description:'Osamělá cesta napříč nekonečnou pouští odhalí stopy civilizace, o které se mělo navždy mlčet.',bg:"url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=500&q=80')",word:'DISTANT<br>SUNS',color:'linear-gradient(145deg,#bd8055,#211d22)'},
+    {id:'ocean',title:'Below the Surface',year:'2026',type:'series',rating:'9.0',runtime:'8 epizod',genre:'Thriller · Mystery',description:'Pod hladinou se skrývá svět, který neměl být objeven. Každý nový sestup přináší další otázky.',bg:"url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=500&q=80')",word:'BELOW THE<br>SURFACE',color:'linear-gradient(145deg,#14617a,#071721)'},
+    {id:'city',title:'Neon District',year:'2025',type:'series',rating:'8.2',runtime:'2 série',genre:'Krimi · Sci-fi',description:'Město, které nikdy nespí. Detektivka hledá pravdu v ulicích, kde má každá vzpomínka svou cenu.',bg:"url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80')",word:'NEON<br>DISTRICT',color:'linear-gradient(145deg,#60456f,#11101a)'},
+    {id:'wild',title:'Into the Wild',year:'2024',type:'movie',rating:'8.6',runtime:'1 h 48 min',genre:'Dokumentární · Příroda',description:'Cesta do míst, kde člověk přestává být středem světa a znovu objevuje sílu přírody.',bg:"url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=500&q=80')",word:'INTO THE<br>WILD',color:'linear-gradient(145deg,#4c684c,#111b18)'}
+  ];
+  const movies = [
+    ['m1','Distant Suns','2025','8.4','Sci-fi', 'url(https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=500&q=80)','DISTANT<br>SUNS'],
+    ['m2','The Deep','2026','8.1','Thriller','url(https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=500&q=80)','THE<br>DEEP'],
+    ['m3','Into the Wild','2024','8.6','Drama','url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=500&q=80)','INTO THE<br>WILD'],
+    ['m4','Afterlight','2025','7.9','Drama','url(https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80)','AFTER<br>LIGHT'],
+    ['m5','Blue Horizon','2026','8.3','Adventure','url(https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80)','BLUE<br>HORIZON'],
+    ['m6','The Quiet Earth','2025','8.8','Sci-fi','url(https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80)','QUIET<br>EARTH'],
+    ['m7','Nocturne','2024','8.0','Mystery','url(https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=500&q=80)','NOCTURNE'],
+    ['m8','Last Signal','2025','7.8','Sci-fi','url(https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=500&q=80)','LAST<br>SIGNAL']
+  ].map(x=>({id:x[0],title:x[1],year:x[2],rating:x[3],genre:x[4],type:'movie',poster:x[5],word:x[6],description:'Ukázkový titul v katalogu NOCTURNE. Připojte zdroj metadat a zobrazí se kompletní popis, obsazení a dostupné streamy.',bg:x[5],runtime:'1 h 52 min',color:'linear-gradient(145deg,#38475d,#11151d)'}));
+  const series = [
+    ['s1','Below the Surface','2026','9.0','Thriller','url(https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=500&q=80)','BELOW THE<br>SURFACE'],
+    ['s2','Neon District','2025','8.2','Krimi','url(https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80)','NEON<br>DISTRICT'],
+    ['s3','The Summit','2024','8.5','Drama','url(https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80)','THE<br>SUMMIT'],
+    ['s4','Orbit','2026','8.7','Sci-fi','url(https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80)','ORBIT'],
+    ['s5','Wildlands','2025','8.1','Adventure','url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=500&q=80)','WILDLANDS'],
+    ['s6','Dark Matter','2024','8.4','Sci-fi','url(https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=500&q=80)','DARK<br>MATTER']
+  ].map(x=>({id:x[0],title:x[1],year:x[2],rating:x[3],genre:x[4],type:'series',poster:x[5],word:x[6],description:'Ukázkový seriál v katalogu NOCTURNE. Po připojení katalogu se načtou sezóny a epizody.',bg:x[5],runtime:'1 série',color:'linear-gradient(145deg,#38475d,#11151d)'}));
+  const live = [
+    ['tv1','ČT 1','Veřejnoprávní','ČT','linear-gradient(135deg,#235c9d,#0b1930)'],
+    ['tv2','ČT 2','Dokumenty','ČT2','linear-gradient(135deg,#54824f,#142b1a)'],
+    ['tv3','Nova','Zábava','N','linear-gradient(135deg,#24336e,#080e2a)'],
+    ['tv4','Prima','Filmy a seriály','P','linear-gradient(135deg,#875d9f,#2a1839)'],
+    ['tv5','ČT Sport','Sport','SPORT','linear-gradient(135deg,#a93e37,#371514)'],
+    ['tv6','CNN Prima News','Zprávy','CNN','linear-gradient(135deg,#792c35,#260d18)']
+  ].map(x=>({id:x[0],title:x[1],year:'LIVE',type:'live',genre:x[2],short:x[3],color:x[4],description:'Ukázková položka živého vysílání. Pro skutečný přenos připojte vlastní M3U/M3U8 playlist.',poster:null,word:x[3],bg:null,rating:'LIVE'}));
+  const all=[...art,...movies,...series,...live];
+  const STORAGE_KEY='nocturne-tv-state-v1';
+  let restoredState={};
+  try{
+    const stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    if(stored && typeof stored==='object') restoredState=stored;
+  }catch(error){ /* Storage may be unavailable in private or restricted contexts. */ }
+  let selected=art[0],heroIndex=0,profile=typeof restoredState.profile==='string'?restoredState.profile:'Jakub',heroTimer=null;
+  const saved=new Set(Array.isArray(restoredState.saved)?restoredState.saved.filter(x=>typeof x==='string'):['s2','m5']);
+  const persistState=()=>{
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({profile,saved:[...saved]}));}catch(error){ /* Keep the UI usable when storage is disabled. */ }
+  };
+  const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)};
+  function addWordmarkLines(node, value){
+    String(value||'').split(/<br\s*\/?>/i).forEach((part,index)=>{
+      if(index) node.appendChild(document.createElement('br'));
+      node.appendChild(document.createTextNode(part));
+    });
+  }
+  const makeCard=(item,kind='poster')=>{
+    const card=document.createElement('button');
+    card.type='button';
+    card.className='poster-card'+(kind==='wide'?' wide-card':'')+(kind==='live'?' live-card':'');
+    card.dataset.id=item.id;
+    card.setAttribute('aria-label',item.title);
+
+    const poster=document.createElement('div');
+    poster.className='poster-art';
+    poster.style.setProperty('--poster-bg',item.color||'linear-gradient(145deg,#38475d,#11151d)');
+    if(item.poster) poster.style.setProperty('--poster-image',item.poster);
+
+    if(item.type==='live'){
+      const liveLabel=document.createElement('span');
+      liveLabel.className='live-now';
+      const liveDot=document.createElement('i');
+      liveLabel.append(liveDot,document.createTextNode(' LIVE'));
+      poster.appendChild(liveLabel);
+    }else{
+      const eyebrow=document.createElement('span');
+      eyebrow.className='poster-eyebrow';
+      eyebrow.textContent=item.type==='series'?'SERIES':'FILM';
+      poster.appendChild(eyebrow);
+    }
+
+    const wordmark=document.createElement('span');
+    wordmark.className='poster-wordmark';
+    addWordmarkLines(wordmark,item.word||item.title);
+    poster.appendChild(wordmark);
+
+    const check=document.createElement('span');
+    check.className='poster-check';
+    check.setAttribute('aria-hidden','true');
+    check.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+    poster.appendChild(check);
+
+    const name=document.createElement('span');
+    name.className='poster-name';
+    name.textContent=item.title;
+    const metadata=document.createElement('span');
+    metadata.className='poster-year';
+    metadata.textContent=item.type==='live'?item.genre:(item.year+(item.rating?' · ★ '+item.rating:''));
+    card.append(poster,name,metadata);
+
+    if(item.progress){
+      const progress=document.createElement('span');
+      progress.className='poster-progress';
+      const progressValue=document.createElement('span');
+      progressValue.style.width=Math.max(0,Math.min(100,Number(item.progress)||0))+'%';
+      progress.appendChild(progressValue);
+      card.appendChild(progress);
+    }
+    if(saved.has(item.id)) card.classList.add('saved');
+    card.addEventListener('click',()=>selectItem(item));
+    card.addEventListener('contextmenu',event=>{event.preventDefault();toggleSave(item)});
+    return card;
+  };
+  function renderRails(){
+    const cont=[
+      {...movies[2],progress:68},{...series[1],progress:32},{...movies[5],progress:84},{...series[3],progress:15},{...movies[0],progress:51}
+    ];
+    $('#continueRail').replaceChildren(...cont.map(x=>makeCard(x)));
+    $('#movieRail').replaceChildren(...movies.map(x=>makeCard(x)));
+    $('#seriesRail').replaceChildren(...series.map(x=>makeCard(x)));
+    $('#liveRail').replaceChildren(...live.map(x=>makeCard(x,'live')));
+    $('#continueShelf').hidden=!$('#showContinue').checked;
+  }
+  function renderSavedState(){
+    $$('.poster-card').forEach(card=>card.classList.toggle('saved',saved.has(card.dataset.id)));
+    const isSaved=saved.has(selected.id);
+    $('#heroSave').innerHTML=isSaved
+      ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+      :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    $('#heroSave').setAttribute('aria-label',isSaved?'Odebrat z knihovny':'Přidat do knihovny');
+    $('#heroSave').title=isSaved?'Odebrat z knihovny':'Přidat do knihovny';
+    const detailSave=$('#detailSave');
+    if(detailSave) detailSave.textContent=isSaved?'Odebrat z knihovny':'Přidat do knihovny';
+  }
+  function showHero(item,index=0){
+    selected=item;
+    const actualIndex=art.findIndex(entry=>entry.id===item.id);
+    heroIndex=actualIndex;
+    $('#heroImage').style.backgroundImage=item.bg||'radial-gradient(circle at 70% 40%,#333,#101116)';
+
+    const title=$('#heroTitle');
+    title.replaceChildren();
+    const words=String(item.title||'').toUpperCase().split(/\s+/);
+    const splitAt=Math.max(1,Math.ceil(words.length/2));
+    title.appendChild(document.createTextNode(words.slice(0,splitAt).join(' ')));
+    if(words.length>1){title.appendChild(document.createElement('br'));title.appendChild(document.createTextNode(words.slice(splitAt).join(' ')));}
+
+    $('#heroSource').textContent=item.type==='live'?'LIVE TV · CHANNEL':item.type==='series'?'FEATURED · SERIES':'FEATURED · MOVIE';
+    $('#heroKicker').textContent=item.type==='live'?'LIVE CHANNEL SELECTION':'NOCTURNE ORIGINAL SELECTION';
+    const meta=$('#heroMeta');
+    meta.replaceChildren();
+    const metaValues=[item.rating?'★ '+item.rating:'LIVE',item.year||'LIVE',item.runtime||item.genre,item.genre].filter(Boolean);
+    metaValues.forEach((value,i)=>{
+      if(i){const dot=document.createElement('span');dot.className='dot';meta.appendChild(dot);}
+      const span=document.createElement('span');
+      if(i===0) span.className='rating';
+      span.textContent=value;
+      meta.appendChild(span);
+    });
+    $('#heroDescription').textContent=item.description||'';
+    $('#heroCounter').textContent=heroIndex>=0?String(heroIndex+1).padStart(2,'0')+' / '+String(art.length).padStart(2,'0'):'SELECTED';
+    $$('#heroProgress button').forEach((button,i)=>{
+      const active=heroIndex===i;
+      button.classList.toggle('active',active);
+      if(active) button.setAttribute('aria-current','true'); else button.removeAttribute('aria-current');
+    });
+    renderSavedState();
+  }
+  function selectItem(item){
+    closeOverlay('searchOverlay');
+    closeOverlay('detailOverlay');
+    $('#detailPlay').style.display='inline-flex';
+    $('#detailSave').style.display='inline-flex';
+    showHero(item);
+    window.scrollTo({top:0,behavior:document.documentElement.classList.contains('motion-reduced')?'auto':'smooth'});
+    if(item.type==='live') toast('Vybrán kanál '+item.title);
+  }
+  function toggleSave(item=selected){
+    if(saved.has(item.id)) saved.delete(item.id); else saved.add(item.id);
+    persistState();
+    renderSavedState();
+    toast(saved.has(item.id)?'Přidáno do knihovny':'Odebráno z knihovny');
+  }
+  function openOverlay(id){
+    const overlay=$('#'+id);
+    if(!overlay) return;
+    overlay.classList.add('open');
+    if(id==='searchOverlay'){
+      renderSearch($('#searchInput').value||'');
+      $('#searchInput').focus();
+    }
+  }
+  function closeOverlay(id){const overlay=$('#'+id);if(overlay)overlay.classList.remove('open');}
+  function renderSearch(q){
+    const normalized=q.trim().toLowerCase();
+    const matches=all.filter(x=>!normalized||[x.title,x.genre,x.type].join(' ').toLowerCase().includes(normalized)).slice(0,20);
+    const root=$('#searchResults');root.replaceChildren();
+    if(!matches.length){root.innerHTML='<div class="empty-state">Nic jsme nenašli. Zkuste jiný výraz.</div>';return}
+    matches.forEach(x=>root.appendChild(makeCard(x,x.type==='live'?'live':'poster')));
+  }
+  function openDetails(){
+    $('#detailTitle').textContent=selected.title;
+    const body=$('#detailBody');
+    body.replaceChildren();
+    const metadata=document.createElement('div');
+    metadata.style.cssText='display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px;color:#e3e4e8';
+    [selected.rating?'★ '+selected.rating:'LIVE',selected.year||'LIVE',selected.genre].filter(Boolean).forEach((value,index)=>{
+      if(index){const separator=document.createElement('span');separator.textContent='·';metadata.appendChild(separator);}
+      const item=document.createElement('span');item.textContent=value;metadata.appendChild(item);
+    });
+    const description=document.createElement('p');
+    description.textContent=selected.description||'';
+    const note=document.createElement('p');
+    note.style.cssText='color:#858b95;margin-top:12px';
+    note.textContent='Tato šablona obsahuje ukázková metadata. Po připojení katalogu lze zobrazovat skutečné informace, obsazení, sezóny, epizody a dostupné zdroje.';
+    body.append(metadata,description,note);
+    $('#detailPlay').style.display='inline-flex';
+    $('#detailSave').style.display='inline-flex';
+    renderSavedState();
+    openOverlay('detailOverlay');
+  }
+  function openPlayer(){
+    $('#playerTitle').textContent=selected.title.toUpperCase();
+    $('#playerOverlay').classList.add('open');playing=false;
+    $('#playerPlay').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg>';
+  }
+  function activateTab(tab){
+    $$('[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===tab));
+    if(tab==='search'){openOverlay('searchOverlay');return;}
+    if(tab==='profile'){openOverlay('profileOverlay');return;}
+    if(tab==='library'){
+      $('#detailTitle').textContent='Moje knihovna';
+      const body=$('#detailBody');
+      body.replaceChildren();
+      const root=document.createElement('div');
+      root.className='search-results';
+      root.id='libraryCards';
+      const items=all.filter(item=>saved.has(item.id));
+      if(!items.length){
+        const empty=document.createElement('div');
+        empty.className='empty-state';
+        empty.textContent='Knihovna je zatím prázdná.';
+        root.appendChild(empty);
+      }else items.forEach(item=>root.appendChild(makeCard(item,item.type==='live'?'live':'poster')));
+      body.appendChild(root);
+      $('#detailPlay').style.display='none';
+      $('#detailSave').style.display='none';
+      openOverlay('detailOverlay');
+      return;
+    }
+    ['searchOverlay','profileOverlay','detailOverlay','settingsOverlay'].forEach(closeOverlay);
+    $('#detailPlay').style.display='inline-flex';
+    $('#detailSave').style.display='inline-flex';
+    window.scrollTo({top:0,behavior:document.documentElement.classList.contains('motion-reduced')?'auto':'smooth'});
+  }
+  // Hero and poster rows
+  renderRails();showHero(art[0],0);
+  $$('#heroProgress button').forEach((b)=>b.addEventListener('click',()=>{clearInterval(heroTimer);showHero(art[Number(b.dataset.hero)],Number(b.dataset.hero));startHeroTimer()}));
+  function startHeroTimer(){clearInterval(heroTimer);if(!$('#autoHero').checked)return;heroTimer=setInterval(()=>{const next=heroIndex<0?0:(heroIndex+1)%art.length;showHero(art[next],next);},8500);}
+  startHeroTimer();
+  // Navigation
+  $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.close)));
+  $$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlay(o.id)}));
+  $('#searchInput').addEventListener('input',e=>renderSearch(e.target.value));
+  $$('[data-side-settings]').forEach(b=>b.addEventListener('click',()=>openOverlay('settingsOverlay')));
+  $('#heroFullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)$('#hero').requestFullscreen?.();else document.exitFullscreen?.()});
+  $('#heroPlay').addEventListener('click',openPlayer);
+  $('#heroDetails').addEventListener('click',openDetails);
+  $('#heroSave').addEventListener('click',()=>toggleSave());
+  $('#detailPlay').addEventListener('click',()=>{closeOverlay('detailOverlay');openPlayer()});
+  $('#detailSave').addEventListener('click',()=>{toggleSave();$('#detailSave').textContent=saved.has(selected.id)?'Odebrat z knihovny':'Přidat do knihovny'});
+  $('#closePlayer').addEventListener('click',()=>$('#playerOverlay').classList.remove('open'));
+  $('#playerPlay').addEventListener('click',()=>toast('Přehrávač čeká na připojený stream'));
+  $('#playerVolume').addEventListener('click',()=>toast('Hlasitost bude ovládána přehrávačem po připojení streamu'));
+  $('#playerFullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)$('#playerOverlay').requestFullscreen?.();else document.exitFullscreen?.()});
+  $('#openSettings').addEventListener('click',()=>{closeOverlay('profileOverlay');openOverlay('settingsOverlay')});
+  $$('.profile-option').forEach(b=>b.addEventListener('click',()=>{profile=b.dataset.profile;$('#navAvatar').textContent=profile[0];$$('.profile-option').forEach(x=>x.classList.toggle('selected',x===b));persistState();toast('Profil: '+profile);closeOverlay('profileOverlay')}));
+  $('#navAvatar').textContent=profile[0]||'J';
+  $$('.profile-option').forEach(button=>button.classList.toggle('selected',button.dataset.profile===profile));
+  $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.target).scrollBy({left:Number(b.dataset.scroll)*500,behavior:'smooth'})}));
+  $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{activateTab('library');toast('Katalog lze napojit na vybraný zdroj')}));
+  $('#autoHero').addEventListener('change',startHeroTimer);
+  $('#showContinue').addEventListener('change',()=>$('#continueShelf').hidden=!$('#showContinue').checked);
+  $('#compactPosters').addEventListener('change',e=>document.documentElement.style.setProperty('--poster-width',e.target.checked?'132px':''));
+  $('#reducedMotion').addEventListener('change',e=>document.documentElement.classList.toggle('motion-reduced',e.target.checked));
+  const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(!motionQuery.matches && window.matchMedia('(pointer:fine)').matches){
+    const hero=$('#hero');
+    hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;const y=(e.clientY-r.top)/r.height-.5;hero.style.setProperty('--hero-shift-x',(-x*8).toFixed(2)+'px');hero.style.setProperty('--hero-shift-y',(-y*5).toFixed(2)+'px');hero.classList.add('is-interacting')},{passive:true});
+    hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--hero-shift-x','0px');hero.style.setProperty('--hero-shift-y','0px');hero.classList.remove('is-interacting')});
+    document.addEventListener('pointermove',e=>{const art=e.target.closest?.('.poster-art');if(!art)return;const r=art.getBoundingClientRect();const x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));const y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));art.style.setProperty('--light-x',x.toFixed(1)+'%');art.style.setProperty('--light-y',y.toFixed(1)+'%')},{passive:true});
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){$$('.overlay.open').forEach(x=>x.classList.remove('open'));$('#playerOverlay').classList.remove('open')}
+    if(e.key==='/'&&!e.target.matches('input')){e.preventDefault();openOverlay('searchOverlay')}
+    if(e.key.toLowerCase()==='f'&&!e.target.matches('input')){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+  });
+})();
+</script>
+</body>
+</html>

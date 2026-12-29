@@ -1,0 +1,270 @@
+<!-- ... existing code ... -->
+.site-footer {
+  padding: 42px 0 28px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #6f7376;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* ============================================================
+   LAYERED PARALLAX & SCROLL-SYNC IN/OUT SYSTEM
+   Order: bg > block > card > text
+   ============================================================ */
+[data-layer] {
+  --p: 0;       /* -1 (pod viewportem) -> 0 (střed) -> 1 (nad viewportem) */
+  --p-abs: 0;   /* |p| pro plynulý IN & OUT efekt */
+  --p-vis: 1;   /* viditelnost 0..1 */
+  will-change: transform, opacity;
+  transition: transform .06s linear, opacity .12s linear;
+}
+
+/* 1. BG LAYER: nejpomalejší hloubka, jemný scale */
+[data-layer="bg"] {
+  transform:
+    translate3d(0, calc(var(--p) * -32px * var(--motion)), 0)
+    scale(calc(1 + (1 - var(--p-abs)) * 0.03 * var(--motion)));
+  opacity: calc(0.65 + var(--p-vis) * 0.35);
+}
+
+/* 2. BLOCK LAYER: rámy, sekce, artwork stage */
+[data-layer="block"] {
+  transform:
+    translate3d(0, calc(var(--p) * -52px * var(--motion)), 0)
+    scale(calc(0.965 + var(--p-vis) * 0.035));
+  opacity: calc(0.35 + var(--p-vis) * 0.65);
+}
+
+/* 3. CARD LAYER: řádky principů, buňky spec, diagramy */
+[data-layer="card"] {
+  transform:
+    translate3d(0, calc(var(--p) * -72px * var(--motion)), 0)
+    rotateX(calc(var(--p) * -4.5deg * var(--motion)))
+    scale(calc(0.95 + var(--p-vis) * 0.05));
+  opacity: calc(0.2 + var(--p-vis) * 0.8);
+  transform-origin: 50% 50%;
+}
+
+/* 4. TEXT LAYER: nadpisy, odstavce, popisky (nejrychlejší parallax) */
+[data-layer="text"] {
+  transform:
+    translate3d(0, calc(var(--p) * -94px * var(--motion)), 0);
+  opacity: calc(0.15 + var(--p-vis) * 0.85);
+}
+
+/* Respektování pauzy */
+body.is-paused [data-layer] {
+  transition: none;
+}
+  </style>
+</head>
+<!-- ... existing code ... -->
+  <main id="main">
+    <!-- HERO -->
+    <section id="hero" class="hero section-wrap" data-layer="bg">
+      <div class="hero-copy" data-layer="block">
+        <p class="eyebrow" data-layer="text">
+          <span class="eyebrow__line"></span>
+          <span>CINEMATIC EDGE MOTION</span>
+          <span class="eyebrow__index">001</span>
+        </p>
+
+        <div class="title-3d" id="hero-title-3d" data-layer="text">
+<!-- ... existing code ... -->
+        <p class="hero-lede" data-layer="text">
+          A tactile study of optical edge glass, gradient diffusion, volumetric 3D typography, kinetic scroll response, and living 35mm film grain.
+        </p>
+
+        <div class="hero-actions" data-layer="card">
+<!-- ... existing code ... -->
+      <div class="hero-art-wrap" data-layer="block">
+        <div class="hero-art">
+<!-- ... existing code ... -->
+    <!-- MANIFESTO -->
+    <section id="manifesto" class="manifesto section-wrap" data-layer="bg">
+      <p class="manifesto-label" data-layer="text">02 / MANIFESTO</p>
+      <p class="manifesto-copy" data-layer="text">
+        Interfaces should not terminate at a hard pixel border. <span>They should dissolve into depth, glass, and light.</span>
+      </p>
+      <p class="manifesto-aside" data-layer="card">
+        Built with dual-masked backdrop blurs, scroll-reactive energy states, and a lightweight procedural grain loop.
+      </p>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section id="principles" class="principles section-wrap" data-layer="bg">
+      <div class="section-heading" data-layer="block">
+        <div>
+          <p class="eyebrow" data-layer="text">
+            <span class="eyebrow__line"></span>
+            <span>CORE PRINCIPLES</span>
+            <span class="eyebrow__index">003</span>
+          </p>
+          <h2 data-layer="text">OPTICAL<br><span class="title-outline">SYSTEM</span></h2>
+        </div>
+        <p class="section-intro" data-layer="text">
+          Every layer responds to scroll velocity and pointer tilt. Use the parameter deck pinned below to calibrate the atmosphere live.
+        </p>
+      </div>
+
+      <div class="principle-list" data-layer="block">
+        <article class="principle-row" data-layer="card">
+          <div class="principle-number" data-layer="text">01</div>
+          <div class="principle-title" data-layer="text">
+            <h3>Edge Glass</h3>
+            <span>BACKDROP MASKING</span>
+          </div>
+          <p class="principle-description" data-layer="text">
+            Multi-stop linear masks feather an 80px Gaussian blur across the top and bottom viewport horizons so typography gently softens as it enters and exits the frame.
+          </p>
+          <div class="principle-diagram diagram-blur" data-layer="card" aria-hidden="true">
+            <span></span><i></i><b></b>
+          </div>
+          <div class="principle-row__line"></div>
+        </article>
+
+        <article class="principle-row" data-layer="card">
+          <div class="principle-number" data-layer="text">02</div>
+          <div class="principle-title" data-layer="text">
+            <h3>Diffusion</h3>
+            <span>GRADIENT FALLOFF</span>
+          </div>
+          <p class="principle-description" data-layer="text">
+            Secondary haze, mist, and specular shine layers amplify dynamically with scroll momentum to simulate light scattering through frosted optical glass.
+          </p>
+          <div class="principle-diagram diagram-gradient" data-layer="card" aria-hidden="true">
+            <span></span><i></i><b></b>
+          </div>
+          <div class="principle-row__line"></div>
+        </article>
+
+        <article class="principle-row" data-layer="card">
+          <div class="principle-number" data-layer="text">03</div>
+          <div class="principle-title" data-layer="text">
+            <h3>35mm Grain</h3>
+            <span>PROCEDURAL TEXTURE</span>
+          </div>
+          <p class="principle-description" data-layer="text">
+            A living monochrome noise canvas blended with screen compositing breaks up digital gradient banding and anchors the dark palette in analog warmth.
+          </p>
+          <div class="principle-diagram diagram-fade" data-layer="card" aria-hidden="true">
+            <span></span><i></i><b></b>
+          </div>
+          <div class="principle-row__line"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" data-layer="block" aria-hidden="true">
+<!-- ... existing code ... -->
+    <!-- INTERLUDE -->
+    <section id="interlude" class="interlude" data-layer="bg">
+      <div class="section-wrap interlude-inner" data-layer="block">
+        <div class="interlude-kicker" data-layer="text">04 / INTERLUDE<br>SILENT DEPTH</div>
+        <h2 class="interlude-big" data-layer="text">SOFT<br><span>HORIZON</span></h2>
+        <div class="interlude-mark" data-layer="card">
+          <div class="interlude-mark__orb"></div>
+          <span>BLEND: SCREEN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREVIEW -->
+    <section id="preview" class="preview section-wrap" data-layer="bg">
+      <div class="preview-head" data-layer="text">
+        <span>05 / LIVE STAGE</span>
+        <span>INTERACTIVE CALIBRATION</span>
+      </div>
+      <div class="preview-frame" data-layer="block">
+        <div class="preview-top" data-layer="text">
+          <span>STATUS: ACTIVE</span>
+          <span id="stage-preset-label">PRESET: CINEMA</span>
+        </div>
+        <div class="preview-center" data-layer="card">
+          <strong data-layer="text">PURE <span class="title-outline">MOTION</span></strong>
+          <p class="preview-caption" data-layer="text">
+            Adjust the sliders in the bottom parameter deck or toggle compare mode to inspect the raw frame without edge glass and grain.
+          </p>
+        </div>
+        <div class="preview-bottom" data-layer="text">
+          <span>TILT: POINTER TRACKED</span>
+          <span>GPU COMPOSITED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPECIFICATION -->
+    <section id="spec" class="specification section-wrap" data-layer="bg">
+      <p class="eyebrow" data-layer="text">
+        <span class="eyebrow__line"></span>
+        <span>SYSTEM TELEMETRY</span>
+        <span class="eyebrow__index">006</span>
+      </p>
+      <h2 data-layer="text">SPEC<span class="title-outline">S</span></h2>
+
+      <div class="spec-grid" data-layer="block">
+        <div class="spec-cell" data-layer="card">
+          <span class="spec-index" data-layer="text">01</span>
+          <span class="spec-key" data-layer="text">EDGE BLUR</span>
+          <span class="spec-val" id="spec-blur" data-layer="text">80px</span>
+        </div>
+        <div class="spec-cell" data-layer="card">
+          <span class="spec-index" data-layer="text">02</span>
+          <span class="spec-key" data-layer="text">GRAIN OPACITY</span>
+          <span class="spec-val" id="spec-grain" data-layer="text">2.8%</span>
+        </div>
+        <div class="spec-cell" data-layer="card">
+          <span class="spec-index" data-layer="text">03</span>
+          <span class="spec-key" data-layer="text">MOTION GAIN</span>
+          <span class="spec-val" id="spec-motion" data-layer="text">0.58</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-wrap" data-layer="block">
+<!-- ... existing code ... -->
+      // Pointer Tilt & Scroll Velocity Loop
+      const layerEls = document.querySelectorAll('[data-layer]');
+      let targetTiltX = 0, targetTiltY = 0;
+      let currTiltX = 0, currTiltY = 0;
+      let lastScrollY = window.scrollY;
+      let currVel = 0;
+
+      function syncParallaxLayers() {
+        const vh = window.innerHeight || 1;
+        const center = vh * 0.5;
+        const range = vh * 0.85;
+
+        layerEls.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          const elCenter = rect.top + rect.height * 0.5;
+          // p: -1 (dole mimo střed) .. 0 (přesně ve středu) .. +1 (nahoře mimo střed)
+          const rawP = (center - elCenter) / range;
+          const p = Math.max(-1.25, Math.min(1.25, rawP));
+          const pAbs = Math.min(1, Math.abs(p));
+          // Plynulý IN & OUT průběh viditelnosti
+          const pVis = Math.max(0, 1 - pAbs * 0.85);
+
+          el.style.setProperty('--p', p.toFixed(4));
+          el.style.setProperty('--p-abs', pAbs.toFixed(4));
+          el.style.setProperty('--p-vis', pVis.toFixed(4));
+        });
+      }
+
+      window.addEventListener('pointermove', (e) => {
+<!-- ... existing code ... -->
+        root.style.setProperty('--edge-energy-top', energyTop.toFixed(3));
+        root.style.setProperty('--edge-energy-bottom', energyBottom.toFixed(3));
+
+        if (!body.classList.contains('is-paused')) {
+          syncParallaxLayers();
+        }
+
+        requestAnimationFrame(tick);
+      }
+<!-- ... existing code ... -->

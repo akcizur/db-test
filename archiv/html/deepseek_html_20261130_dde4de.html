@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullscreen IPTV Přehrávač - Smooth Pills Bottom</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            margin: 0;
+            overflow: hidden;
+            color: white;
+        }
+
+        .player-wrapper {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #000;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%; height: 100%;
+            display: block;
+            object-fit: contain; 
+            transition: object-fit 0.3s ease;
+        }
+
+        video.fill-mode { object-fit: cover; }
+
+        /* --- Společné styly pro tlačítka --- */
+        .control-btn {
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            outline: none;
+            background-color: rgba(40, 40, 40, 0.8);
+            backdrop-filter: blur(8px);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .control-btn:hover { background-color: rgba(80, 80, 80, 0.9); }
+        .control-btn:active { transform: scale(0.95); }
+        .control-btn.active { background-color: #e53935; }
+        .control-btn svg { fill: #ffffff; min-width: 24px; min-height: 24px; width: 24px; height: 24px; }
+
+        /* --- STŘEDNÍ OVLÁDÁNÍ --- */
+        .controls-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex; gap: 20px;
+            align-items: center; z-index: 10;
+        }
+
+        .controls-center .control-btn {
+            border-radius: 50%;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        #btn-prev, #btn-next { width: 55px; height: 55px; padding: 15px; }
+        #btn-play-pause { width: 90px; height: 90px; padding: 23px; }
+
+        /* --- SPODNÍ OVLÁDÁNÍ (Vyjížděcí Pills) --- */
+        .controls-bottom {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 30px 20px;
+            display: flex; gap: 12px;
+            align-items: center; justify-content: center;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            z-index: 10;
+        }
+
+        /* Základní stav: Kruh s plynulým přechodem */
+        .controls-bottom .control-btn {
+            height: 50px;
+            width: 50px;
+            border-radius: 25px;
+            padding: 0 13px; /* 13px z každé strany + 24px ikona = 50px */
+            justify-content: flex-start;
+            overflow: hidden;
+            /* Nejplynulejší přechod šířky */
+            transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.2s, transform 0.1s;
+        }
+
+        /* Skrytý text s plynulým roztažením */
+        .controls-bottom .control-btn .btn-text {
+            opacity: 0;
+            max-width: 0;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: white;
+            /* Plynulý přechod pro text */
+            transition: opacity 0.3s ease, max-width 0.4s cubic-bezier(0.25, 1, 0.5, 1), margin-left 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+
+        /* Hover stav: Roztažení do Pilulky */
+        .controls-bottom .control-btn:hover {
+            width: 135px; /* Dostatečná šířka pro nejdelší text */
+        }
+
+        .controls-bottom .control-btn:hover .btn-text {
+            opacity: 1;
+            max-width: 90px;
+            margin-left: 8px;
+        }
+
+        /* Info o kanálu */
+        .channel-info {
+            position: absolute; top: 30px; left: 30px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px; border-radius: 30px;
+            font-size: 1.1rem; font-weight: bold;
+            backdrop-filter: blur(5px); z-index: 10;
+            pointer-events: none;
+        }
+
+        /* --- VYSKAKOVACÍ MENU PRO VÝBĚR STOP --- */
+        .track-menu {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(20, 20, 20, 0.95);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 10px;
+            opacity: 0;
+            visibility: hidden;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 30;
+            min-width: 200px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        
+        .track-menu.show { 
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+            display: flex;
+        }
+        
+        .track-menu button {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            text-align: left;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        
+        .track-menu button:hover { background: #e53935; }
+        .track-menu button.active { background: #383838; font-weight: bold; }
+
+        /* --- MOBILNÍ RESPOZIVITA --- */
+        @media (max-width: 768px) {
+            #btn-prev, #btn-next { width: 45px; height: 45px; padding: 11px; }
+            #btn-play-pause { width: 70px; height: 70px; padding: 17px; }
+            
+            /* Na mobilech vypneme roztahování na hover (funguje jen dotyk) */
+            .controls-bottom .control-btn:hover { width: 40px; }
+            .controls-bottom .control-btn:hover .btn-text { opacity: 0; max-width: 0; margin-left: 0; }
+
+            .controls-bottom { gap: 8px; padding: 15px; flex-wrap: wrap; }
+            .controls-bottom .control-btn { height: 40px; width: 40px; padding: 0 8px; border-radius: 20px; }
+            .controls-bottom .control-btn svg { width: 24px; height: 24px; }
+            .channel-info { top: 15px; left: 15px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-wrapper" id="playerWrapper">
+        <video id="videoPlayer" autoplay muted playsinline></video>
+        
+        <div class="channel-info" id="channelName">Načítání...</div>
+        <div class="track-menu" id="trackMenu"></div>
+
+        <!-- STŘEDNÍ OVLÁDÁNÍ -->
+        <div class="controls-center">
+            <button class="control-btn" id="btn-prev" title="Předchozí / Zpět">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            
+            <button class="control-btn" id="btn-play-pause" title="Přehrát / Pauza">
+                <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+
+            <button class="control-btn" id="btn-next" title="Další kanál">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+        </div>
+
+        <!-- SPODNÍ OVLÁDÁNÍ (Všechna tlačítka pohromadě) -->
+        <div class="controls-bottom">
+            <button class="control-btn" id="btn-volume" title="Ztlumit / Zapnout zvuk">
+                <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <span class="btn-text">Zvuk</span>
+            </button>
+
+            <button class="control-btn" id="btn-subtitles" title="Titulky">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z"/></svg>
+                <span class="btn-text">Titulky</span>
+            </button>
+
+            <button class="control-btn" id="btn-audio" title="Zvuková stopa">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                <span class="btn-text">Audio</span>
+            </button>
+
+            <button class="control-btn" id="btn-quality" title="Kvalita videa">
+                <svg viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 11H9.5v-2.5h-2V15H6V9h1.5v2.5h2V9H11v6zm7-1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v4z"/></svg>
+                <span class="btn-text">Kvalita</span>
+            </button>
+
+            <button class="control-btn" id="btn-info" title="Informace o streamu">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                <span class="btn-text">Info</span>
+            </button>
+
+            <button class="control-btn" id="btn-fill" title="Vyplnit okno (odstranit černé pruhy)">
+                <svg viewBox="0 0 24 24"><path d="M17 15h2V7c0-1.1-.9-2-2-2H9v2h8v8zM7 17V9H5v8c0 1.1.9 2 2 2h8v-2H7z"/></svg>
+                <span class="btn-text">Ořez</span>
+            </button>
+
+            <button class="control-btn" id="btn-fullscreen" title="Celá obrazovka">
+                <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                <span class="btn-text">Full</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const streams = [
+            { name: "ČT1", url: "http://88.212.15.47/live/test_ct1_25p/playlist.m3u8" },
+            { name: "ČT2", url: "http://88.212.15.50/live/test_ct2_25p/playlist.m3u8" },
+            { name: "Prima", url: "http://88.212.15.50/live/prima_avc_25p/playlist.m3u8" }
+        ];
+
+        const video = document.getElementById('videoPlayer');
+        const playerWrapper = document.getElementById('playerWrapper');
+        const channelName = document.getElementById('channelName');
+        const trackMenu = document.getElementById('trackMenu');
+        
+        const btnPlayPause = document.getElementById('btn-play-pause');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        
+        let currentIndex = 0;
+        let hls = null;
+
+        // Načtení kanálu a inicializace HLS
+        function loadChannel(index) {
+            if (index < 0) index = streams.length - 1;
+            if (index >= streams.length) index = 0;
+            
+            currentIndex = index;
+            const stream = streams[currentIndex];
+            channelName.textContent = stream.name;
+            
+            trackMenu.classList.remove('show');
+
+            if (hls) hls.destroy();
+
+            if (Hls.isSupported()) {
+                hls = new Hls();
+                hls.loadSource(stream.url);
+                hls.attachMedia(video);
+                hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                    video.play().catch(e => console.log("Autoplay zablokován:", e));
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = stream.url;
+                video.addEventListener('loadedmetadata', function() {
+                    video.play().catch(e => console.log("Autoplay zablokován:", e));
+                });
+            }
+        }
+
+        // Pomocné funkce pro menu
+        function showMenu(title, items, onSelect, activeIndex = -1) {
+            trackMenu.innerHTML = `<div style="color:#aaa; font-size:0.8rem; margin-bottom:5px; text-align:center;">${title}</div>`;
+            
+            if (items.length === 0) {
+                trackMenu.innerHTML += `<div style="padding:10px; text-align:center;">Není k dispozici</div>`;
+            } else {
+                items.forEach((item, i) => {
+                    const btn = document.createElement('button');
+                    btn.textContent = item;
+                    if (i === activeIndex) btn.classList.add('active');
+                    btn.onclick = () => {
+                        onSelect(i);
+                        trackMenu.classList.remove('show');
+                    };
+                    trackMenu.appendChild(btn);
+                });
+            }
+            trackMenu.classList.add('show');
+        }
+
+        // Ovládání přehrávače
+        document.getElementById('btn-prev').addEventListener('click', () => loadChannel(currentIndex - 1));
+        document.getElementById('btn-next').addEventListener('click', () => loadChannel(currentIndex + 1));
+        
+        btnPlayPause.addEventListener('click', () => {
+            if (video.paused) video.play();
+            else video.pause();
+        });
+
+        video.addEventListener('play', () => {
+            iconPlay.style.display = 'none';
+            iconPause.style.display = 'block';
+        });
+        video.addEventListener('pause', () => {
+            iconPlay.style.display = 'block';
+            iconPause.style.display = 'none';
+        });
+
+        document.getElementById('btn-volume').addEventListener('click', (e) => { 
+            e.stopPropagation();
+            video.muted = !video.muted; 
+        });
+
+        // --- LOGIKA PRO SPODNÍ TLAČÍTKA ---
+        document.getElementById('btn-subtitles').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!hls) return alert("HLS přehrávač není aktivní.");
+            const tracks = hls.subtitleTracks;
+            const trackNames = tracks.map(t => t.name || t.lang || "Neznámý jazyk");
+            trackNames.unshift("Vypnuto");
+            const currentTrack = hls.subtitleTrack;
+            
+            showMenu("Titulky", trackNames, (i) => {
+                hls.subtitleTrack = i === 0 ? -1 : i - 1;
+            }, currentTrack === -1 ? 0 : currentTrack + 1);
+        });
+
+        document.getElementById('btn-audio').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!hls) return alert("HLS přehrávač není aktivní.");
+            const tracks = hls.audioTracks;
+            const trackNames = tracks.map(t => t.name || t.lang || "Neznámý jazyk");
+            if (trackNames.length <= 1) return showMenu("Zvuková stopa", ["Pouze jedna stopa"], () => {});
+            
+            showMenu("Zvuková stopa", trackNames, (i) => {
+                hls.audioTrack = i;
+            }, hls.audioTrack);
+        });
+
+        document.getElementById('btn-quality').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!hls) return alert("HLS přehrávač není aktivní.");
+            const levels = hls.levels;
+            const levelNames = levels.map(l => `${l.height}p (${Math.round(l.bitrate/1000)} kbps)`);
+            levelNames.unshift("Automaticky");
+            const currentLevel = hls.currentLevel;
+            
+            showMenu("Kvalita videa", levelNames, (i) => {
+                hls.currentLevel = i === 0 ? -1 : i - 1;
+            }, currentLevel === -1 ? 0 : currentLevel + 1);
+        });
+
+        document.getElementById('btn-info').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const stream = streams[currentIndex];
+            let infoText = `Název kanálu: ${stream.name}\nURL: ${stream.url}\n\n`;
+            
+            if (hls && hls.levels.length > 0) {
+                const currentLevel = hls.currentLevel === -1 ? hls.loadLevel : hls.currentLevel;
+                const level = hls.levels[currentLevel];
+                infoText += `Rozlišení: ${level.width}x${level.height}\nBitrate: ${Math.round(level.bitrate/1000)} kbps\nKodek: ${level.videoCodec} / ${level.audioCodec || 'N/A'}\n`;
+            } else {
+                infoText += `Rozlišení videa: ${video.videoWidth}x${video.videoHeight}\nNativní přehrávání (bez HLS statistik)\n`;
+            }
+            alert(infoText);
+        });
+
+        document.getElementById('btn-fill').addEventListener('click', (e) => {
+            e.stopPropagation();
+            video.classList.toggle('fill-mode');
+            e.currentTarget.classList.toggle('active');
+        });
+
+        document.getElementById('btn-fullscreen').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!document.fullscreenElement) {
+                if (playerWrapper.requestFullscreen) playerWrapper.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        });
+
+        // Zavření menu při kliknutí kamkoliv jinam
+        document.addEventListener('click', (e) => {
+            if (!trackMenu.contains(e.target)) {
+                trackMenu.classList.remove('show');
+            }
+        });
+
+        // Inicializace
+        loadChannel(0);
+    </script>
+</body>
+</html>

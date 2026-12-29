@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DENNÍ PROVOZ // OSD EVIDENCE</title>
+<style>
+  :root {
+    --bg-main: #0A1956;
+    --bg-panel: #071240;
+    --text-main: #F4F6FA;
+    --text-muted: #8FA3D9;
+    --invert-bg: #E2E8F0;
+    --invert-text: #0A1956;
+    --status-ok: #39FF14;
+    --status-warn: #FFD700;
+    --status-err: #FF453A;
+    --border-color: #3A539B;
+    --font-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    padding-bottom: 70px;
+  }
+
+  /* VHS / OSD Nadpisy sekcí */
+  .osd-header {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .osd-header::before, .osd-header::after {
+    content: "";
+    flex: 1;
+    border-bottom: 2px dashed var(--text-main);
+    opacity: 0.7;
+  }
+
+  /* Layout - Desktop 3 sloupce */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 240px 1fr 320px;
+    gap: 16px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: calc(100vh - 45px);
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-color);
+    padding: 16px;
+  }
+
+  /* Navigace (Vlevo na desktopu) */
+  .nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text-main);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    padding: 10px 16px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn:hover { border-color: var(--text-main); }
+  .nav-btn.active {
+    background: var(--invert-bg);
+    color: var(--invert-text);
+  }
+  .nav-btn.active::before { content: "►"; }
+
+  /* Pill tlačítka */
+  .btn-pill {
+    background: transparent;
+    color: var(--text-main);
+    border: 2px solid var(--text-main);
+    border-radius: 9999px;
+    padding: 8px 18px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-pill:hover, .btn-pill.active {
+    background: var(--invert-bg);
+    color: var(--invert-text);
+  }
+  .btn-pill.ok { border-color: var(--status-ok); color: var(--status-ok); }
+  .btn-pill.ok:hover { background: var(--status-ok); color: var(--invert-text); }
+  .btn-pill.err { border-color: var(--status-err); color: var(--status-err); }
+  .btn-pill.err:hover { background: var(--status-err); color: #fff; }
+  .btn-pill.warn { border-color: var(--status-warn); color: var(--status-warn); }
+  .btn-pill.warn:hover { background: var(--status-warn); color: var(--invert-text); }
+  .btn-pill.sm { padding: 4px 12px; font-size: 12px; }
+
+  /* Formuláře */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  label { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+  
+  input, select {
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: 2px solid var(--border-color);
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    border-radius: 4px;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--text-main);
+    background: #10257A;
+  }
+
+  /* Spotřeby u výroby */
+  .consumption-box {
+    border: 1px dashed var(--text-muted);
+    padding: 12px;
+    margin: 12px 0;
+    background: rgba(10, 25, 86, 0.5);
+  }
+  .consumption-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 70px auto;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  /* Tabulky */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px dashed var(--border-color);
+  }
+  th {
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-bottom: 2px solid var(--text-main);
+  }
+  tr:hover td { background: rgba(255, 255, 255, 0.05); }
+  tr.storno td { text-decoration: line-through; opacity: 0.5; color: var(--status-err); }
+  tr.repaired td { opacity: 0.65; color: var(--status-warn); }
+
+  /* Stavové štítky */
+  .badge {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1px solid;
+    display: inline-block;
+  }
+  .badge-vyroba { color: var(--status-ok); border-color: var(--status-ok); }
+  .badge-prijem { color: #38BDF8; border-color: #38BDF8; }
+  .badge-vydej { color: var(--status-warn); border-color: var(--status-warn); }
+  .badge-korekce { color: #C084FC; border-color: #C084FC; }
+
+  .alert-box {
+    padding: 10px 14px;
+    border: 2px solid var(--status-warn);
+    color: var(--status-warn);
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .alert-box.err { border-color: var(--status-err); color: var(--status-err); }
+
+  /* OSD Patička */
+  .osd-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--invert-bg);
+    color: var(--invert-text);
+    padding: 8px 16px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    z-index: 100;
+  }
+
+  /* Mobilní navigace */
+  .mobile-nav { display: none; }
+
+  @media (max-width: 1100px) {
+    .app-shell { grid-template-columns: 200px 1fr; }
+    .context-panel { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 768px) {
+    .app-shell { grid-template-columns: 1fr; padding: 10px; }
+    .sidebar { display: none; }
+    .osd-footer { display: none; }
+    .mobile-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--bg-panel);
+      border-top: 2px solid var(--text-main);
+      padding: 6px;
+      gap: 4px;
+      overflow-x: auto;
+      z-index: 100;
+    }
+    .mobile-nav .nav-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+      justify-content: center;
+    }
+    .mobile-nav .nav-btn.active::before { content: ""; }
+  }
+
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .op-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- LEVÉ MENU -->
+  <aside class="panel sidebar">
+    <div class="osd-header">MENU</div>
+    <ul class="nav-list" id="desktopNav"></ul>
+    <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 20px 0;">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <button class="btn-pill sm" onclick="exportJSON()">EXPORT JSON</button>
+      <button class="btn-pill sm" onclick="exportCSV()">EXPORT CSV</button>
+      <label class="btn-pill sm" style="justify-content: center; cursor: pointer;">
+        IMPORT JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;">
+      </label>
+      <button class="btn-pill sm err" onclick="resetDemo()">RESET DEMO DAT</button>
+    </div>
+  </aside>
+
+  <!-- HLAVNÍ PRACOVNÍ PLOCHA -->
+  <main class="panel" id="mainContent"></main>
+
+  <!-- KONTEXTOVÝ PANEL (VPRAVO) -->
+  <aside class="panel context-panel">
+    <div class="osd-header">STAV SKLADU</div>
+    <div id="contextAlerts"></div>
+    <div id="contextStock"></div>
+    <div class="osd-header" style="margin-top: 20px;">HOTOVÉ VÝROBKY</div>
+    <div id="contextProducts"></div>
+  </aside>
+</div>
+
+<!-- MOBILNÍ SPODNÍ NAVIGACE -->
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<!-- OSD TAHÁK (DESKTOP) -->
+<footer class="osd-footer">
+  <span>SYSTEM: DENNÍ PROVOZ v1.1 [LOCALSTORAGE]</span>
+  <span>SELECT: KLIK / TAB &nbsp;|&nbsp; ZÁPORNÝ SKLAD: BLOKOVÁN &nbsp;|&nbsp; AUDIT: AKTIVNÍ</span>
+</footer>
+
+<script>
+const DEFAULT_DATA = {
+  items: [
+    // Hotové výrobky
+    { id: 'p1', type: 'product', name: 'Hořčík Bisglycinát 90 cps', unit: 'bal', stock: 120, min: 50 },
+    { id: 'p2', type: 'product', name: 'Vitamin D3+K2 60 cps', unit: 'bal', stock: 85, min: 30 },
+    { id: 'p3', type: 'product', name: 'Sypká směs Imunita', unit: 'kg', stock: 14.5, min: 5 },
+    // Vstupní materiály (včetně kapslí 0 a 00 v variantách Klasická, BIO, Pullulan, AR)
+    { id: 'm1', type: 'material', name: 'Kapsle vel. 0 - Klasická', unit: 'ks', stock: 15000, min: 5000 },
+    { id: 'm2', type: 'material', name: 'Kapsle vel. 0 - BIO', unit: 'ks', stock: 4200, min: 5000 },
+    { id: 'm3', type: 'material', name: 'Kapsle vel. 0 - Pullulan', unit: 'ks', stock: 9500, min: 4000 },
+    { id: 'm4', type: 'material', name: 'Kapsle vel. 0 - AR', unit: 'ks', stock: 7000, min: 3000 },
+    { id: 'm5', type: 'material', name: 'Kapsle vel. 00 - Klasická', unit: 'ks', stock: 18000, min: 5000 },
+    { id: 'm6', type: 'material', name: 'Kapsle vel. 00 - BIO', unit: 'ks', stock: 6200, min: 4000 },
+    { id: 'm7', type: 'material', name: 'Kapsle vel. 00 - Pullulan', unit: 'ks', stock: 12000, min: 4000 },
+    { id: 'm8', type: 'material', name: 'Kapsle vel. 00 - AR', unit: 'ks', stock: 8500, min: 3000 },
+    { id: 'm9', type: 'material', name: 'Směs Mg Bisglycinát (surovina)', unit: 'kg', stock: 45.0, min: 15 },
+    { id: 'm10', type: 'material', name: 'Dóza plastová 150ml bílá', unit: 'ks', stock: 640, min: 200 },
+    { id: 'm11', type: 'material', name: 'Etiketa Hořčík 90 cps', unit: 'ks', stock: 580, min: 200 }
+  ],
+  records: [
+    {
+      id: 'REC-1002',
+      date: new Date().toISOString().slice(0, 10),
+      time: '09:40',
+      op: 'PRIJEM',
+      itemId: 'm9',
+      qty: 25,
+      note: 'Dodávka od dodavatele',
+      consumptions: [],
+      status: 'ACTIVE',
+      refId: null
+    },
+    {
+      id: 'REC-1001',
+      date: new Date().toISOString().slice(0, 10),
+      time: '08:15',
+      op: 'VYROBA',
+      itemId: 'p1',
+      qty: 50,
+      note: 'Ranní šarže #A12',
+      consumptions: [
+        { itemId: 'm7', qty: 4500 },
+        { itemId: 'm10', qty: 50 },
+        { itemId: 'm11', qty: 50 }
+      ],
+      status: 'ACTIVE',
+      refId: null
+    }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem('denni_provoz_db')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+let currentTab = 'prehled';
+let selectedOp = 'VYROBA';
+let historyFilterOp = 'ALL';
+let historyFilterText = '';
+
+const TABS = [
+  { id: 'prehled', label: '1. PŘEHLED' },
+  { id: 'vyroba', label: '2. VÝROBA' },
+  { id: 'sklad', label: '3. SKLAD' },
+  { id: 'ciselniky', label: '4. ČÍSELNÍKY' },
+  { id: 'historie', label: '5. HISTORIE' },
+  { id: 'vysledky', label: '6. VÝSLEDKY' }
+];
+
+function saveState() {
+  localStorage.setItem('denni_provoz_db', JSON.stringify(state));
+  renderAll();
+}
+
+function getItem(id) {
+  return state.items.find(i => i.id === id);
+}
+
+// --- LOGIKA OPERACÍ A VALIDACE ---
+function handleQuickSubmit(e) {
+  e.preventDefault();
+  const date = document.getElementById('fDate').value;
+  const itemId = document.getElementById('fItem').value;
+  const qty = parseFloat(document.getElementById('fQty').value);
+  const note = document.getElementById('fNote').value.trim();
+  const item = getItem(itemId);
+
+  if (!item || isNaN(qty) || (qty <= 0 && selectedOp !== 'KOREKCE')) {
+    return alert('CHYBA: Zadejte platné kladné množství.');
+  }
+
+  let consumptions = [];
+  if (selectedOp === 'VYROBA') {
+    const rows = document.querySelectorAll('.cons-row-item');
+    for (let row of rows) {
+      const mId = row.querySelector('.c-mat').value;
+      const mQty = parseFloat(row.querySelector('.c-qty').value);
+      if (mId && mQty > 0) {
+        consumptions.push({ itemId: mId, qty: mQty });
+      }
+    }
+  }
+
+  // Validace záporného stavu
+  if (selectedOp === 'VYDEJ') {
+    if (item.stock - qty < 0) {
+      return alert(`BLOKOVÁNO: Nedostatek na skladě (${item.name}: ${item.stock} ${item.unit}). Záporný stav není povolen.`);
+    }
+  }
+
+  if (selectedOp === 'KOREKCE') {
+    const actualStock = parseFloat(document.getElementById('fQty').value);
+    if (isNaN(actualStock) || actualStock < 0) {
+      return alert('BLOKOVÁNO: Skutečný stav nesmí být záporný.');
+    }
+    const diff = Number((actualStock - item.stock).toFixed(4));
+    if (diff === 0) return alert('Skutečný stav se shoduje s evidencí. Není co korigovat.');
+
+    recordTransaction({
+      date, op: 'KOREKCE', itemId, qty: diff,
+      note: note || `Fyzická inventura (${item.stock} -> ${actualStock} ${item.unit})`,
+      consumptions: [],
+      refId: null
+    });
+    return;
+  }
+
+  if (selectedOp === 'VYROBA') {
+    const needed = {};
+    for (let c of consumptions) {
+      needed[c.itemId] = (needed[c.itemId] || 0) + c.qty;
+    }
+    for (let [mId, totalNeed] of Object.entries(needed)) {
+      const mat = getItem(mId);
+      if (mat.stock - totalNeed < 0) {
+        return alert(`BLOKOVÁNO: Nedostatek materiálu "${mat.name}". Potřeba: ${totalNeed} ${mat.unit}, Skladem: ${mat.stock} ${mat.unit}.`);
+      }
+    }
+  }
+
+  recordTransaction({ date, op: selectedOp, itemId, qty, note, consumptions, refId: null });
+}
+
+function recordTransaction({ date, op, itemId, qty, note, consumptions, refId }) {
+  const item = getItem(itemId);
+  const now = new Date();
+  const time = now.toTimeString().slice(0, 5);
+  const newId = 'REC-' + (1000 + state.records.length + 1);
+
+  if (op === 'VYROBA') {
+    item.stock = Number((item.stock + qty).toFixed(4));
+    for (let c of consumptions) {
+      const mat = getItem(c.itemId);
+      mat.stock = Number((mat.stock - c.qty).toFixed(4));
+    }
+  } else if (op === 'PRIJEM') {
+    item.stock = Number((item.stock + qty).toFixed(4));
+  } else if (op === 'VYDEJ') {
+    item.stock = Number((item.stock - qty).toFixed(4));
+  } else if (op === 'KOREKCE') {
+    item.stock = Number((item.stock + qty).toFixed(4));
+  }
+
+  state.records.unshift({
+    id: newId, date, time, op, itemId, qty, note, consumptions, status: 'ACTIVE', refId: refId || null
+  });
+
+  saveState();
+}
+
+// --- KONTROLA NÁVAZNOSTI PRO STORNO / OPRAVU ---
+function checkAuditLock(recId) {
+  const recIndex = state.records.findIndex(r => r.id === recId);
+  const rec = state.records[recIndex];
+  if (!rec || rec.status !== 'ACTIVE') return 'Záznam není aktivní.';
+
+  const newerRecords = state.records.slice(0, recIndex).filter(r => r.status === 'ACTIVE');
+  const affectedIds = [rec.itemId, ...rec.consumptions.map(c => c.itemId)];
+
+  const hasDependent = newerRecords.some(nr => {
+    const nrIds = [nr.itemId, ...nr.consumptions.map(c => c.itemId)];
+    return nrIds.some(id => affectedIds.includes(id));
+  });
+
+  if (hasDependent) {
+    return 'BLOKOVÁNO AUDITEM: Na dotčené položky navazují novější operace. Nejprve stornujte nebo opravte novější záznamy.';
+  }
+
+  const mainItem = getItem(rec.itemId);
+  if ((rec.op === 'VYROBA' || rec.op === 'PRIJEM') && (mainItem.stock - rec.qty < 0)) {
+    return `BLOKOVÁNO: Vrácení pohybu by způsobilo záporný stav u "${mainItem.name}".`;
+  }
+  if (rec.op === 'KOREKCE' && rec.qty > 0 && (mainItem.stock - rec.qty < 0)) {
+    return `BLOKOVÁNO: Vrácení korekce by způsobilo záporný stav u "${mainItem.name}".`;
+  }
+  return null;
+}
+
+function revertStockEffects(rec) {
+  const mainItem = getItem(rec.itemId);
+  if (rec.op === 'VYROBA') {
+    mainItem.stock = Number((mainItem.stock - rec.qty).toFixed(4));
+    for (let c of rec.consumptions) {
+      const mat = getItem(c.itemId);
+      mat.stock = Number((mat.stock + c.qty).toFixed(4));
+    }
+  } else if (rec.op === 'PRIJEM') {
+    mainItem.stock = Number((mainItem.stock - rec.qty).toFixed(4));
+  } else if (rec.op === 'VYDEJ') {
+    mainItem.stock = Number((mainItem.stock + rec.qty).toFixed(4));
+  } else if (rec.op === 'KOREKCE') {
+    mainItem.stock = Number((mainItem.stock - rec.qty).toFixed(4));
+  }
+}
+
+// --- AUDITNÍ STORNO ---
+function stornoRecord(recId) {
+  const lockMsg = checkAuditLock(recId);
+  if (lockMsg) return alert(lockMsg);
+
+  const rec = state.records.find(r => r.id === recId);
+  if (!confirm(`Opravdu provést STORNO záznamu ${rec.id}? Skladové pohyby budou vráceny.`)) return;
+
+  revertStockEffects(rec);
+  rec.status = 'STORNO';
+  saveState();
+}
+
+// --- AUDITNÍ OPRAVA (NOVÝ NAVAZUJÍCÍ ZÁZNAM) ---
+function repairRecord(recId) {
+  const lockMsg = checkAuditLock(recId);
+  if (lockMsg) return alert(lockMsg);
+
+  const rec = state.records.find(r => r.id === recId);
+  const item = getItem(rec.itemId);
+  if (rec.op === 'KOREKCE') {
+    return alert('Korekci nelze přímo opravit zadáním nové hodnoty — proveďte Storno a zadejte novou korekci.');
+  }
+
+  const input = prompt(`OPRAVA záznamu ${rec.id} (${item.name}).
+Zadejte nové správné množství (${item.unit}):`, rec.qty);
+  if (input === null) return;
+  const newQty = parseFloat(input);
+  if (isNaN(newQty) || newQty <= 0) return alert('CHYBA: Zadejte platné kladné množství.');
+
+  const reason = prompt('Důvod opravy (povinné pro audit):', 'Oprava zadaného množství');
+  if (!reason || !reason.trim()) return alert('CHYBA: Důvod opravy je povinný.');
+
+  // Nejprve vrátit původní účinky v paměti a ověřit, zda nové množství projde
+  revertStockEffects(rec);
+
+  if (rec.op === 'VYDEJ' && item.stock - newQty < 0) {
+    // Obnovit stav zpět
+    item.stock = Number((item.stock + rec.qty).toFixed(4));
+    return alert(`BLOKOVÁNO: Nedostatek na skladě pro opravené množství (${item.stock} ${item.unit}).`);
+  }
+
+  rec.status = 'REPAIRED';
+  recordTransaction({
+    date: rec.date,
+    op: rec.op,
+    itemId: rec.itemId,
+    qty: newQty,
+    note: `[OPRAVA ${rec.id}: ${reason.trim()}] ${rec.note || ''}`.trim(),
+    consumptions: JSON.parse(JSON.stringify(rec.consumptions)),
+    refId: rec.id
+  });
+}
+
+// --- PŘIDÁNÍ POLOŽKY DO ČÍSELNÍKU ---
+function addCatalogItem(e) {
+  e.preventDefault();
+  const type = document.getElementById('cType').value;
+  const name = document.getElementById('cName').value.trim();
+  const unit = document.getElementById('cUnit').value;
+  const min = parseFloat(document.getElementById('cMin').value) || 0;
+
+  if (!name) return;
+  state.items.push({
+    id: (type === 'product' ? 'p' : 'm') + Date.now(),
+    type, name, unit, stock: 0, min
+  });
+  saveState();
+}
+
+// --- RENDEROVÁNÍ UI ---
+function renderNav() {
+  const html = TABS.map(t => `
+    <button class="nav-btn ${currentTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+      ${t.label}
+    </button>
+  `).join('');
+  document.getElementById('desktopNav').innerHTML = html;
+  document.getElementById('mobileNav').innerHTML = html;
+}
+
+function switchTab(id) {
+  currentTab = id;
+  renderAll();
+}
+
+function setOp(op) {
+  selectedOp = op;
+  renderMain();
+}
+
+function addConsumptionRow() {
+  const container = document.getElementById('consList');
+  const materials = state.items.filter(i => i.type === 'material');
+  const div = document.createElement('div');
+  div.className = 'consumption-row cons-row-item';
+  div.innerHTML = `
+    <select class="c-mat" onchange="updateRowUnit(this)">
+      ${materials.map(m => `<option value="${m.id}" data-unit="${m.unit}">${m.name} (sklad: ${m.stock} ${m.unit})</option>`).join('')}
+    </select>
+    <input type="number" step="any" min="0.001" class="c-qty" placeholder="Množství" required>
+    <span class="c-unit" style="color: var(--text-muted);">${materials[0]?.unit || ''}</span>
+    <button type="button" class="btn-pill sm err" onclick="this.parentElement.remove()">X</button>
+  `;
+  container.appendChild(div);
+}
+
+function updateRowUnit(selectEl) {
+  const unit = selectEl.options[selectEl.selectedIndex].dataset.unit;
+  selectEl.parentElement.querySelector('.c-unit').textContent = unit;
+}
+
+function updateMainUnit() {
+  const sel = document.getElementById('fItem');
+  if (!sel) return;
+  const item = getItem(sel.value);
+  const unitEl = document.getElementById('fUnitDisplay');
+  if (unitEl && item) {
+    unitEl.textContent = selectedOp === 'KOREKCE'
+      ? `Nový skutečný stav (${item.unit}) — evidováno: ${item.stock} ${item.unit}`
+      : `Jednotka: ${item.unit} (aktuálně skladem: ${item.stock} ${item.unit})`;
+  }
+}
+
+function renderMain() {
+  const main = document.getElementById('mainContent');
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (currentTab === 'prehled') {
+    const filteredItems = state.items.filter(i => selectedOp === 'VYROBA' ? i.type === 'product' : i.type === 'material');
+    const todayRecords = state.records.filter(r => r.date === today);
+
+    main.innerHTML = `
+      <div class="osd-header">RYCHLÝ ZÁPIS UDÁLOSTI</div>
+      <div class="op-bar">
+        <button type="button" class="btn-pill ${selectedOp === 'VYROBA' ? 'active' : ''}" onclick="setOp('VYROBA')">VÝROBA</button>
+        <button type="button" class="btn-pill ${selectedOp === 'PRIJEM' ? 'active' : ''}" onclick="setOp('PRIJEM')">PŘÍJEM</button>
+        <button type="button" class="btn-pill ${selectedOp === 'VYDEJ' ? 'active' : ''}" onclick="setOp('VYDEJ')">VÝDEJ</button>
+        <button type="button" class="btn-pill ${selectedOp === 'KOREKCE' ? 'active' : ''}" onclick="setOp('KOREKCE')">KOREKCE</button>
+      </div>
+
+      <form onsubmit="handleQuickSubmit(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Datum</label>
+            <input type="date" id="fDate" value="${today}" required>
+          </div>
+          <div class="form-group">
+            <label>${selectedOp === 'VYROBA' ? 'Hotový výrobek' : 'Vstupní materiál'}</label>
+            <select id="fItem" onchange="updateMainUnit()" required>
+              ${filteredItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>${selectedOp === 'KOREKCE' ? 'Nový skutečný stav' : 'Množství'}</label>
+            <input type="number" step="any" min="${selectedOp === 'KOREKCE' ? '0' : '0.001'}" id="fQty" placeholder="0" required>
+            <small id="fUnitDisplay" style="color: var(--status-warn); font-size: 11px;"></small>
+          </div>
+        </div>
+
+        ${selectedOp === 'VYROBA' ? `
+          <div class="consumption-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <strong style="text-transform:uppercase; font-size:12px;">Spotřebovaný materiál (volitelné / konfigurovatelné)</strong>
+              <button type="button" class="btn-pill sm" onclick="addConsumptionRow()">+ PŘIDAT SUROVINU</button>
+            </div>
+            <div id="consList"></div>
+          </div>
+        ` : ''}
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label>Poznámka / Šarže / Důvod</label>
+          <input type="text" id="fNote" placeholder="Např. šarže #14, dodací list, důvod korekce...">
+        </div>
+
+        <button type="submit" class="btn-pill ok">► ULOŽIT ZÁZNAM (${selectedOp})</button>
+      </form>
+
+      <div class="osd-header" style="margin-top: 28px;">DNEŠNÍ PROVOZ (${today})</div>
+      ${renderRecordsTable(todayRecords, true)}
+    `;
+    updateMainUnit();
+  }
+
+  else if (currentTab === 'vyroba') {
+    const prodRecords = state.records.filter(r => r.op === 'VYROBA');
+    main.innerHTML = `
+      <div class="osd-header">EVIDENCE VÝROBY</div>
+      <p style="color:var(--text-muted); margin-top:0;">Přehled všech výrobních operací a reálně zapsané spotřeby vstupních materiálů.</p>
+      ${renderRecordsTable(prodRecords, true)}
+    `;
+  }
+
+  else if (currentTab === 'sklad') {
+    const materials = state.items.filter(i => i.type === 'material');
+    main.innerHTML = `
+      <div class="osd-header">SKLAD VSTUPNÍCH MATERIÁLŮ</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Materiál</th>
+              <th class="num">Aktuální stav</th>
+              <th class="num">Min. limit</th>
+              <th>Stav</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${materials.map(m => {
+              const low = m.stock < m.min;
+              return `
+                <tr>
+                  <td><strong>${m.name}</strong></td>
+                  <td class="num">${m.stock} ${m.unit}</td>
+                  <td class="num">${m.min} ${m.unit}</td>
+                  <td>${low ? '<span style="color:var(--status-warn); font-weight:700;">⚠ POD LIMITEM</span>' : '<span style="color:var(--status-ok);">OK</span>'}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  else if (currentTab === 'ciselniky') {
+    main.innerHTML = `
+      <div class="osd-header">NOVÁ POLOŽKA DO ČÍSELNÍKU</div>
+      <form onsubmit="addCatalogItem(event)" style="margin-bottom: 24px;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Kategorie</label>
+            <select id="cType">
+              <option value="material">Vstupní materiál</option>
+              <option value="product">Hotový výrobek</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Název položky</label>
+            <input type="text" id="cName" placeholder="Např. Kapsle vel. 00 - BIO" required>
+          </div>
+          <div class="form-group">
+            <label>Měrná jednotka</label>
+            <select id="cUnit">
+              <option value="ks">ks</option>
+              <option value="kg">kg</option>
+              <option value="l">l</option>
+              <option value="bal">bal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Min. limit</label>
+            <input type="number" step="any" min="0" id="cMin" value="0">
+          </div>
+        </div>
+        <button type="submit" class="btn-pill ok">+ PŘIDAT DO KATALOGU</button>
+      </form>
+
+      <div class="osd-header">KATALOG POLOŽEK</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Typ</th>
+              <th>Název</th>
+              <th>Jednotka</th>
+              <th class="num">Min. limit</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.items.map(i => `
+              <tr>
+                <td>${i.type === 'product' ? 'HOTOVÝ VÝROBEK' : 'VSTUPNÍ MATERIÁL'}</td>
+                <td><strong>${i.name}</strong></td>
+                <td>${i.unit}</td>
+                <td class="num">${i.min}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  else if (currentTab === 'historie') {
+    const filtered = state.records.filter(r => {
+      const matchOp = historyFilterOp === 'ALL' || r.op === historyFilterOp;
+      const itemName = (getItem(r.itemId)?.name || '').toLowerCase();
+      const noteText = (r.note || '').toLowerCase();
+      const q = historyFilterText.toLowerCase();
+      const matchText = !q || itemName.includes(q) || noteText.includes(q) || r.id.toLowerCase().includes(q);
+      return matchOp && matchText;
+    });
+
+    main.innerHTML = `
+      <div class="osd-header">AUDITNÍ HISTORIE POHYBŮ</div>
+      <p style="color:var(--text-muted); margin-top:0;">Záznamy se fyzicky nemažou. Storno i Oprava vyžadují, aby na položky nenavazovaly novější operace.</p>
+      <div class="filter-bar">
+        <select onchange="historyFilterOp = this.value; renderMain();">
+          <option value="ALL" ${historyFilterOp === 'ALL' ? 'selected' : ''}>Všechny operace</option>
+          <option value="VYROBA" ${historyFilterOp === 'VYROBA' ? 'selected' : ''}>VÝROBA</option>
+          <option value="PRIJEM" ${historyFilterOp === 'PRIJEM' ? 'selected' : ''}>PŘÍJEM</option>
+          <option value="VYDEJ" ${historyFilterOp === 'VYDEJ' ? 'selected' : ''}>VÝDEJ</option>
+          <option value="KOREKCE" ${historyFilterOp === 'KOREKCE' ? 'selected' : ''}>KOREKCE</option>
+        </select>
+        <input type="text" placeholder="Hledat položku, ID, poznámku..." value="${historyFilterText}" oninput="historyFilterText = this.value; renderMain();">
+      </div>
+      ${renderRecordsTable(filtered, true)}
+    `;
+  }
+
+  else if (currentTab === 'vysledky') {
+    const active = state.records.filter(r => r.status === 'ACTIVE');
+    const prodSummary = {};
+    const consSummary = {};
+
+    active.forEach(r => {
+      if (r.op === 'VYROBA') {
+        const it = getItem(r.itemId);
+        if (it) {
+          const key = `${it.name} [${it.unit}]`;
+          prodSummary[key] = Number(((prodSummary[key] || 0) + r.qty).toFixed(4));
+        }
+
+        r.consumptions.forEach(c => {
+          const mat = getItem(c.itemId);
+          if (mat) {
+            const mKey = `${mat.name} [${mat.unit}]`;
+            consSummary[mKey] = Number(((consSummary[mKey] || 0) + c.qty).toFixed(4));
+          }
+        });
+      }
+    });
+
+    main.innerHTML = `
+      <div class="osd-header">SOUHRN VÝROBY (DLE POLOŽEK A JEDNOTEK)</div>
+      <p style="color:var(--text-muted); margin-top:0;">Jednotky (ks, kg, l, bal) jsou evidovány striktně odděleně.</p>
+      <div class="table-wrap" style="margin-bottom: 24px;">
+        <table>
+          <thead><tr><th>Hotový výrobek [Jednotka]</th><th class="num">Celkem vyrobeno</th></tr></thead>
+          <tbody>
+            ${Object.entries(prodSummary).map(([k, v]) => `<tr><td>${k}</td><td class="num"><strong>${v}</strong></td></tr>`).join('') || '<tr><td colspan="2">Žádná aktivní výroba</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="osd-header">SOUHRN SPOTŘEBY MATERIÁLŮ</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Vstupní materiál [Jednotka]</th><th class="num">Celkem spotřebováno</th></tr></thead>
+          <tbody>
+            ${Object.entries(consSummary).map(([k, v]) => `<tr><td>${k}</td><td class="num"><strong>${v}</strong></td></tr>`).join('') || '<tr><td colspan="2">Žádná zaznamenaná spotřeba</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+function renderRecordsTable(records, showDetails = false) {
+  if (!records.length) return '<p style="color:var(--text-muted);">Zatím žádné záznamy.</p>';
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID / Čas</th>
+            <th>Operace</th>
+            <th>Položka</th>
+            <th class="num">Změna</th>
+            <th>Poznámka / Spotřeba</th>
+            <th>Audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${records.map(r => {
+            const it = getItem(r.itemId);
+            const sign = (r.op === 'VYDEJ') ? '-' : (r.qty > 0 ? '+' : '');
+            const consText = r.consumptions?.length 
+              ? '<br><small style="color:var(--text-muted)">Spotřeba: ' + r.consumptions.map(c => `${getItem(c.itemId)?.name} (-${c.qty} ${getItem(c.itemId)?.unit})`).join(', ') + '</small>'
+              : '';
+            const rowClass = r.status === 'STORNO' ? 'storno' : (r.status === 'REPAIRED' ? 'repaired' : '');
+
+            let actionHtml = '';
+            if (r.status === 'ACTIVE') {
+              actionHtml = `
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                  ${r.op !== 'KOREKCE' ? `<button class="btn-pill sm warn" onclick="repairRecord('${r.id}')">OPRAVA</button>` : ''}
+                  <button class="btn-pill sm err" onclick="stornoRecord('${r.id}')">STORNO</button>
+                </div>
+              `;
+            } else if (r.status === 'STORNO') {
+              actionHtml = '<span style="color:var(--status-err); font-size:11px; font-weight:700;">STORNOVÁNO</span>';
+            } else if (r.status === 'REPAIRED') {
+              actionHtml = '<span style="color:var(--status-warn); font-size:11px; font-weight:700;">OPRAVENO</span>';
+            }
+
+            return `
+              <tr class="${rowClass}">
+                <td>${r.id}<br><small style="color:var(--text-muted)">${r.date} ${r.time}</small></td>
+                <td><span class="badge badge-${r.op.toLowerCase()}">${r.op}</span></td>
+                <td>${it ? it.name : 'Neznámá'}</td>
+                <td class="num"><strong>${sign}${r.qty} ${it ? it.unit : ''}</strong></td>
+                <td>${r.note || '-'}${showDetails ? consText : ''}</td>
+                <td>${actionHtml}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderContext() {
+  const materials = state.items.filter(i => i.type === 'material');
+  const products = state.items.filter(i => i.type === 'product');
+  const lowItems = materials.filter(m => m.stock < m.min);
+
+  document.getElementById('contextAlerts').innerHTML = lowItems.length
+    ? `<div class="alert-box">⚠ POD LIMITEM (${lowItems.length}):<br>${lowItems.map(i => `• ${i.name}: ${i.stock} ${i.unit}`).join('<br>')}</div>`
+    : '';
+
+  document.getElementById('contextStock').innerHTML = materials.map(m => `
+    <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--border-color); font-size:12px;">
+      <span>${m.name}</span>
+      <strong style="color:${m.stock < m.min ? 'var(--status-warn)' : 'var(--text-main)'}">${m.stock} ${m.unit}</strong>
+    </div>
+  `).join('');
+
+  document.getElementById('contextProducts').innerHTML = products.map(p => `
+    <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--border-color); font-size:12px;">
+      <span>${p.name}</span>
+      <strong style="color:var(--status-ok)">${p.stock} ${p.unit}</strong>
+    </div>
+  `).join('');
+}
+
+// --- EXPORT / IMPORT / RESET ---
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `denni-provoz-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function exportCSV() {
+  const header = 'ID;Datum;Cas;Operace;Polozka;Mnozstvi;Jednotka;Stav;Poznamka\n';
+  const rows = state.records.map(r => {
+    const it = getItem(r.itemId);
+    const safeNote = (r.note || '').replace(/"/g, '""');
+    return `${r.id};${r.date};${r.time};${r.op};"${it?.name}";${r.qty};${it?.unit};${r.status};"${safeNote}"`;
+  }).join('\n');
+  const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `denni-provoz-pohyby-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const parsed = JSON.parse(evt.target.result);
+      if (parsed.items && parsed.records) {
+        state = parsed;
+        saveState();
+        alert('Data byla úspěšně importována.');
+      } else {
+        alert('Neplatná struktura JSON souboru.');
+      }
+    } catch (err) {
+      alert('Chybný formát JSON souboru.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDemo() {
+  if (!confirm('Obnovit výchozí ukázková data? Všechny vaše změny budou smazány.')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveState();
+}
+
+function renderAll() {
+  renderNav();
+  renderMain();
+  renderContext();
+}
+
+renderAll();
+</script>
+</body>
+</html>

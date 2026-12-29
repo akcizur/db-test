@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONOLITH — 3D Black & White Scroll Showcase</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & 3D Text Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FontLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/TextGeometry.js"></script>
+    <!-- Google Fonts: Inter & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Monochrome Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffffff;
+        }
+
+        /* ==========================================
+           SCROLL FADE IN / OUT ANIMATION CLASSES
+           ========================================== */
+        
+        /* Base state (Hidden / Faded Out) */
+        .scroll-fade {
+            opacity: 0;
+            transform: translateY(35px) scale(0.98);
+            filter: blur(5px);
+            transition: 
+                opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform, filter;
+        }
+
+        /* Active state (Visible / Faded In) */
+        .scroll-fade.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Staggered transition delays */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
+
+        /* Pure Monochrome Subtle Radial Vignette */
+        .ambient-bw-glow {
+            background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0) 65%);
+        }
+
+        /* Subtle Architectural Grid Background */
+        .bw-grid-bg {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        }
+
+        /* Three.js Canvas Styling */
+        #three-hero-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        #three-hero-canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans antialiased selection:bg-white selection:text-black overflow-x-hidden">
+
+    <!-- Top Reading Progress Bar (Pure White) -->
+    <div id="progress-bar" class="fixed top-0 left-0 h-[2px] bg-white z-50 transition-all duration-150" style="width: 0%;"></div>
+
+    <!-- Sticky Monochrome Navigation -->
+    <header class="fixed top-0 w-full z-40 bg-black/80 backdrop-blur-md border-b border-neutral-800 transition-all">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-black text-sm tracking-tighter group-hover:scale-105 transition-transform">
+                    M
+                </div>
+                <span class="font-bold text-lg tracking-widest uppercase text-white">Monolith</span>
+            </a>
+
+            <!-- Desktop Links -->
+            <nav class="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-widest text-neutral-400">
+                <a href="#hero" class="hover:text-white transition-colors">01. 3D Type</a>
+                <a href="#features" class="hover:text-white transition-colors">02. Mechanics</a>
+                <a href="#philosophy" class="hover:text-white transition-colors">03. System</a>
+                <a href="#showcase" class="hover:text-white transition-colors">04. Gallery</a>
+                <a href="#contact" class="hover:text-white transition-colors">05. Index</a>
+            </nav>
+
+            <!-- Animation Mode Toggle (Fade In/Out vs Fade In Once) -->
+            <div class="flex items-center gap-3">
+                <button id="toggle-mode-btn" class="text-xs font-mono px-3.5 py-2 rounded-full bg-neutral-950 border border-neutral-700 hover:border-white text-neutral-300 hover:text-white transition-all flex items-center gap-2">
+                    <span id="mode-dot" class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span id="mode-label">Fade In & Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+
+        <!-- SECTION 1: HERO WITH 3D THREE.JS HIGHLIGHTED FONT -->
+        <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center pt-16 px-4 sm:px-6 lg:px-8 overflow-hidden bw-grid-bg">
+            <div class="ambient-bw-glow absolute inset-0 pointer-events-none"></div>
+            
+            <div class="max-w-6xl mx-auto w-full flex flex-col items-center text-center relative z-10">
+                <!-- Eyebrow Badge -->
+                <div class="scroll-fade inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-700 text-neutral-300 text-xs font-mono uppercase tracking-widest mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    <span>Interactive 3D Typography • Drag to Orbit</span>
+                </div>
+
+                <!-- 3D Three.js Highlighted Font Container -->
+                <div id="three-canvas-wrapper" class="scroll-fade delay-100 relative w-full h-[240px] sm:h-[320px] md:h-[380px] my-2 rounded-2xl overflow-hidden">
+                    <canvas id="three-hero-canvas"></canvas>
+                    <!-- Subtle corner markers for architectural framing -->
+                    <div class="pointer-events-none absolute

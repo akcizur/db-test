@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reál 3D Builder – Produkční architektura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+    <style>
+        body {
+            background-color: #060911;
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (min-width: 640px) {
+            .app-container {
+                width: 400px;
+                height: 840px;
+                border-radius: 42px;
+                border: 8px solid #1e293b;
+                box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255,255,255,0.08);
+            }
+        }
+        @media (max-width: 639px) {
+            .app-container {
+                width: 100vw;
+                height: 100dvh;
+            }
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+        }
+        .touch-target {
+            min-width: 48px;
+            min-height: 48px;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-screen flex items-center justify-center bg-slate-950">
+
+    <div id="app-shell" class="app-container relative overflow-hidden flex flex-col bg-[#0b101d] select-none">
+        
+        <div class="hidden sm:block w-28 h-5 bg-slate-800 rounded-b-2xl mx-auto absolute top-0 left-1/2 -translate-x-1/2 z-50"></div>
+
+        <!-- 1. HORNÍ LIŠTA (Min. 48x48 dp cíle, odsazení >= 16px, zrcadlení pro leváky) -->
+        <div id="top-bar" class="px-4 pt-4 sm:pt-7 pb-2 flex justify-between items-center z-20 pointer-events-none gap-2">
+            <!-- Projekt & Export -->
+            <button onclick="openProjectModal()" class="pointer-events-auto touch-target rounded-2xl glass-panel flex items-center justify-center text-slate-200 hover:text-orange-400 active:scale-95 transition shadow-lg" aria-label="Projekt a export">
+                <i class="fa-solid fa-folder-open text-base"></i>
+            </button>
+
+            <!-- Historie (Undo / Redo s rozestupem 8px) -->
+            <div id="history-group" class="pointer-events-auto flex gap-2 glass-panel p-1 rounded-2xl shadow-lg">
+                <button onclick="undoAction()" id="btn-undo" class="touch-target rounded-xl flex items-center justify-center text-slate-200 hover:bg-slate-800 active:scale-95 transition disabled:opacity-30" aria-label="Zpět">
+                    <i class="fa-solid fa-rotate-left text-base"></i>
+                </button>
+                <button onclick="redoAction()" id="btn-redo" class="touch-target rounded-xl flex items-center justify-center text-slate-200 hover:bg-slate-800 active:scale-95 transition disabled:opacity-30" aria-label="Znovu">
+                    <i class="fa-solid fa-rotate-right text-base"></i>
+                </button>
+            </div>
+
+            <!-- Projekce 3D / 2.5D -->
+            <button onclick="toggleCameraProjection()" id="btn-proj" class="pointer-events-auto touch-target rounded-2xl glass-panel flex flex-col items-center justify-center text-slate-200 hover:text-orange-400 active:scale-95 transition shadow-lg" aria-label="Přepnout kameru">
+                <span id="proj-label" class="text-xs font-extrabold text-orange-400 leading-none">3D</span>
+                <span class="text-[9px] text-slate-400 mt-0.5">Pohled</span>
+            </button>
+        </div>
+
+        <!-- Stavová pilulka a Toast oznámení -->
+        <div class="px-4 flex flex-col items-center z-20 pointer-events-none mt-1">
+            <div id="mode-pill" class="px-3.5 py-1.5 rounded-full glass-panel text-[11px] font-medium text-slate-200 flex items-center gap-2 shadow-md">
+                <span id="mode-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="mode-text">Klepni na blok nebo zvol Přidat</span>
+            </div>
+            <div id="toast-msg" class="mt-2 px-4 py-1.5 rounded-full bg-orange-500 text-white text-xs font-semibold shadow-lg opacity-0 transition-opacity duration-200">
+                Akce provedena
+            </div>
+        </div>
+
+        <!-- Rychlý volič úhlů (Mini ViewCube - automaticky se zrcadlí podle dominantní ruky) -->
+        <div id="view-cube" class="absolute left-4 top-32 glass-panel p-1.5 rounded-2xl flex flex-col gap-2 z-20 shadow-lg transition-all">
+            <button onclick="setCameraView('iso')" class="touch-target rounded-xl hover:bg-slate-800 text-[11px] font-bold text-orange-400 active:scale-95 transition">ISO</button>
+            <button onclick="setCameraView('top')" class="touch-target rounded-xl hover:bg-slate-800 text-[11px] font-semibold text-slate-300 active:scale-95 transition">TOP</button>
+            <button onclick="setCameraView('front')" class="touch-target rounded-xl hover:bg-slate-800 text-[11px] font-semibold text-slate-300 active:scale-95 transition">PŘED</button>
+        </div>
+
+        <!-- REÁLNÉ 3D PLÁTNO -->
+        <div id="canvas-wrapper" class="absolute inset-0 z-0 cursor-grab active:cursor-grabbing"></div>
+
+        <!-- 2. KONTEXTUÁLNÍ PRUH VYBRANÉHO BLOKU (Nad spodním dokem v zóně palce) -->
+        <div id="context-bar" class="hidden mx-4 mb-2.5 p-1.5 rounded-2xl glass-panel flex justify-between items-center gap-1.5 z-20 shadow-2xl">
+            <button onclick="cycleSelectedColor()" class="touch-target flex-1 rounded-xl bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 flex flex-col items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-palette text-sm"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Barva</span>
+            </button>
+            <button onclick="rotateSelectedBlock()" class="touch-target flex-1 rounded-xl hover:bg-slate-800 text-slate-200 flex flex-col items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Otočit</span>
+            </button>
+            <button onclick="duplicateSelectedBlock()" class="touch-target flex-1 rounded-xl hover:bg-slate-800 text-slate-200 flex flex-col items-center justify-center active:scale-95 transition">
+                <i class="fa-regular fa-copy text-sm"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Vrstvit</span>
+            </button>
+            <button onclick="toggleSelectedLock()" id="lock-btn" class="touch-target flex-1 rounded-xl hover:bg-slate-800 text-slate-200 flex flex-col items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-lock-open text-sm"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Zámek</span>
+            </button>
+            <button onclick="deleteSelectedBlock()" class="touch-target flex-1 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 flex flex-col items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-trash-can text-sm"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Smazat</span>
+            </button>
+        </div>
+
+        <!-- OVLÁDACÍ LIŠTA REŽIMU VKLÁDÁNÍ (Ghost Placement Confirm / Cancel) -->
+        <div id="placement-bar" class="hidden mx-4 mb-2.5 p-2 rounded-2xl glass-panel border border-orange-500/40 flex justify-between items-center gap-2 z-20 shadow-2xl">
+            <button onclick="cancelGhostPlacement()" class="touch-target px-4 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs flex items-center gap-2 active:scale-95 transition">
+                <i class="fa-solid fa-xmark"></i> Zrušit
+            </button>
+            <button onclick="rotateGhostPreview()" class="touch-target px-3.5 rounded-xl bg-slate-800 text-orange-300 font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-rotate"></i> 90°
+            </button>
+            <button onclick="confirmGhostPlacement()" class="touch-target px-5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/30 active:scale-95 transition">
+                <i class="fa-solid fa-check"></i> Položit
+            </button>
+        </div>
+
+        <!-- 3. SPODNÍ DOK (Primary Toolbar - ergonomický dosah palce) -->
+        <div id="bottom-dock" class="mt-auto px-4 pt-3 pb-6 sm:pb-5 glass-panel border-t border-slate-800/80 flex justify-between items-center gap-2 z-20 rounded-t-3xl">
+            <button onclick="toggleDrawer()" class="touch-target flex-1 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex flex-col items-center justify-center text-slate-200 hover:border-orange-400 active:scale-95 transition py-1.5">
+                <i class="fa-solid fa-cubes text-base text-orange-400"></i>
+                <span class="text-[11px] font-semibold mt-0.5">Díly</span>
+            </button>
+
+            <button onclick="enterPlacementMode()" id="btn-add-main" class="touch-target flex-[1.3] rounded-2xl bg-gradient-to-tr from-orange-600 to-orange-400 shadow-lg shadow-orange-500/30 flex flex-col items-center justify-center text-white active:scale-95 transition py-1.5 border border-orange-300/30">
+                <i class="fa-solid fa-plus text-lg"></i>
+                <span class="text-[11px] font-bold mt-0.5">Přidat blok</span>
+            </button>
+
+            <button onclick="openSceneTree()" class="touch-target flex-1 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex flex-col items-center justify-center text-slate-200 hover:border-orange-400 active:scale-95 transition py-1.5">
+                <i class="fa-solid fa-layer-group text-base text-blue-400"></i>
+                <span class="text-[11px] font-semibold mt-0.5">Scéna (<span id="block-count">1</span>)</span>
+            </button>
+
+            <button onclick="openSettings()" class="touch-target flex-1 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex flex-col items-center justify-center text-slate-200 hover:border-orange-400 active:scale-95 transition py-1.5">
+                <i class="fa-solid fa-gear text-base text-slate-300"></i>
+                <span class="text-[11px] font-semibold mt-0.5">Nastavení</span>
+            </button>
+        </div>
+
+        <!-- 4. VYSOUVACÍ KNIHOVNA DÍLŮ -->
+        <div id="asset-drawer" class="translate-y-full transition-transform duration-300 ease-out absolute inset-x-0 bottom-0 h-[360px] bg-slate-900/95 backdrop-blur-xl border-t-2 border-orange-500/70 rounded-t-3xl z-30 flex flex-col shadow-[0_-15px_40px_rgba(0,0,0,0.85)]">
+            <div class="pt-2.5 pb-2 px-5 flex flex-col items-center border-b border-slate-800">
+                <div class="w-10 h-1 bg-slate-600 rounded-full mb-2"></div>
+                <div class="w-full flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Knihovna modulárních dílů</span>
+                    <button onclick="toggleDrawer()" class="touch-target rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-4 py-2.5 flex gap-2 overflow-x-auto border-b border-slate-800/80">
+                <button onclick="filterCategory('all', this)" class="cat-btn px-4 py-2 rounded-full bg-orange-500 text-white text-xs font-semibold whitespace-nowrap">Vše</button>
+                <button onclick="filterCategory('basic', this)" class="cat-btn px-4 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-medium whitespace-nowrap">Základní (1×1, 2×1, 2×2)</button>
+                <button onclick="filterCategory('special', this)" class="cat-btn px-4 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-medium whitespace-nowrap">Tvarové</button>
+            </div>
+
+            <div class="p-4 grid grid-cols-3 gap-3 overflow-y-auto flex-1">
+                <button onclick="selectPartType('brick1x1')" data-cat="basic" class="part-item min-h-[84px] bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-8 h-8 bg-blue-500 rounded-md shadow-inner relative">
+                        <div class="w-4 h-1.5 bg-blue-300 rounded-t-sm mx-auto -mt-1.5"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Kostka 1×1</span>
+                </button>
+
+                <button onclick="selectPartType('brick2x1')" data-cat="basic" class="part-item min-h-[84px] bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-12 h-7 bg-emerald-500 rounded-md shadow-inner flex justify-around px-1.5">
+                        <div class="w-3 h-1.5 bg-emerald-300 rounded-t-sm -mt-1.5"></div>
+                        <div class="w-3 h-1.5 bg-emerald-300 rounded-t-sm -mt-1.5"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Kvádr 2×1</span>
+                </button>
+
+                <button onclick="selectPartType('brick2x2')" data-cat="basic" class="part-item min-h-[84px] bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-7 bg-purple-500 rounded-md shadow-inner flex justify-around px-1.5">
+                        <div class="w-3 h-1.5 bg-purple-300 rounded-t-sm -mt-1.5"></div>
+                        <div class="w-3 h-1.5 bg-purple-300 rounded-t-sm -mt-1.5"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Blok 2×2</span>
+                </button>
+
+                <button onclick="selectPartType('cylinder')" data-cat="special" class="part-item min-h-[84px] bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-8 h-8 bg-amber-500 rounded-full shadow-inner"></div>
+                    <span class="text-[11px] text-slate-200 font-medium">Válec 1×1</span>
+                </button>
+
+                <button onclick="selectPartType('cone')" data-cat="special" class="part-item min-h-[84px] bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[26px] border-b-rose-500"></div>
+                    <span class="text-[11px] text-slate-200 font-medium">Kužel 1×1</span>
+                </button>
+
+                <button onclick="selectPartType('arch')" data-cat="special" class="part-item min-h-[84px] bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-7 bg-cyan-500 rounded-t-full relative overflow-hidden">
+                        <div class="w-5 h-4 bg-slate-800 rounded-t-full mx-auto mt-3"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Oblouk 2×1</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. SPRÁVCE SCÉNY (Strom objektů & hromadné akce) -->
+        <div id="scene-screen" class="hidden absolute inset-0 bg-slate-950 z-40 flex flex-col">
+            <div class="px-4 pt-5 sm:pt-8 pb-3 border-b border-slate-800 flex items-center justify-between bg-slate-900">
+                <div class="flex items-center gap-3">
+                    <button onclick="closeSceneTree()" class="touch-target rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 active:scale-95">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <h2 class="font-bold text-base">Správce scény</h2>
+                </div>
+                <span class="text-xs text-slate-400" id="scene-summary">1 blok</span>
+            </div>
+            <div id="scene-list" class="p-4 space-y-2 overflow-y-auto flex-1 text-xs"></div>
+        </div>
+
+        <!-- 6. PROJEKT & EXPORT (STL s korekcí +Z pro 3D tisk, GLB, Reset s potvrzením) -->
+        <div id="project-modal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md z-40 flex flex-col justify-end sm:justify-center p-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-base text-white">Projekt & 3D Export</h3>
+                    <button onclick="closeProjectModal()" class="touch-target rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                    <button onclick="exportModelSTL()" class="w-full min-h-[54px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-750 border border-slate-700 flex items-center justify-between active:scale-98 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-cube text-orange-400 text-lg"></i>
+                            <div class="text-left">
+                                <div class="font-bold text-slate-100">Exportovat STL (3D tisk)</div>
+                                <div class="text-[11px] text-slate-400">Korekce osy +Z nahor, měřítko 8 mm, Z=0</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-download text-slate-400"></i>
+                    </button>
+
+                    <button onclick="exportModelGLB()" class="w-full min-h-[54px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-750 border border-slate-700 flex items-center justify-between active:scale-98 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-export text-blue-400 text-lg"></i>
+                            <div class="text-left">
+                                <div class="font-bold text-slate-100">Exportovat GLB (glTF 2.0)</div>
+                                <div class="text-[11px] text-slate-400">Binární 3D scéna včetně barev</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-download text-slate-400"></i>
+                    </button>
+
+                    <div class="pt-2 border-t border-slate-800">
+                        <button onclick="confirmAndResetScene()" id="btn-confirm-reset" class="w-full min-h-[50px] px-4 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 font-bold flex items-center justify-center gap-2 active:scale-98 transition">
+                            <i class="fa-solid fa-trash"></i> Vyčistit celou scénu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. OBRAZOVKA NASTAVENÍ (Ergonomie pro leváky, rastr, haptika, pravidla stavby) -->
+        <div id="settings-screen" class="hidden absolute inset-0 bg-slate-950 z-40 flex flex-col">
+            <div class="px-4 pt-5 sm:pt-8 pb-3 border-b border-slate-800 flex items-center gap-3 bg-slate-900">
+                <button onclick="closeSettings()" class="touch-target rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 active:scale-95">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2 class="font-bold text-base">Nastavení & Ergonomie</h2>
+            </div>
+
+            <div class="p-4 space-y-5 overflow-y-auto flex-1 text-xs">
+                <!-- Ergonomie ruky -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">1. Ergonomie ovládání</div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800">
+                        <div class="p-3.5 flex justify-between items-center">
+                            <div>
+                                <div class="font-semibold text-slate-100">Dominantní ruka (Zrcadlení UI)</div>
+                                <div class="text-[11px] text-slate-400">Přizpůsobí rozložení lišt palci</div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="setHandedness('left', this)" class="hand-btn px-3 py-2 rounded-xl bg-slate-800 text-slate-400 font-medium">Levá</button>
+                                <button onclick="setHandedness('right', this)" class="hand-btn px-3 py-2 rounded-xl bg-orange-500 text-white font-bold">Pravá</button>
+                            </div>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Hmatová odezva (Haptika)</span>
+                            <button onclick="toggleHaptics()" id="set-haptic-toggle" class="w-12 h-7 bg-orange-500 rounded-full relative transition">
+                                <div class="w-5 h-5 bg-white rounded-full absolute right-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pracovní plocha -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">2. Pracovní plocha & Fyzika stavby</div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800">
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Radiální shader rastru</span>
+                            <button onclick="toggleGridVisibility()" id="set-grid-toggle" class="w-12 h-7 bg-orange-500 rounded-full relative transition">
+                                <div class="w-5 h-5 bg-white rounded-full absolute right-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <div>
+                                <div class="font-semibold text-slate-100">Vyžadovat oporu zespodu</div>
+                                <div class="text-[11px] text-slate-400">Zabrání levitujícím blokům ve vzduchu</div>
+                            </div>
+                            <button onclick="toggleSupportCheck()" id="set-support-toggle" class="w-12 h-7 bg-slate-700 rounded-full relative transition">
+                                <div class="w-5 h-5 bg-slate-300 rounded-full absolute left-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Zobrazit osy X / Y / Z</span>
+                            <button onclick="toggleAxesVisibility()" id="set-axes-toggle" class="w-12 h-7 bg-slate-700 rounded-full relative transition">
+                                <div class="w-5 h-5 bg-slate-300 rounded-full absolute left-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Přehled gest -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">3. Gesta stavového automatu</div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-slate-300">
+                        <div class="flex justify-between"><span>1 prst (táhnutí v prostoru):</span><span class="text-white font-medium">Rotace kamery</span></div>
+                        <div class="flex justify-between"><span>2 prsty (tažení / pinch):</span><span class="text-white font-medium">Posun / Zoom</span></div>
+                        <div class="flex justify-between"><span>1 prst (táhnutí vybraného bloku):</span><span class="text-white font-medium">Posun po mřížce</span></div>
+                        <div class="flex justify-between"><span>Režim „Přidat blok“:</span><span class="text-white font-medium">Živý Ghost náhled + Položit</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DEFINICE MODULÁRNÍCH DÍLŮ (Celočíselné rozměry v buňkách rastra) ---
+        const PART_DEFS = {
+            brick1x1: { name: 'Kostka 1×1', w: 1, h: 1, d: 1 },
+            brick2x1: { name: 'Kvádr 2×1',  w: 2, h: 1, d: 1 },
+            brick2x2: { name: 'Blok 2×2',   w: 2, h: 1, d: 2 },
+            cylinder: { name: 'Válec 1×1',  w: 1, h: 1, d: 1 },
+            cone:     { name: 'Kužel 1×1',  w: 1, h: 1, d: 1 },
+            arch:     { name: 'Oblouk 2×1', w: 2, h: 1, d: 1 }
+        };
+
+        const BLOCK_COLORS = [
+            0x3b82f6, // Modrá
+            0x10b981, // Smaragdová
+            0xf97316, // Oranžová
+            0xa855f7, // Fialová
+            0xef4444, // Červená
+            0xeab308  // Žlutá
+        ];
+
+        // --- GLOBÁLNÍ STAV JÁDRA ---
+        let scene, camera, perspCamera, orthoCamera, renderer, controls;
+        let isOrtho = false;
+        let needsRender = true;
+        let shaderGridMesh, shadowPlane, axesHelper;
+        let blocks = [];
+        let occupancyMap = new Map(); // O(1) bitově balená mapa obsazených buněk
+        let nextBlockId = 1;
+
+        let selectedBlock = null;
+        let selectionOutline = null;
+        let ghostGroup = null;
+        let ghostState = {
+            active: false,
+            partType: 'brick1x1',
+            rotSteps: 0,
+            center: new THREE.Vector3(0.5, 0.5, 0.5),
+            valid: true
+        };
+
+        let commandHistory = [];
+        let redoStack = [];
+        let lastPartType = 'brick1x1';
+        let currentColorIdx = 0;
+        let hapticsEnabled = true;
+        let requireSupport = false;
+        let resetArmed = false;
+
+        // Stavový automat ukazatele
+        const POINTER_THRESHOLD_PX = 8;
+        let activePointers = new Map();
+        let gestureState = 'IDLE_CAMERA'; // IDLE_CAMERA | PENDING_SINGLE | ORBIT_CAMERA | DRAG_OBJECT | DRAG_GHOST | MULTI_TOUCH
+        let pointerDownInfo = null;
+        let dragStartCenter = null;
+        let dragLayerY = 0;
+        let lastSnappedKey = '';
+
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+
+        // --- HAPTICKÝ MOST (HapticBridge) ---
+        function triggerHaptic(type) {
+            if (!hapticsEnabled) return;
+            if (typeof navigator !== 'undefined' && navigator.vibrate) {
+                if (type === 'tick') navigator.vibrate(6);
+                else if (type === 'impact') navigator.vibrate(14);
+                else if (type === 'warning') navigator.vibrate([15, 35, 25]);
+                else if (type === 'success') navigator.vibrate([12, 30, 18]);
+            }
+        }
+
+        // --- ON-DEMAND VYKRESLOVÁNÍ (Šetří baterii a GPU) ---
+        function invalidate() {
+            needsRender = true;
+        }
+
+        // --- PARITNÍ MATEMATIKA JEDNOTKOVÉ MŘÍŽKY A KOLIZÍ ---
+        function getEffectiveDims(partType, rotSteps) {
+            const def = PART_DEFS[partType];
+            const odd = (rotSteps % 2) !== 0;
+            return odd ? { w: def.d, h: def.h, d: def.w } : { w: def.w, h: def.h, d: def.d };
+        }
+
+        function snapAxis(coord, size) {
+            return (size % 2 === 1) ? Math.floor(coord) + 0.5 : Math.round(coord);
+        }
+
+        function packCellKey(gx, gy, gz) {
+            return ((gx + 512) << 20) | ((gy + 512) << 10) | (gz + 512);
+        }
+
+        function getOccupiedCells(center, dims) {
+            const x0 = Math.round(center.x - dims.w / 2);
+            const y0 = Math.round(center.y - dims.h / 2);
+            const z0 = Math.round(center.z - dims.d / 2);
+            const cells = [];
+            for (let dx = 0; dx < dims.w; dx++) {
+                for (let dy = 0; dy < dims.h; dy++) {
+                    for (let dz = 0; dz < dims.d; dz++) {
+                        cells.push({ gx: x0 + dx, gy: y0 + dy, gz: z0 + dz });
+                    }
+                }
+            }
+            return { x0, y0, z0, cells };
+        }
+
+        function validatePlacement(center, dims, ignoreBlockId = null) {
+            const { y0, cells } = getOccupiedCells(center, dims);
+            if (y0 < 0) return false;
+
+            // 1. Kontrola kolizí O(1)
+            for (const c of cells) {
+                const occ = occupancyMap.get(packCellKey(c.gx, c.gy, c.gz));
+                if (occ !== undefined && occ !== ignoreBlockId) {
+                    return false;
+                }
+            }
+
+            // 2. Volitelná kontrola opory zespodu
+            if (requireSupport && y0 > 0) {
+                let hasSupport = false;
+                for (const c of cells) {
+                    if (c.gy === y0) {
+                        const below = occupancyMap.get(packCellKey(c.gx, y0 - 1, c.gz));
+                        if (below !== undefined && below !== ignoreBlockId) {
+                            hasSupport = true;
+                            break;
+                        }
+                    }
+                }
+                if (!hasSupport) return false;
+            }
+            return true;
+        }
+
+        function rebuildOccupancyMap() {
+            occupancyMap.clear();
+            for (const b of blocks) {
+                const dims = getEffectiveDims(b.userData.type, b.userData.rotSteps);
+                const { cells } = getOccupiedCells(b.position, dims);
+                for (const c of cells) {
+                    occupancyMap.set(packCellKey(c.gx, c.gy, c.gz), b.userData.id);
+                }
+            }
+            document.getElementById('block-count').textContent = blocks.length;
+        }
+
+        // --- INICIALIZACE 3D SCÉNY ---
+        function init3D() {
+            const container = document.getElementById('canvas-wrapper');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b101d);
+
+            const aspect = container.clientWidth / container.clientHeight;
+            perspCamera = new THREE.PerspectiveCamera(45, aspect, 0.1, 200);
+            perspCamera.position.set(5.5, 6.5, 7.5);
+
+            const frustumSize = 10;
+            orthoCamera = new THREE.OrthographicCamera(
+                frustumSize * aspect / -2, frustumSize * aspect / 2,
+                frustumSize / 2, frustumSize / -2, 0.1, 200
+            );
+            orthoCamera.position.copy(perspCamera.position);
+            camera = perspCamera;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            renderer.domElement.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+                showToast('Obnovuji grafický kontext...');
+            });
+
+            setupControls();
+
+            // Osvětlení + měkké vrhané stíny
+            const ambientLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.72);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(7, 14, 9);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 1;
+            dirLight.shadow.camera.far = 35;
+            const d = 10;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0008;
+            scene.add(dirLight);
+
+            // Viditelná podložka pro vrhané stíny (ShadowMaterial)
+            const shadowGeo = new THREE.PlaneGeometry(40, 40);
+            shadowGeo.rotateX(-Math.PI / 2);
+            const shadowMat = new THREE.ShadowMaterial({ opacity: 0.42 });
+            shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+            shadowPlane.position.y = -0.002;
+            shadowPlane.receiveShadow = true;
+            shadowPlane.name = 'ground';
+            scene.add(shadowPlane);
+
+            // Radiálně mizící antialiasovaný GLSL Shader Grid
+            createShaderGrid();
+
+            // Osy X, Y, Z
+            axesHelper = new THREE.AxesHelper(4);
+            axesHelper.visible = false;
+            scene.add(axesHelper);
+
+            // Vytvoření Ghost náhledu
+            rebuildGhostMesh();
+
+            // Načtení z LocalStorage nebo výchozí kostka v buňce (0, 0, 0)
+            if (!loadFromStorage()) {
+                const startBlock = create3DBlock('brick1x1', BLOCK_COLORS[0], new THREE.Vector3(0.5, 0.5, 0.5), 0);
+                selectBlock(startBlock);
+            }
+            pushHistorySnapshot();
+
+            // Event listenery PointerEvents
+            const domElem = renderer.domElement;
+            domElem.addEventListener('pointerdown', onPointerDown);
+            domElem.addEventListener('pointermove', onPointerMove);
+            domElem.addEventListener('pointerup', onPointerUp);
+            domElem.addEventListener('pointercancel', onPointerCancel);
+            window.addEventListener('resize', onWindowResize);
+
+            invalidate();
+            renderLoop();
+        }
+
+        function createShaderGrid() {
+            const geo = new THREE.PlaneGeometry(50, 50);
+            geo.rotateX(-Math.PI / 2);
+            const mat = new THREE.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                uniforms: {
+                    uFocusXZ: { value: new THREE.Vector2(0, 0) },
+                    uFadeInner: { value: 6.0 },
+                    uFadeOuter: { value: 18.0 },
+                    uGridColor: { value: new THREE.Color(0x334155) },
+                    uMajorColor: { value: new THREE.Color(0x64748b) }
+                },
+                vertexShader: `
+                    varying vec3 vWorldPos;
+                    void main() {
+                        vec4 wp = modelMatrix * vec4(position, 1.0);
+                        vWorldPos = wp.xyz;
+                        gl_Position = projectionMatrix * viewMatrix * wp;
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vWorldPos;
+                    uniform vec2 uFocusXZ;
+                    uniform float uFadeInner;
+                    uniform float uFadeOuter;
+                    uniform vec3 uGridColor;
+                    uniform vec3 uMajorColor;
+
+                    float gridLine(vec2 coord, float scale) {
+                        vec2 scaled = coord / scale;
+                        vec2 deriv = max(fwidth(scaled), vec2(0.0001));
+                        vec2 grid = abs(fract(scaled - 0.5) - 0.5) / deriv;
+                        return 1.0 - min(min(grid.x, grid.y), 1.0);
+                    }
+
+                    void main() {
+                        float minor = gridLine(vWorldPos.xz, 1.0) * 0.45;
+                        float major = gridLine(vWorldPos.xz, 5.0) * 0.85;
+                        float dist = length(vWorldPos.xz - uFocusXZ);
+                        float radialFade = 1.0 - smoothstep(uFadeInner, uFadeOuter, dist);
+                        float alpha = max(minor, major) * radialFade;
+                        if (alpha < 0.005) discard;
+                        vec3 color = mix(uGridColor, uMajorColor, step(0.01, major));
+                        gl_FragColor = vec4(color, alpha);
+                    }
+                `
+            });
+            shaderGridMesh = new THREE.Mesh(geo, mat);
+            scene.add(shaderGridMesh);
+        }
+
+        function setupControls() {
+            const target = controls ? controls.target.clone() : new THREE.Vector3(0.5, 0.5, 0.5);
+            if (controls) controls.dispose();
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.copy(target);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02;
+            controls.minDistance = 2.5;
+            controls.maxDistance = 28;
+            controls.addEventListener('change', () => {
+                if (shaderGridMesh) {
+                    shaderGridMesh.material.uniforms.uFocusXZ.value.set(controls.target.x, controls.target.z);
+                }
+                invalidate();
+            });
+            controls.update();
+        }
+
+        // --- KONSTRUKCE 3D GEOMETRIÍ S OSTRÝMI HRANAMI ---
+        function buildPartMeshes(type, material, isGhost = false) {
+            const group = new THREE.Group();
+            const addMeshWithEdges = (geo, pos = [0, 0, 0], rot = [0, 0, 0]) => {
+                const mesh = new THREE.Mesh(geo, material);
+                mesh.position.set(...pos);
+                mesh.rotation.set(...rot);
+                if (!isGhost) {
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                }
+                group.add(mesh);
+
+                const edges = new THREE.EdgesGeometry(geo, 22);
+                const lineMat = new THREE.LineBasicMaterial({
+                    color: isGhost ? 0xffffff : 0x0f172a,
+                    transparent: true,
+                    opacity: isGhost ? 0.65 : 0.38
+                });
+                const lines = new THREE.LineSegments(edges, lineMat);
+                mesh.add(lines);
+            };
+
+            if (type === 'brick1x1') {
+                addMeshWithEdges(new THREE.BoxGeometry(1, 1, 1));
+                addMeshWithEdges(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 20), [0, 0.58, 0]);
+            } else if (type === 'brick2x1') {
+                addMeshWithEdges(new THREE.BoxGeometry(2, 1, 1));
+                addMeshWithEdges(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 20), [-0.5, 0.58, 0]);
+                addMeshWithEdges(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 20), [0.5, 0.58, 0]);
+            } else if (type === 'brick2x2') {
+                addMeshWithEdges(new THREE.BoxGeometry(2, 1, 2));
+                for (const sx of [-0.5, 0.5]) {
+                    for (const sz of [-0.5, 0.5]) {
+                        addMeshWithEdges(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 20), [sx, 0.58, sz]);
+                    }
+                }
+            } else if (type === 'cylinder') {
+                addMeshWithEdges(new THREE.CylinderGeometry(0.48, 0.48, 1, 24));
+                addMeshWithEdges(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 20), [0, 0.58, 0]);
+            } else if (type === 'cone') {
+                addMeshWithEdges(new THREE.ConeGeometry(0.48, 1, 24));
+            } else if (type === 'arch') {
+                // Oblouk 2x1 složený ze dvou pilířů a horního překladu
+                addMeshWithEdges(new THREE.BoxGeometry(0.5, 0.65, 1), [-0.75, -0.175, 0]);
+                addMeshWithEdges(new THREE.BoxGeometry(0.5, 0.65, 1), [0.75, -0.175, 0]);
+                addMeshWithEdges(new THREE.BoxGeometry(2, 0.35, 1), [0, 0.325, 0]);
+            }
+            return group;
+        }
+
+        function disposeObject3D(obj) {
+            obj.traverse((child) => {
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+            });
+        }
+
+        function create3DBlock(type, colorHex, position, rotSteps = 0) {
+            const material = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                roughness: 0.32,
+                metalness: 0.08
+            });
+            const group = buildPartMeshes(type, material, false);
+            group.position.copy(position);
+            group.rotation.y = rotSteps * (Math.PI / 2);
+            group.userData = {
+                id: nextBlockId++,
+                type,
+                color: colorHex,
+                rotSteps,
+                locked: false
+            };
+
+            scene.add(group);
+            blocks.push(group);
+            rebuildOccupancyMap();
+            invalidate();
+            return group;
+        }
+
+        // --- GHOST PREVIEW & REŽIM VKLÁDÁNÍ ---
+        function rebuildGhostMesh() {
+            if (ghostGroup) {
+                scene.remove(ghostGroup);
+                disposeObject3D(ghostGroup);
+            }
+            const mat = new THREE.MeshBasicMaterial({
+                color: 0x10b981,
+                transparent: true,
+                opacity: 0.42,
+                depthWrite: false
+            });
+            ghostGroup = buildPartMeshes(ghostState.partType, mat, true);
+            ghostGroup.visible = false;
+            scene.add(ghostGroup);
+        }
+
+        function updateGhostTransform() {
+            if (!ghostGroup) return;
+            ghostGroup.visible = ghostState.active;
+            if (!ghostState.active) {
+                invalidate();
+                return;
+            }
+            ghostGroup.position.copy(ghostState.center);
+            ghostGroup.rotation.y = ghostState.rotSteps * (Math.PI / 2);
+
+            const dims = getEffectiveDims(ghostState.partType, ghostState.rotSteps);
+            ghostState.valid = validatePlacement(ghostState.center, dims);
+
+            const col = ghostState.valid ? 0x10b981 : 0xef4444;
+            ghostGroup.traverse((c) => {
+                if (c.isMesh) c.material.color.setHex(col);
+            });
+            invalidate();
+        }
+
+        function enterPlacementMode() {
+            if (ghostState.active) {
+                confirmGhostPlacement();
+                return;
+            }
+            ghostState.active = true;
+            ghostState.partType = lastPartType;
+            ghostState.rotSteps = 0;
+
+            const dims = getEffectiveDims(ghostState.partType, 0);
+            if (selectedBlock) {
+                const sDims = getEffectiveDims(selectedBlock.userData.type, selectedBlock.userData.rotSteps);
+                ghostState.center.set(
+                    snapAxis(selectedBlock.position.x, dims.w),
+                    selectedBlock.position.y + sDims.h / 2 + dims.h / 2,
+                    snapAxis(selectedBlock.position.z, dims.d)
+                );
+            } else {
+                ghostState.center.set(snapAxis(0.5, dims.w), dims.h / 2, snapAxis(0.5, dims.d));
+            }
+
+            rebuildGhostMesh();
+            updateGhostTransform();
+
+            document.getElementById('context-bar').classList.add('hidden');
+            document.getElementById('placement-bar').classList.remove('hidden');
+            document.getElementById('mode-text').textContent = 'Táhni náhled po scéně a potvrď Položit';
+            document.getElementById('mode-dot').className = 'w-2 h-2 rounded-full bg-orange-400 animate-pulse';
+            triggerHaptic('tick');
+        }
+
+        function cancelGhostPlacement() {
+            ghostState.active = false;
+            updateGhostTransform();
+            document.getElementById('placement-bar').classList.add('hidden');
+            if (selectedBlock) {
+                document.getElementById('context-bar').classList.remove('hidden');
+                document.getElementById('mode-text').textContent = 'Vybrán blok: táhni prstem pro přesun';
+            } else {
+                document.getElementById('mode-text').textContent = 'Klepni na blok nebo zvol Přidat';
+            }
+            document.getElementById('mode-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        }
+
+        function rotateGhostPreview() {
+            ghostState.rotSteps = (ghostState.rotSteps + 1) % 4;
+            const dims = getEffectiveDims(ghostState.partType, ghostState.rotSteps);
+            ghostState.center.x = snapAxis(ghostState.center.x, dims.w);
+            ghostState.center.z = snapAxis(ghostState.center.z, dims.d);
+            updateGhostTransform();
+            triggerHaptic('tick');
+        }
+
+        function confirmGhostPlacement() {
+            if (!ghostState.active) return;
+            if (!ghostState.valid) {
+                triggerHaptic('warning');
+                showToast('Kolize nebo chybí opora!');
+                return;
+            }
+            const newBlock = create3DBlock(
+                ghostState.partType,
+                BLOCK_COLORS[currentColorIdx],
+                ghostState.center.clone(),
+                ghostState.rotSteps
+            );
+            ghostState.active = false;
+            updateGhostTransform();
+            document.getElementById('placement-bar').classList.add('hidden');
+            selectBlock(newBlock);
+            pushHistorySnapshot();
+            saveToStorage();
+            triggerHaptic('impact');
+            showToast('Blok umístěn');
+        }
+
+        // --- RAYCASTING PRO PŘICHYCENÍ NA STĚNY A PODLAHU ---
+        function computeSnappedTarget(clientX, clientY, partType, rotSteps) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointerNDC, camera);
+
+            const dims2 = getEffectiveDims(partType, rotSteps);
+
+            // 1. Raycast na existující bloky (Surface Snapping)
+            const targetMeshes = [];
+            blocks.forEach(b => b.children.forEach(c => { if (c.isMesh) targetMeshes.push(c); }));
+            const hitBlocks = raycaster.intersectObjects(targetMeshes, false);
+
+            if (hitBlocks.length > 0) {
+                const hit = hitBlocks[0];
+                const b1 = hit.object.parent;
+                const dims1 = getEffectiveDims(b1.userData.type, b1.userData.rotSteps);
+
+                const bMin = new THREE.Vector3(
+                    b1.position.x - dims1.w / 2,
+                    b1.position.y - dims1.h / 2,
+                    b1.position.z - dims1.d / 2
+                );
+                const bMax = new THREE.Vector3(
+                    b1.position.x + dims1.w / 2,
+                    b1.position.y + dims1.h / 2,
+                    b1.position.z + dims1.d / 2
+                );
+
+                const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).round();
+                const eps = 1e-4;
+                const pt = hit.point;
+                const res = new THREE.Vector3();
+
+                for (const axis of ['x', 'y', 'z']) {
+                    if (normal[axis] > 0.5) {
+                        res[axis] = bMax[axis] + dims2[axis === 'x' ? 'w' : axis === 'y' ? 'h' : 'd'] / 2;
+                    } else if (normal[axis] < -0.5) {
+                        res[axis] = bMin[axis] - dims2[axis === 'x' ? 'w' : axis === 'y' ? 'h' : 'd'] / 2;
+                    } else {
+                        const clamped = Math.max(bMin[axis] + eps, Math.min(bMax[axis] - eps, pt[axis]));
+                        const size = dims2[axis === 'x' ? 'w' : axis === 'y' ? 'h' : 'd'];
+                        res[axis] = snapAxis(clamped, size);
+                    }
+                }
+                return { center: res, hitBlock: b1 };
+            }
+
+            // 2. Raycast na podlahu
+            const hitGround = raycaster.intersectObject(shadowPlane);
+            if (hitGround.length > 0) {
+                const pt = hitGround[0].point;
+                return {
+                    center: new THREE.Vector3(
+                        snapAxis(pt.x, dims2.w),
+                        dims2.h / 2,
+                        snapAxis(pt.z, dims2.d)
+                    ),
+                    hitBlock: null
+                };
+            }
+            return null;
+        }
+
+        // --- STAVOVÝ AUTOMAT POINTER EVENTS ---
+        function onPointerDown(e) {
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (activePointers.size >= 2) {
+                // Okamžitý bezpečný rollback při přechodu na vícedotykové gesto
+                if (gestureState === 'DRAG_OBJECT' && selectedBlock && dragStartCenter) {
+                    selectedBlock.position.copy(dragStartCenter);
+                    updateSelectionOutline();
+                    rebuildOccupancyMap();
+                }
+                gestureState = 'MULTI_TOUCH';
+                controls.enabled = true;
+                invalidate();
+                return;
+            }
+
+            pointerDownInfo = { id: e.pointerId, x: e.clientX, y: e.clientY, time: Date.now() };
+            gestureState = 'PENDING_SINGLE';
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointerNDC, camera);
+
+            // Priorita 1: Zásah aktivního Ghost náhledu
+            if (ghostState.active && ghostGroup) {
+                const ghostMeshes = [];
+                ghostGroup.traverse(c => { if (c.isMesh) ghostMeshes.push(c); });
+                if (raycaster.intersectObjects(ghostMeshes, false).length > 0) {
+                    pointerDownInfo.target = 'ghost';
+                    return;
+                }
+            }
+
+            // Priorita 2: Zásah 3D bloku
+            const blockMeshes = [];
+            blocks.forEach(b => b.children.forEach(c => { if (c.isMesh) blockMeshes.push(c); }));
+            const hits = raycaster.intersectObjects(blockMeshes, false);
+            if (hits.length > 0) {
+                pointerDownInfo.target = 'block';
+                pointerDownInfo.hitBlock = hits[0].object.parent;
+            } else {
+                pointerDownInfo.target = 'ground';
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (gestureState === 'MULTI_TOUCH') return;
+
+            const dist = Math.hypot(e.clientX - pointerDownInfo.x, e.clientY - pointerDownInfo.y);
+
+            if (gestureState === 'PENDING_SINGLE' && dist > POINTER_THRESHOLD_PX) {
+                if (pointerDownInfo.target === 'ghost' && ghostState.active) {
+                    gestureState = 'DRAG_GHOST';
+                    controls.enabled = false;
+                    renderer.domElement.setPointerCapture(e.pointerId);
+                } else if (pointerDownInfo.target === 'block' && selectedBlock && pointerDownInfo.hitBlock === selectedBlock) {
+                    if (selectedBlock.userData.locked) {
+                        triggerHaptic('warning');
+                        showToast('Blok je uzamčen!');
+                        gestureState = 'ORBIT_CAMERA';
+                        return;
+                    }
+                    gestureState = 'DRAG_OBJECT';
+                    controls.enabled = false;
+                    dragStartCenter = selectedBlock.position.clone();
+                    dragLayerY = selectedBlock.position.y;
+                    lastSnappedKey = `${dragStartCenter.x},${dragStartCenter.y},${dragStartCenter.z}`;
+                    renderer.domElement.setPointerCapture(e.pointerId);
+                } else {
+                    gestureState = 'ORBIT_CAMERA';
+                    controls.enabled = true;
+                }
+            }
+
+            if (gestureState === 'DRAG_GHOST') {
+                const snap = computeSnappedTarget(e.clientX, e.clientY, ghostState.partType, ghostState.rotSteps);
+                if (snap) {
+                    const key = `${snap.center.x},${snap.center.y},${snap.center.z}`;
+                    if (key !== lastSnappedKey) {
+                        lastSnappedKey = key;
+                        triggerHaptic('tick');
+                    }
+                    ghostState.center.copy(snap.center);
+                    updateGhostTransform();
+                }
+            } else if (gestureState === 'DRAG_OBJECT' && selectedBlock) {
+                // Posun vybraného bloku ve vodorovné rovině jeho aktuální vrstvy
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+
+                const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -dragLayerY);
+                const intersectPt = new THREE.Vector3();
+                if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
+                    const dims = getEffectiveDims(selectedBlock.userData.type, selectedBlock.userData.rotSteps);
+                    const cand = new THREE.Vector3(
+                        snapAxis(intersectPt.x, dims.w),
+                        dragLayerY,
+                        snapAxis(intersectPt.z, dims.d)
+                    );
+                    const key = `${cand.x},${cand.y},${cand.z}`;
+                    if (key !== lastSnappedKey && validatePlacement(cand, dims, selectedBlock.userData.id)) {
+                        lastSnappedKey = key;
+                        selectedBlock.position.copy(cand);
+                        updateSelectionOutline();
+                        rebuildOccupancyMap();
+                        triggerHaptic('tick');
+                        invalidate();
+                    }
+                }
+            }
+        }
+
+        function onPointerUp(e) {
+            activePointers.delete(e.pointerId);
+            if (renderer.domElement.hasPointerCapture(e.pointerId)) {
+                renderer.domElement.releasePointerCapture(e.pointerId);
+            }
+
+            if (gestureState === 'PENDING_SINGLE') {
+                // Krátké klepnutí (< 8 dp)
+                if (ghostState.active) {
+                    const snap = computeSnappedTarget(e.clientX, e.clientY, ghostState.partType, ghostState.rotSteps);
+                    if (snap) {
+                        ghostState.center.copy(snap.center);
+                        updateGhostTransform();
+                        triggerHaptic('tick');
+                    }
+                } else if (pointerDownInfo.target === 'block' && pointerDownInfo.hitBlock) {
+                    selectBlock(pointerDownInfo.hitBlock);
+                    triggerHaptic('tick');
+                } else {
+                    deselectBlock();
+                }
+            } else if (gestureState === 'DRAG_OBJECT' && selectedBlock) {
+                if (!selectedBlock.position.equals(dragStartCenter)) {
+                    pushHistorySnapshot();
+                    saveToStorage();
+                    triggerHaptic('impact');
+                }
+            }
+
+            if (activePointers.size === 0) {
+                gestureState = 'IDLE_CAMERA';
+                controls.enabled = true;
+            }
+            invalidate();
+        }
+
+        function onPointerCancel(e) {
+            activePointers.delete(e.pointerId);
+            if (gestureState === 'DRAG_OBJECT' && selectedBlock && dragStartCenter) {
+                selectedBlock.position.copy(dragStartCenter);
+                updateSelectionOutline();
+                rebuildOccupancyMap();
+            }
+            gestureState = 'IDLE_CAMERA';
+            controls.enabled = true;
+            invalidate();
+        }
+
+        // --- VÝBĚR A KONTEXTOVÉ AKCE BLOKU ---
+        function updateSelectionOutline() {
+            if (!selectedBlock) return;
+            if (selectionOutline) {
+                scene.remove(selectionOutline);
+                disposeObject3D(selectionOutline);
+            }
+            selectionOutline = new THREE.BoxHelper(selectedBlock, 0xf97316);
+            scene.add(selectionOutline);
+        }
+
+        function selectBlock(block) {
+            if (ghostState.active) cancelGhostPlacement();
+            selectedBlock = block;
+            updateSelectionOutline();
+
+            document.getElementById('context-bar').classList.remove('hidden');
+            document.getElementById('mode-text').textContent = `${PART_DEFS[block.userData.type].name}: táhni prstem pro přesun`;
+
+            const lockIcon = document.querySelector('#lock-btn i');
+            lockIcon.className = block.userData.locked ? 'fa-solid fa-lock text-amber-400 text-sm' : 'fa-solid fa-lock-open text-sm';
+            invalidate();
+        }
+
+        function deselectBlock() {
+            selectedBlock = null;
+            if (selectionOutline) {
+                scene.remove(selectionOutline);
+                disposeObject3D(selectionOutline);
+                selectionOutline = null;
+            }
+            document.getElementById('context-bar').classList.add('hidden');
+            document.getElementById('mode-text').textContent = 'Klepni na blok nebo zvol Přidat';
+            invalidate();
+        }
+
+        function cycleSelectedColor() {
+            if (!selectedBlock) return;
+            if (selectedBlock.userData.locked) return showToast('Blok je uzamčen!');
+
+            currentColorIdx = (currentColorIdx + 1) % BLOCK_COLORS.length;
+            const col = BLOCK_COLORS[currentColorIdx];
+            selectedBlock.userData.color = col;
+            selectedBlock.children.forEach(c => { if (c.isMesh) c.material.color.setHex(col); });
+            pushHistorySnapshot();
+            saveToStorage();
+            triggerHaptic('tick');
+            invalidate();
+        }
+
+        function rotateSelectedBlock() {
+            if (!selectedBlock) return;
+            if (selectedBlock.userData.locked) return showToast('Blok je uzamčen!');
+
+            const nextRot = (selectedBlock.userData.rotSteps + 1) % 4;
+            const nextDims = getEffectiveDims(selectedBlock.userData.type, nextRot);
+            const nextCenter = new THREE.Vector3(
+                snapAxis(selectedBlock.position.x, nextDims.w),
+                selectedBlock.position.y,
+                snapAxis(selectedBlock.position.z, nextDims.d)
+            );
+
+            if (!validatePlacement(nextCenter, nextDims, selectedBlock.userData.id)) {
+                triggerHaptic('warning');
+                return showToast('Nelze otočit – kolize s okolním blokem!');
+            }
+
+            selectedBlock.userData.rotSteps = nextRot;
+            selectedBlock.rotation.y = nextRot * (Math.PI / 2);
+            selectedBlock.position.copy(nextCenter);
+            updateSelectionOutline();
+            rebuildOccupancyMap();
+            pushHistorySnapshot();
+            saveToStorage();
+            triggerHaptic('tick');
+            invalidate();
+        }
+
+        function duplicateSelectedBlock() {
+            if (!selectedBlock) return;
+            const dims = getEffectiveDims(selectedBlock.userData.type, selectedBlock.userData.rotSteps);
+            const targetPos = selectedBlock.position.clone();
+            targetPos.y += dims.h;
+
+            if (!validatePlacement(targetPos, dims)) {
+                triggerHaptic('warning');
+                return showToast('Místo nad blokem je obsazené!');
+            }
+
+            const clone = create3DBlock(
+                selectedBlock.userData.type,
+                selectedBlock.userData.color,
+                targetPos,
+                selectedBlock.userData.rotSteps
+            );
+            selectBlock(clone);
+            pushHistorySnapshot();
+            saveToStorage();
+            triggerHaptic('impact');
+            showToast('Navrstveno nahoru');
+        }
+
+        function toggleSelectedLock() {
+            if (!selectedBlock) return;
+            selectedBlock.userData.locked = !selectedBlock.userData.locked;
+            const lockIcon = document.querySelector('#lock-btn i');
+            lockIcon.className = selectedBlock.userData.locked ? 'fa-solid fa-lock text-amber-400 text-sm' : 'fa-solid fa-lock-open text-sm';
+            triggerHaptic('tick');
+            showToast(selectedBlock.userData.locked ? 'Blok uzamčen' : 'Blok odemčen');
+        }
+
+        function deleteSelectedBlock() {
+            if (!selectedBlock) return;
+            if (selectedBlock.userData.locked) {
+                triggerHaptic('warning');
+                return showToast('Nelze smazat uzamčený blok!');
+            }
+
+            const toRemove = selectedBlock;
+            deselectBlock();
+            scene.remove(toRemove);
+            disposeObject3D(toRemove);
+            blocks = blocks.filter(b => b !== toRemove);
+            rebuildOccupancyMap();
+            pushHistorySnapshot();
+            saveToStorage();
+            triggerHaptic('impact');
+            showToast('Blok odstraněn');
+        }
+
+        // --- KNIHOVNA DÍLŮ ---
+        function toggleDrawer() {
+            document.getElementById('asset-drawer').classList.toggle('translate-y-full');
+        }
+
+        function selectPartType(type) {
+            lastPartType = type;
+            toggleDrawer();
+            if (ghostState.active) {
+                ghostState.partType = type;
+                const dims = getEffectiveDims(type, ghostState.rotSteps);
+                ghostState.center.x = snapAxis(ghostState.center.x, dims.w);
+                ghostState.center.y = Math.max(dims.h / 2, ghostState.center.y);
+                ghostState.center.z = snapAxis(ghostState.center.z, dims.d);
+                rebuildGhostMesh();
+                updateGhostTransform();
+            } else {
+                enterPlacementMode();
+            }
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = 'cat-btn px-4 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-medium whitespace-nowrap';
+            });
+            btn.className = 'cat-btn px-4 py-2 rounded-full bg-orange-500 text-white text-xs font-semibold whitespace-nowrap';
+
+            document.querySelectorAll('.part-item').forEach(item => {
+                item.classList.toggle('hidden', cat !== 'all' && item.dataset.cat !== cat);
+            });
+        }
+
+        // --- SPRÁVCE SCÉNY (Strom objektů) ---
+        function openSceneTree() {
+            const list = document.getElementById('scene-list');
+            list.innerHTML = '';
+            document.getElementById('scene-summary').textContent = `${blocks.length} dílů ve scéně`;
+
+            blocks.forEach((b, idx) => {
+                const hexStr = '#' + b.userData.color.toString(16).padStart(6, '0');
+                const isSelected = selectedBlock === b;
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-2xl border flex items-center justify-between ${isSelected ? 'bg-orange-500/15 border-orange-500/50' : 'bg-slate-900 border-slate-800'}`;
+                row.innerHTML = `
+                    <button onclick="focusBlockFromTree(${b.userData.id})" class="flex items-center gap-3 text-left flex-1 min-h-[40px]">
+                        <span class="w-4 h-4 rounded-md inline-block border border-white/20" style="background:${hexStr}"></span>
+                        <div>
+                            <div class="font-bold text-slate-100">${idx + 1}. ${PART_DEFS[b.userData.type].name}</div>
+                            <div class="text-[10px] text-slate-400">Buňka [${Math.floor(b.position.x)}, ${Math.floor(b.position.y)}, ${Math.floor(b.position.z)}]</div>
+                        </div>
+                    </button>
+                    <button onclick="toggleLockFromTree(${b.userData.id})" class="touch-target rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid ${b.userData.locked ? 'fa-lock text-amber-400' : 'fa-lock-open'}"></i>
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+            document.getElementById('scene-screen').classList.remove('hidden');
+        }
+
+        function closeSceneTree() {
+            document.getElementById('scene-screen').classList.add('hidden');
+        }
+
+        function focusBlockFromTree(id) {
+            const blk = blocks.find(b => b.userData.id === id);
+            if (blk) {
+                closeSceneTree();
+                selectBlock(blk);
+                controls.target.copy(blk.position);
+                controls.update();
+            }
+        }
+
+        function toggleLockFromTree(id) {
+            const blk = blocks.find(b => b.userData.id === id);
+            if (blk) {
+                blk.userData.locked = !blk.userData.locked;
+                if (selectedBlock === blk) selectBlock(blk);
+                openSceneTree();
+            }
+        }
+
+        // --- HISTORIE (UNDO / REDO) & LOKÁLNÍ PERZISTENCE ---
+        function serializeBlocks() {
+            return blocks.map(b => ({
+                type: b.userData.type,
+                color: b.userData.color,
+                pos: b.position.toArray(),
+                rotSteps: b.userData.rotSteps,
+                locked: b.userData.locked
+            }));
+        }
+
+        function pushHistorySnapshot() {
+            commandHistory.push(JSON.stringify(serializeBlocks()));
+            if (commandHistory.length > 30) commandHistory.shift();
+            redoStack = [];
+            updateHistoryButtons();
+        }
+
+        function applySnapshot(jsonStr) {
+            deselectBlock();
+            blocks.forEach(b => {
+                scene.remove(b);
+                disposeObject3D(b);
+            });
+            blocks = [];
+
+            const items = JSON.parse(jsonStr);
+            items.forEach(item => {
+                const blk = create3DBlock(
+                    item.type,
+                    item.color,
+                    new THREE.Vector3().fromArray(item.pos),
+                    item.rotSteps || 0
+                );
+                blk.userData.locked = !!item.locked;
+            });
+            rebuildOccupancyMap();
+            invalidate();
+        }
+
+        function undoAction() {
+            if (commandHistory.length <= 1) return;
+            redoStack.push(commandHistory.pop());
+            applySnapshot(commandHistory[commandHistory.length - 1]);
+            updateHistoryButtons();
+            saveToStorage();
+            triggerHaptic('tick');
+            showToast('Krok zpět');
+        }
+
+        function redoAction() {
+            if (redoStack.length === 0) return;
+            const next = redoStack.pop();
+            commandHistory.push(next);
+            applySnapshot(next);
+            updateHistoryButtons();
+            saveToStorage();
+            triggerHaptic('tick');
+            showToast('Krok vpřed');
+        }
+
+        function updateHistoryButtons() {
+            document.getElementById('btn-undo').disabled = commandHistory.length <= 1;
+            document.getElementById('btn-redo').disabled = redoStack.length === 0;
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('real3d_scene_v3', JSON.stringify(serializeBlocks()));
+            } catch (_) {}
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem('real3d_scene_v3');
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length === 0) return false;
+                applySnapshot(raw);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // --- EXPORT DO STL (+Z NAHORU PRO 3D TISK) A GLB ---
+        function buildExportGroup(forSTL = false) {
+            const exportGroup = new THREE.Group();
+            const scaleMm = 8.0; // 1 modulární buňka = 8 mm
+
+            blocks.forEach(b => {
+                b.updateMatrixWorld(true);
+                b.traverse(child => {
+                    if (child.isMesh) {
+                        const geo = child.geometry.clone();
+                        geo.applyMatrix4(child.matrixWorld);
+                        if (forSTL) {
+                            // Rotace Rx(+90°) pro slicery 3D tisku (+Z nahoru) a škálování do mm
+                            geo.rotateX(Math.PI / 2);
+                            geo.scale(scaleMm, scaleMm, scaleMm);
+                        }
+                        const mat = new THREE.MeshStandardMaterial({ color: b.userData.color });
+                        exportGroup.add(new THREE.Mesh(geo, mat));
+                    }
+                });
+            });
+
+            if (forSTL && exportGroup.children.length > 0) {
+                const box = new THREE.Box3().setFromObject(exportGroup);
+                exportGroup.children.forEach(m => {
+                    m.geometry.translate(0, 0, -box.min.z); // Spodní plocha přesně na Z = 0
+                });
+            }
+            return exportGroup;
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportModelSTL() {
+            const group = buildExportGroup(true);
+            const exporter = new THREE.STLExporter();
+            const result = exporter.parse(group, { binary: true });
+            disposeObject3D(group);
+            triggerDownload(new Blob([result], { type: 'application/octet-stream' }), 'real3d-model.stl');
+            closeProjectModal();
+            triggerHaptic('success');
+            showToast('STL exportováno (+Z nahoru, mm)');
+        }
+
+        function exportModelGLB() {
+            const group = buildExportGroup(false);
+            const exporter = new THREE.GLTFExporter();
+            exporter.parse(group, (gltf) => {
+                disposeObject3D(group);
+                triggerDownload(new Blob([gltf], { type: 'model/gltf-binary' }), 'real3d-model.glb');
+                closeProjectModal();
+                triggerHaptic('success');
+                showToast('GLB exportováno');
+            }, { binary: true });
+        }
+
+        // --- PROJEKT MODAL & BEZPEČNÝ RESET ---
+        function openProjectModal() {
+            resetArmed = false;
+            document.getElementById('btn-confirm-reset').innerHTML = '<i class="fa-solid fa-trash"></i> Vyčistit celou scénu';
+            document.getElementById('project-modal').classList.remove('hidden');
+        }
+
+        function closeProjectModal() {
+            document.getElementById('project-modal').classList.add('hidden');
+        }
+
+        function confirmAndResetScene() {
+            const btn = document.getElementById('btn-confirm-reset');
+            if (!resetArmed) {
+                resetArmed = true;
+                btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Klepni znovu pro potvrzení smazání';
+                triggerHaptic('warning');
+                return;
+            }
+            deselectBlock();
+            blocks.forEach(b => {
+                scene.remove(b);
+                disposeObject3D(b);
+            });
+            blocks = [];
+            const startBlock = create3DBlock('brick1x1', BLOCK_COLORS[0], new THREE.Vector3(0.5, 0.5, 0.5), 0);
+            selectBlock(startBlock);
+            pushHistorySnapshot();
+            saveToStorage();
+            closeProjectModal();
+            triggerHaptic('impact');
+            showToast('Scéna vyčištěna');
+        }
+
+        // --- NASTAVENÍ, ZRCADLENÍ PRO LEVÁKY A POHLEDY ---
+        function setHandedness(hand, btn) {
+            document.querySelectorAll('.hand-btn').forEach(b => {
+                b.className = 'hand-btn px-3 py-2 rounded-xl bg-slate-800 text-slate-400 font-medium';
+            });
+            btn.className = 'hand-btn px-3 py-2 rounded-xl bg-orange-500 text-white font-bold';
+
+            const isLeft = hand === 'left';
+            document.getElementById('top-bar').classList.toggle('flex-row-reverse', isLeft);
+            document.getElementById('bottom-dock').classList.toggle('flex-row-reverse', isLeft);
+            document.getElementById('context-bar').classList.toggle('flex-row-reverse', isLeft);
+
+            const cube = document.getElementById('view-cube');
+            cube.classList.toggle('left-4', !isLeft);
+            cube.classList.toggle('right-4', isLeft);
+            triggerHaptic('tick');
+        }
+
+        function toggleCameraProjection() {
+            isOrtho = !isOrtho;
+            const pos = camera.position.clone();
+            camera = isOrtho ? orthoCamera : perspCamera;
+            camera.position.copy(pos);
+            setupControls();
+            document.getElementById('proj-label').textContent = isOrtho ? '2.5D' : '3D';
+            triggerHaptic('tick');
+            invalidate();
+            showToast(isOrtho ? 'Ortografický (CAD) pohled' : 'Perspektivní pohled');
+        }
+
+        function setCameraView(view) {
+            const dist = 9.5;
+            if (view === 'iso') camera.position.set(5.5, 6.5, 7.5);
+            if (view === 'top') camera.position.set(0.5, dist + 2, 0.51);
+            if (view === 'front') camera.position.set(0.5, 2.5, dist);
+            controls.target.set(0.5, 0.5, 0.5);
+            controls.update();
+            triggerHaptic('tick');
+            invalidate();
+        }
+
+        function openSettings() {
+            document.getElementById('settings-screen').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-screen').classList.add('hidden');
+        }
+
+        function toggleGridVisibility() {
+            shaderGridMesh.visible = !shaderGridMesh.visible;
+            updateToggleUI('set-grid-toggle', shaderGridMesh.visible);
+            invalidate();
+        }
+
+        function toggleAxesVisibility() {
+            axesHelper.visible = !axesHelper.visible;
+            updateToggleUI('set-axes-toggle', axesHelper.visible);
+            invalidate();
+        }
+
+        function toggleHaptics() {
+            hapticsEnabled = !hapticsEnabled;
+            updateToggleUI('set-haptic-toggle', hapticsEnabled);
+            if (hapticsEnabled) triggerHaptic('tick');
+        }
+
+        function toggleSupportCheck() {
+            requireSupport = !requireSupport;
+            updateToggleUI('set-support-toggle', requireSupport);
+            if (ghostState.active) updateGhostTransform();
+        }
+
+        function updateToggleUI(id, state) {
+            const btn = document.getElementById(id);
+            const dot = btn.firstElementChild;
+            if (state) {
+                btn.classList.replace('bg-slate-700', 'bg-orange-500');
+                dot.classList.replace('left-1', 'right-1');
+                dot.classList.replace('bg-slate-300', 'bg-white');
+            } else {
+                btn.classList.replace('bg-orange-500', 'bg-slate-700');
+                dot.classList.replace('right-1', 'left-1');
+                dot.classList.replace('bg-white', 'bg-slate-300');
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.add('opacity-0'), 1700);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-wrapper');
+            const aspect = container.clientWidth / container.clientHeight;
+
+            perspCamera.aspect = aspect;
+            perspCamera.updateProjectionMatrix();
+
+            const frustumSize = 10;
+            orthoCamera.left = frustumSize * aspect / -2;
+            orthoCamera.right = frustumSize * aspect / 2;
+            orthoCamera.top = frustumSize / 2;
+            orthoCamera.bottom = frustumSize / -2;
+            orthoCamera.updateProjectionMatrix();
+
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            invalidate();
+        }
+
+        // --- VYKRESLOVACÍ SMYČKA NA VYŽÁDÁNÍ (ON-DEMAND) ---
+        function renderLoop() {
+            requestAnimationFrame(renderLoop);
+            if (controls && controls.enableDamping) {
+                controls.update();
+            }
+            if (needsRender) {
+                if (selectionOutline) selectionOutline.update();
+                renderer.render(scene, camera);
+                needsRender = false;
+            }
+        }
+
+        window.onload = init3D;
+    </script>
+</body>
+</html>

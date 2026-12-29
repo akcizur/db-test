@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reál 3D Builder – Interaktivní UI/UX Prototyp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+        /* Mobilní rámeček pro desktop, na mobilu přes celou obrazovku */
+        @media (min-width: 640px) {
+            .app-container {
+                width: 390px;
+                height: 820px;
+                border-radius: 40px;
+                border: 8px solid #1e293b;
+                box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255,255,255,0.08);
+            }
+        }
+        @media (max-width: 639px) {
+            .app-container {
+                width: 100vw;
+                height: 100dvh;
+            }
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-screen flex items-center justify-center bg-slate-950">
+
+    <!-- Hlavní kontejner aplikace -->
+    <div class="app-container relative overflow-hidden flex flex-col bg-[#0b101d] select-none">
+        
+        <!-- Horní výřez (jen pro desktop náhled) -->
+        <div class="hidden sm:block w-28 h-5 bg-slate-800 rounded-b-2xl mx-auto absolute top-0 left-1/2 -translate-x-1/2 z-50"></div>
+
+        <!-- 1. HORNÍ LIŠTA (Contextual Actions) -->
+        <div class="px-4 pt-4 sm:pt-7 pb-2 flex justify-between items-center z-20 pointer-events-none">
+            <!-- Projekt / Vyčistit scénu -->
+            <button onclick="resetScene()" class="pointer-events-auto w-11 h-11 rounded-2xl glass-panel flex items-center justify-center text-slate-200 hover:text-orange-400 active:scale-95 transition shadow-lg" title="Resetovat scénu">
+                <i class="fa-solid fa-box-open"></i>
+            </button>
+
+            <!-- Historie (Undo / Redo) -->
+            <div class="pointer-events-auto flex gap-1 glass-panel p-1 rounded-2xl shadow-lg">
+                <button onclick="undoAction()" id="btn-undo" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:bg-slate-800 active:scale-95 transition disabled:opacity-30">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button onclick="redoAction()" id="btn-redo" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:bg-slate-800 active:scale-95 transition disabled:opacity-30">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+            <!-- Možnosti pohledu (Grid / Kamera / Perspektiva) -->
+            <div class="pointer-events-auto flex gap-1 glass-panel p-1 rounded-2xl shadow-lg">
+                <button onclick="toggleCameraProjection()" id="btn-proj" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-orange-400 active:scale-95 transition text-[11px] font-bold" title="Přepnout Perspektivu / Ortografický pohled">
+                    3D
+                </button>
+                <button onclick="toggleGridVisibility()" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-orange-400 active:scale-95 transition" title="Zobrazit/Skrýt rastr">
+                    <i class="fa-solid fa-eye" id="eye-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Indikátor režimu & Toast zprávy -->
+        <div class="px-4 flex flex-col items-center z-20 pointer-events-none mt-1">
+            <div id="mode-pill" class="px-3 py-1 rounded-full glass-panel text-[11px] font-medium text-slate-300 flex items-center gap-2 shadow">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="mode-text">Klepni na plochu bloku nebo rastr pro stavbu</span>
+            </div>
+            <div id="toast-msg" class="mt-2 px-3.5 py-1.5 rounded-full bg-orange-500 text-white text-xs font-semibold shadow-lg opacity-0 transition-opacity duration-200">
+                Akce provedena
+            </div>
+        </div>
+
+        <!-- Rychlý volič úhlů pohledu (Mini ViewCube vlevo) -->
+        <div class="absolute left-3 top-28 glass-panel p-1 rounded-2xl flex flex-col gap-1 z-20 shadow-lg">
+            <button onclick="setCameraView('iso')" class="w-8 h-8 rounded-xl hover:bg-slate-800 text-[10px] font-bold text-orange-400 transition" title="Izometrický pohled">ISO</button>
+            <button onclick="setCameraView('top')" class="w-8 h-8 rounded-xl hover:bg-slate-800 text-[10px] font-semibold text-slate-300 transition" title="Pohled shora">TOP</button>
+            <button onclick="setCameraView('front')" class="w-8 h-8 rounded-xl hover:bg-slate-800 text-[10px] font-semibold text-slate-300 transition" title="Pohled zepředu">PŘED</button>
+        </div>
+
+        <!-- 2. REÁLNÉ 3D PLÁTNO (THREE.JS CANVAS) -->
+        <div id="canvas-wrapper" class="absolute inset-0 z-0 cursor-grab active:cursor-grabbing"></div>
+
+        <!-- 3. KONTEXTUÁLNÍ PANEL OBJEKTU (Zobrazí se jen při výběru 3D bloku) -->
+        <div id="context-panel" class="hidden absolute right-3 top-1/2 -translate-y-1/2 glass-panel p-1.5 rounded-2xl flex flex-col gap-2 z-20 shadow-2xl transition-all">
+            <button onclick="cycleSelectedColor()" class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 flex items-center justify-center active:scale-90 transition" title="Změnit barvu">
+                <i class="fa-solid fa-palette"></i>
+            </button>
+            <button onclick="rotateSelectedBlock()" class="w-10 h-10 rounded-xl hover:bg-slate-800 text-slate-200 flex items-center justify-center active:scale-90 transition" title="Otočit blok">
+                <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <button onclick="duplicateSelectedBlock()" class="w-10 h-10 rounded-xl hover:bg-slate-800 text-slate-200 flex items-center justify-center active:scale-90 transition" title="Duplikovat nahoru">
+                <i class="fa-regular fa-copy"></i>
+            </button>
+            <button onclick="toggleSelectedLock()" id="lock-btn" class="w-10 h-10 rounded-xl hover:bg-slate-800 text-slate-200 flex items-center justify-center active:scale-90 transition" title="Uzamknout">
+                <i class="fa-solid fa-lock-open"></i>
+            </button>
+            <div class="h-px bg-slate-700/80 mx-1"></div>
+            <button onclick="deleteSelectedBlock()" class="w-10 h-10 rounded-xl hover:bg-red-500/20 text-red-400 flex items-center justify-center active:scale-90 transition" title="Smazat">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
+
+        <!-- 4. SPODNÍ NAVIGACE (Primary Toolbar) -->
+        <div class="mt-auto p-4 pb-6 sm:pb-5 glass-panel border-t border-slate-800/80 flex justify-around items-center z-20 rounded-t-3xl">
+            <!-- Otevřít knihovnu -->
+            <button onclick="toggleDrawer()" class="flex flex-col items-center gap-1 text-slate-300 hover:text-orange-400 active:scale-95 transition">
+                <div class="w-12 h-12 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shadow">
+                    <i class="fa-solid fa-cubes text-lg"></i>
+                </div>
+                <span class="text-[11px] font-medium">Díly</span>
+            </button>
+
+            <!-- Rychlé přidání (+ na vybraný blok nebo do středu) -->
+            <button onclick="quickAddBlock()" class="flex flex-col items-center gap-1 text-white -mt-6 active:scale-90 transition">
+                <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-orange-600 to-orange-400 shadow-lg shadow-orange-500/40 flex items-center justify-center border-2 border-orange-300/30">
+                    <i class="fa-solid fa-plus text-2xl"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-orange-300">Přidat</span>
+            </button>
+
+            <!-- Otevřít nastavení -->
+            <button onclick="openSettings()" class="flex flex-col items-center gap-1 text-slate-300 hover:text-orange-400 active:scale-95 transition">
+                <div class="w-12 h-12 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shadow">
+                    <i class="fa-solid fa-gear text-lg"></i>
+                </div>
+                <span class="text-[11px] font-medium">Nastavení</span>
+            </button>
+        </div>
+
+        <!-- 5. VYSOUVACÍ KNIHOVNA DÍLŮ (Slide-up Asset Drawer) -->
+        <div id="asset-drawer" class="translate-y-full transition-transform duration-300 ease-out absolute inset-x-0 bottom-0 h-[340px] bg-slate-900/95 backdrop-blur-xl border-t-2 border-orange-500/70 rounded-t-3xl z-30 flex flex-col shadow-[0_-15px_40px_rgba(0,0,0,0.8)]">
+            <!-- Madlo a hlavička -->
+            <div class="pt-2.5 pb-2 px-5 flex flex-col items-center border-b border-slate-800">
+                <div class="w-10 h-1 bg-slate-600 rounded-full mb-2"></div>
+                <div class="w-full flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Knihovna 3D dílů</span>
+                    <button onclick="toggleDrawer()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtry kategorií -->
+            <div class="px-4 py-2.5 flex gap-2 overflow-x-auto border-b border-slate-800/80">
+                <button onclick="filterCategory('all', this)" class="cat-btn px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-semibold whitespace-nowrap">Vše</button>
+                <button onclick="filterCategory('basic', this)" class="cat-btn px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium whitespace-nowrap">Základní</button>
+                <button onclick="filterCategory('special', this)" class="cat-btn px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium whitespace-nowrap">Speciální</button>
+            </div>
+
+            <!-- Katalog dílů (Klepnutí ihned přidá 3D díl do scény) -->
+            <div class="p-4 grid grid-cols-3 gap-3 overflow-y-auto flex-1">
+                <button onclick="addPartFromLibrary('brick1x1')" data-cat="basic" class="part-item bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-8 h-8 bg-blue-500 rounded-md shadow-inner relative">
+                        <div class="w-4 h-1.5 bg-blue-300 rounded-t-sm mx-auto -mt-1.5"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Kostka 1×1</span>
+                </button>
+
+                <button onclick="addPartFromLibrary('brick2x1')" data-cat="basic" class="part-item bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-12 h-7 bg-emerald-500 rounded-md shadow-inner flex justify-around px-1.5">
+                        <div class="w-3 h-1.5 bg-emerald-300 rounded-t-sm -mt-1.5"></div>
+                        <div class="w-3 h-1.5 bg-emerald-300 rounded-t-sm -mt-1.5"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Kvádr 2×1</span>
+                </button>
+
+                <button onclick="addPartFromLibrary('cylinder')" data-cat="basic" class="part-item bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-8 h-8 bg-amber-500 rounded-full shadow-inner"></div>
+                    <span class="text-[11px] text-slate-200 font-medium">Válec 1×1</span>
+                </button>
+
+                <button onclick="addPartFromLibrary('plate2x2')" data-cat="basic" class="part-item bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-3.5 bg-purple-500 rounded-sm mt-3"></div>
+                    <span class="text-[11px] text-slate-200 font-medium">Deska 2×2</span>
+                </button>
+
+                <button onclick="addPartFromLibrary('cone')" data-cat="special" class="part-item bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[26px] border-b-rose-500"></div>
+                    <span class="text-[11px] text-slate-200 font-medium">Kužel</span>
+                </button>
+
+                <button onclick="addPartFromLibrary('arch')" data-cat="special" class="part-item bg-slate-800/90 border border-slate-700 hover:border-orange-500 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-7 bg-cyan-500 rounded-t-full relative overflow-hidden">
+                        <div class="w-5 h-4 bg-slate-800 rounded-t-full mx-auto mt-3"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-200 font-medium">Oblouk</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 6. OBRAZOVKA NASTAVENÍ (Settings Screen) -->
+        <div id="settings-screen" class="hidden absolute inset-0 bg-slate-950 z-40 flex flex-col">
+            <div class="px-4 pt-5 sm:pt-8 pb-3 border-b border-slate-800 flex items-center gap-3 bg-slate-900">
+                <button onclick="closeSettings()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 active:scale-95">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2 class="font-bold text-base">Nastavení & Strategie</h2>
+            </div>
+
+            <div class="p-4 space-y-5 overflow-y-auto flex-1 text-xs">
+                <!-- Sekce 1 -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">1. Pracovní plocha & Rastr</div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800">
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Zobrazit podlahový rastr</span>
+                            <button onclick="toggleGridVisibility()" id="set-grid-toggle" class="w-11 h-6 bg-orange-500 rounded-full relative transition">
+                                <div class="w-4 h-4 bg-white rounded-full absolute right-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Průsvitný náhled (Ghost Preview)</span>
+                            <button onclick="toggleGhostPreview()" id="set-ghost-toggle" class="w-11 h-6 bg-orange-500 rounded-full relative transition">
+                                <div class="w-4 h-4 bg-white rounded-full absolute right-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Zobrazit osy X / Y / Z</span>
+                            <button onclick="toggleAxesVisibility()" id="set-axes-toggle" class="w-11 h-6 bg-slate-700 rounded-full relative transition">
+                                <div class="w-4 h-4 bg-slate-300 rounded-full absolute left-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Auto-rotace kamery</span>
+                            <button onclick="toggleAutoRotate()" id="set-rotate-toggle" class="w-11 h-6 bg-slate-700 rounded-full relative transition">
+                                <div class="w-4 h-4 bg-slate-300 rounded-full absolute left-1 top-1 transition-all"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekce 2 -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">2. Přesnost & Ovládání</div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800">
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Krok rotace bloku</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="setRotationStep(15, this)" class="rot-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 font-medium">15°</button>
+                                <button onclick="setRotationStep(45, this)" class="rot-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 font-medium">45°</button>
+                                <button onclick="setRotationStep(90, this)" class="rot-btn px-2.5 py-1 rounded-lg bg-orange-500 text-white font-bold">90°</button>
+                            </div>
+                        </div>
+                        <div class="p-3.5 flex justify-between items-center">
+                            <span>Přichycení k rastru (Snap)</span>
+                            <span class="text-orange-400 font-semibold">Aktivní (1.0 j.)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekce 3: Rychlá nápověda gest -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-orange-400">3. Přehled dotykových gest</div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-slate-300">
+                        <div class="flex justify-between"><span>1 prst (táhnutí):</span><span class="text-white font-medium">Rotace kamery</span></div>
+                        <div class="flex justify-between"><span>2 prsty (tažení / pinch):</span><span class="text-white font-medium">Posun / Zoom</span></div>
+                        <div class="flex justify-between"><span>Klepnutí na blok:</span><span class="text-white font-medium">Výběr + Kontext menu</span></div>
+                        <div class="flex justify-between"><span>Dvojklik na plochu bloku:</span><span class="text-white font-medium">Přichytit nový díl na stěnu</span></div>
+                        <div class="flex justify-between"><span>Klepnutí na prázdný rastr:</span><span class="text-white font-medium">Přidat blok na podlahu</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBÁLNÍ PROMĚNNÉ ---
+        let scene, camera, perspCamera, orthoCamera, renderer, controls;
+        let isOrtho = false;
+        let gridHelper, axesHelper;
+        let blocks = [];
+        let selectedBlock = null;
+        let selectionBox = null;
+        let snapMarker = null;
+        let ghostMesh = null;
+        let ghostEnabled = true;
+
+        let historyStack = [];
+        let redoStack = [];
+        let rotationStep = 90;
+        let lastPartType = 'brick1x1';
+        let currentColorIdx = 0;
+
+        const blockColors = [
+            0x3b82f6, // Modrá
+            0x10b981, // Smaragdová
+            0xf97316, // Oranžová
+            0xa855f7, // Fialová
+            0xef4444, // Červená
+            0xeab308  // Žlutá
+        ];
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+        let lastTapTime = 0;
+
+        // --- INICIALIZACE 3D SCÉNY ---
+        function init3D() {
+            const container = document.getElementById('canvas-wrapper');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b101d);
+            scene.fog = new THREE.FogExp2(0x0b101d, 0.032);
+
+            const aspect = container.clientWidth / container.clientHeight;
+            perspCamera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+            perspCamera.position.set(5, 6, 7);
+
+            const frustumSize = 10;
+            orthoCamera = new THREE.OrthographicCamera(
+                frustumSize * aspect / -2, frustumSize * aspect / 2,
+                frustumSize / 2, frustumSize / -2, 0.1, 1000
+            );
+            orthoCamera.position.copy(perspCamera.position);
+
+            camera = perspCamera;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Ovládání kamery (OrbitControls)
+            setupControls();
+
+            // Osvětlení
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(8, 15, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            // Podlahový rastr (Grid)
+            gridHelper = new THREE.GridHelper(20, 20, 0x475569, 0x1e293b);
+            scene.add(gridHelper);
+
+            // Neviditelná rovina pro Raycasting na podlaze
+            const planeGeo = new THREE.PlaneGeometry(20, 20);
+            planeGeo.rotateX(-Math.PI / 2);
+            const planeMat = new THREE.MeshBasicMaterial({ visible: false });
+            const groundPlane = new THREE.Mesh(planeGeo, planeMat);
+            groundPlane.name = 'ground';
+            scene.add(groundPlane);
+
+            // Osy X, Y, Z (výchozí skryté)
+            axesHelper = new THREE.AxesHelper(4);
+            axesHelper.visible = false;
+            scene.add(axesHelper);
+
+            // Bílý indikátor přichycení (+) a Ghost Preview
+            createSnapMarker();
+            createGhostMesh();
+
+            // Vytvoření úvodního modrého bloku
+            const initialBlock = create3DBlock('brick1x1', blockColors[0], new THREE.Vector3(0, 0.5, 0));
+            selectBlock(initialBlock);
+            saveState();
+
+            // Event listenery pro dotyky a myš
+            const domElem = renderer.domElement;
+            domElem.addEventListener('pointerdown', onPointerDown);
+            domElem.addEventListener('pointermove', onPointerMove);
+            domElem.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('resize', onWindowResize);
+
+            animate();
+        }
+
+        function setupControls() {
+            const target = controls ? controls.target.clone() : new THREE.Vector3(0, 0, 0);
+            if (controls) controls.dispose();
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.copy(target);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02;
+            controls.minDistance = 2.5;
+            controls.maxDistance = 25;
+            controls.update();
+        }
+
+        function createGhostMesh() {
+            const geo = new THREE.BoxGeometry(1.01, 1.01, 1.01);
+            const mat = new THREE.MeshBasicMaterial({
+                color: 0xf97316,
+                transparent: true,
+                opacity: 0.35,
+                depthWrite: false
+            });
+            ghostMesh = new THREE.Mesh(geo, mat);
+            const edges = new THREE.EdgesGeometry(geo);
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xfb923c }));
+            ghostMesh.add(line);
+            ghostMesh.visible = false;
+            scene.add(ghostMesh);
+        }
+
+        // Vytvoření bílého + markeru na vrcholu vybraného bloku
+        function createSnapMarker() {
+            const group = new THREE.Group();
+            const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
+            const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.06), mat);
+            const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.35), mat);
+            group.add(bar1, bar2);
+            group.visible = false;
+            group.renderOrder = 999;
+            scene.add(group);
+            snapMarker = group;
+        }
+
+        // Generátor 3D dílů (Lego-like / CAD bloky)
+        function create3DBlock(type, colorHex, position) {
+            const group = new THREE.Group();
+            const material = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                roughness: 0.35,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 0.92
+            });
+
+            let height = 1;
+
+            if (type === 'brick1x1') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), material);
+                const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 20), material);
+                stud.position.y = 0.59;
+                group.add(body, stud);
+            } else if (type === 'brick2x1') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 1), material);
+                const stud1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 20), material);
+        // --- INTERAKCE DOTYKEM / MYŠÍ (Surface Snapping + Ghost Preview) ---
+        function getSnapPositionFromRay(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+
+            const blockMeshes = [];
+            blocks.forEach(b => b.children.forEach(c => blockMeshes.push(c)));
+            const hitBlocks = raycaster.intersectObjects(blockMeshes);
+
+            if (hitBlocks.length > 0) {
+                const hit = hitBlocks[0];
+                const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).round();
+                const targetBlock = hit.object.parent;
+                const pos = targetBlock.position.clone().add(normal);
+                pos.y = Math.max(0.5, pos.y);
+                return { pos, hitBlock: targetBlock, isSurface: true };
+            }
+
+            const ground = scene.getObjectByName('ground');
+            const hitGround = raycaster.intersectObject(ground);
+            if (hitGround.length > 0) {
+                const pt = hitGround[0].point;
+                const h = lastPartType === 'plate2x2' ? 0.2 : 0.5;
+                return {
+                    pos: new THREE.Vector3(Math.round(pt.x), h, Math.round(pt.z)),
+                    hitBlock: null,
+                    isSurface: false
+                };
+            }
+            return null;
+        }
+
+        function onPointerMove(event) {
+            if (!ghostEnabled || event.pointerType === 'touch') {
+                ghostMesh.visible = false;
+                return;
+            }
+            const snap = getSnapPositionFromRay(event);
+            if (snap) {
+                ghostMesh.position.copy(snap.pos);
+                ghostMesh.visible = true;
+            } else {
+                ghostMesh.visible = false;
+            }
+        }
+
+        function onPointerDown(event) {
+            pointerDownPos = { x: event.clientX, y: event.clientY };
+        }
+
+        function onPointerUp(event) {
+            const dist = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+            if (dist > 6) return;
+
+            const now = Date.now();
+            const isDoubleTap = (now - lastTapTime) < 320;
+            lastTapTime = now;
+
+            const snap = getSnapPositionFromRay(event);
+            if (!snap) return;
+
+            // 1. Zásah existujícího bloku
+            if (snap.hitBlock) {
+                if (isDoubleTap) {
+                    // Dvojklik na stěnu bloku -> Přichytit nový díl přímo na tuto stěnu!
+                    const newBlock = create3DBlock(lastPartType, blockColors[currentColorIdx], snap.pos);
+                    selectBlock(newBlock);
+                    saveState();
+                    showToast('Přichyceno na plochu bloku');
+                } else {
+                    selectBlock(snap.hitBlock);
+                }
+                return;
+            }
+
+            // 2. Zásah prázdné podlahy
+            if (selectedBlock && !isDoubleTap) {
+                deselectBlock();
+            } else {
+                const newBlock = create3DBlock(lastPartType, blockColors[currentColorIdx], snap.pos);
+                selectBlock(newBlock);
+                saveState();
+                showToast('Přidán blok na rastr');
+            }
+        }
+
+        // --- VÝBĚR A KONTEXTUÁLNÍ MENU ---
+        function selectBlock(block) {
+            selectedBlock = block;
+
+            if (selectionBox) scene.remove(selectionBox);
+            selectionBox = new THREE.BoxHelper(block, 0xf97316);
+            scene.add(selectionBox);
+
+            // Umístění bílého + markeru na střed/vrchol bloku
+            snapMarker.position.copy(block.position);
+            snapMarker.position.y += (block.userData.height / 2) + 0.22;
+            snapMarker.visible = true;
+
+            // UI aktualizace
+            document.getElementById('context-panel').classList.remove('hidden');
+            document.getElementById('mode-text').textContent = 'Blok vybrán: Klepni na (+) pro vrstvení';
+            
+            const lockIcon = document.querySelector('#lock-btn i');
+            lockIcon.className = block.userData.locked ? 'fa-solid fa-lock text-amber-400' : 'fa-solid fa-lock-open';
+        }
+
+        function deselectBlock() {
+            selectedBlock = null;
+            if (selectionBox) {
+                scene.remove(selectionBox);
+                selectionBox = null;
+            }
+            snapMarker.visible = false;
+            document.getElementById('context-panel').classList.add('hidden');
+            document.getElementById('mode-text').textContent = 'Režim kamery: Táhni 1 prstem pro rotaci';
+        }
+
+        // --- AKCE KONTEXTUÁLNÍHO PANELU ---
+        function cycleSelectedColor() {
+            if (!selectedBlock) return;
+            if (selectedBlock.userData.locked) return showToast('Blok je uzamčen!');
+            
+            currentColorIdx = (currentColorIdx + 1) % blockColors.length;
+            const newColor = blockColors[currentColorIdx];
+            selectedBlock.userData.color = newColor;
+            selectedBlock.children.forEach(mesh => mesh.material.color.setHex(newColor));
+            saveState();
+        }
+
+        function rotateSelectedBlock() {
+            if (!selectedBlock) return;
+            if (selectedBlock.userData.locked) return showToast('Blok je uzamčen!');
+
+            selectedBlock.rotation.y += THREE.MathUtils.degToRad(rotationStep);
+            if (selectionBox) selectionBox.update();
+            saveState();
+            showToast(`Otočeno o ${rotationStep}°`);
+        }
+
+        function duplicateSelectedBlock() {
+            if (!selectedBlock) return;
+            const pos = selectedBlock.position.clone();
+            pos.y += selectedBlock.userData.height;
+            const clone = create3DBlock(selectedBlock.userData.type, selectedBlock.userData.color, pos);
+            clone.rotation.copy(selectedBlock.rotation);
+            selectBlock(clone);
+            saveState();
+            showToast('Blok navrstven nahoru');
+        }
+
+        function toggleSelectedLock() {
+            if (!selectedBlock) return;
+            selectedBlock.userData.locked = !selectedBlock.userData.locked;
+            const lockIcon = document.querySelector('#lock-btn i');
+            lockIcon.className = selectedBlock.userData.locked ? 'fa-solid fa-lock text-amber-400' : 'fa-solid fa-lock-open';
+            showToast(selectedBlock.userData.locked ? 'Blok uzamčen' : 'Blok odemčen');
+        }
+
+        function deleteSelectedBlock() {
+            if (!selectedBlock) return;
+            if (selectedBlock.userData.locked) return showToast('Nelze smazat uzamčený blok!');
+
+            scene.remove(selectedBlock);
+            blocks = blocks.filter(b => b !== selectedBlock);
+            deselectBlock();
+            saveState();
+            showToast('Blok odstraněn');
+        }
+
+        // --- SPODNÍ LIŠTA A KNIHOVNA DÍLŮ ---
+        function quickAddBlock() {
+            let pos = new THREE.Vector3(0, 0.5, 0);
+            if (selectedBlock) {
+                pos = selectedBlock.position.clone();
+                pos.y += selectedBlock.userData.height;
+            } else if (blocks.length > 0) {
+                pos.x = (Math.floor(Math.random() * 5) - 2);
+                pos.z = (Math.floor(Math.random() * 5) - 2);
+            }
+            const newBlock = create3DBlock(lastPartType, blockColors[currentColorIdx], pos);
+            selectBlock(newBlock);
+            saveState();
+            showToast('Rychlé přidání (+)');
+        }
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('asset-drawer');
+            drawer.classList.toggle('translate-y-full');
+        }
+
+        function addPartFromLibrary(type) {
+            lastPartType = type;
+            toggleDrawer();
+            quickAddBlock();
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = 'cat-btn px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium whitespace-nowrap';
+            });
+            btn.className = 'cat-btn px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-semibold whitespace-nowrap';
+
+            document.querySelectorAll('.part-item').forEach(item => {
+                if (cat === 'all' || item.dataset.cat === cat) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- HISTORIE (UNDO / REDO) ---
+        function saveState() {
+            const snapshot = blocks.map(b => ({
+                type: b.userData.type,
+                color: b.userData.color,
+                pos: b.position.toArray(),
+                rotY: b.rotation.y
+            }));
+            historyStack.push(JSON.stringify(snapshot));
+            if (historyStack.length > 25) historyStack.shift();
+            redoStack = [];
+            updateHistoryButtons();
+        }
+
+        function restoreSnapshot(jsonStr) {
+            deselectBlock();
+            blocks.forEach(b => scene.remove(b));
+            blocks = [];
+
+            const data = JSON.parse(jsonStr);
+            data.forEach(item => {
+                const blk = create3DBlock(item.type, item.color, new THREE.Vector3().fromArray(item.pos));
+                blk.rotation.y = item.rotY;
+            });
+        }
+
+        function undoAction() {
+            if (historyStack.length <= 1) return;
+            const current = historyStack.pop();
+            redoStack.push(current);
+            restoreSnapshot(historyStack[historyStack.length - 1]);
+            updateHistoryButtons();
+            showToast('Krok zpět');
+        }
+
+        function redoAction() {
+            if (redoStack.length === 0) return;
+            const next = redoStack.pop();
+            historyStack.push(next);
+            restoreSnapshot(next);
+            updateHistoryButtons();
+            showToast('Krok vpřed');
+        }
+
+        function updateHistoryButtons() {
+            document.getElementById('btn-undo').disabled = historyStack.length <= 1;
+            document.getElementById('btn-redo').disabled = redoStack.length === 0;
+        }
+
+        function resetScene() {
+            deselectBlock();
+            blocks.forEach(b => scene.remove(b));
+            blocks = [];
+            const startBlock = create3DBlock('brick1x1', blockColors[0], new THREE.Vector3(0, 0.5, 0));
+            selectBlock(startBlock);
+            saveState();
+            showToast('Scéna resetována');
+        }
+
+        // --- NASTAVENÍ A ZOBRAZENÍ ---
+        function toggleCameraProjection() {
+            isOrtho = !isOrtho;
+            const pos = camera.position.clone();
+            camera = isOrtho ? orthoCamera : perspCamera;
+            camera.position.copy(pos);
+            setupControls();
+            document.getElementById('btn-proj').textContent = isOrtho ? '2.5D' : '3D';
+            showToast(isOrtho ? 'Ortografický (CAD) pohled' : 'Perspektivní pohled');
+        }
+
+        function setCameraView(view) {
+            const dist = 9;
+            if (view === 'iso') camera.position.set(5, 6, 7);
+            if (view === 'top') camera.position.set(0, dist + 2, 0.01);
+            if (view === 'front') camera.position.set(0, 2, dist);
+            controls.target.set(0, 0.5, 0);
+            controls.update();
+        }
+
+        function toggleGhostPreview() {
+            ghostEnabled = !ghostEnabled;
+            if (!ghostEnabled) ghostMesh.visible = false;
+            updateToggleUI('set-ghost-toggle', ghostEnabled);
+        }
+
+        function openSettings() {
+            document.getElementById('settings-screen').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-screen').classList.add('hidden');
+        }
+
+        function toggleGridVisibility() {
+            gridHelper.visible = !gridHelper.visible;
+            document.getElementById('eye-icon').className = gridHelper.visible ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash text-slate-500';
+            updateToggleUI('set-grid-toggle', gridHelper.visible);
+            showToast(gridHelper.visible ? 'Rastr zobrazen' : 'Rastr skryt');
+        }
+
+        function toggleAxesVisibility() {
+            axesHelper.visible = !axesHelper.visible;
+            updateToggleUI('set-axes-toggle', axesHelper.visible);
+        }
+
+        function toggleAutoRotate() {
+            controls.autoRotate = !controls.autoRotate;
+            controls.autoRotateSpeed = 2.0;
+            updateToggleUI('set-rotate-toggle', controls.autoRotate);
+        }
+
+        function updateToggleUI(id, state) {
+            const btn = document.getElementById(id);
+            const dot = btn.firstElementChild;
+            if (state) {
+                btn.classList.replace('bg-slate-700', 'bg-orange-500');
+                dot.classList.replace('left-1', 'right-1');
+                dot.classList.replace('bg-slate-300', 'bg-white');
+            } else {
+                btn.classList.replace('bg-orange-500', 'bg-slate-700');
+                dot.classList.replace('right-1', 'left-1');
+                dot.classList.replace('bg-white', 'bg-slate-300');
+            }
+        }
+
+        function setRotationStep(deg, btn) {
+            rotationStep = deg;
+            document.querySelectorAll('.rot-btn').forEach(b => {
+                b.className = 'rot-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 font-medium';
+            });
+            btn.className = 'rot-btn px-2.5 py-1 rounded-lg bg-orange-500 text-white font-bold';
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.add('opacity-0'), 1600);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-wrapper');
+            const aspect = container.clientWidth / container.clientHeight;
+            
+            perspCamera.aspect = aspect;
+            perspCamera.updateProjectionMatrix();
+
+            const frustumSize = 10;
+            orthoCamera.left = frustumSize * aspect / -2;
+            orthoCamera.right = frustumSize * aspect / 2;
+            orthoCamera.top = frustumSize / 2;
+            orthoCamera.bottom = frustumSize / -2;
+            orthoCamera.updateProjectionMatrix();
+
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            if (selectionBox) selectionBox.update();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = init3D;
+    </script>
+</body>
+</html>

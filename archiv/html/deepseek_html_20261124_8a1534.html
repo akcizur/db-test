@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvie Dark Theme UI</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           CSS STYLES (from styles.css)
+           ========================================= */
+        :root {
+            --bg-dark: #202b30;
+            --card-bg: #2a373d;
+            --primary-green: #2dd494;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffc048;
+            --text-main: #ffffff;
+            --text-muted: #8a9ba6;
+            --border-radius-lg: 24px;
+            --border-radius-md: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #12181b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile App Container */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 90vh;
+            max-height: 850px;
+            background-color: var(--bg-dark);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            padding: 30px 24px 10px;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar-container {
+            width: 60px;
+            height: 60px;
+            background: #ffffff;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #5a6b73;
+        }
+
+        .avatar-container .emoji {
+            font-size: 32px;
+        }
+
+        #user-name {
+            color: var(--text-main);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* Scrollable Content */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px 100px;
+            scrollbar-width: none;
+        }
+        .app-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Cards & Stats */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .stats-percentage {
+            color: var(--accent-red);
+            font-weight: 600;
+        }
+
+        .chart-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 100px;
+        }
+
+        .chart-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 10%;
+        }
+
+        .bar-bg {
+            width: 12px;
+            height: 80px;
+            background: #3a4b53;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            width: 100%;
+            border-radius: 6px;
+            transition: height 0.5s ease;
+        }
+
+        .chart-label {
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* Feed Cards */
+        .feed-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .feed-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .feed-user-info {
+            flex: 1;
+        }
+
+        .feed-author {
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feed-time {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .feed-text {
+            color: #d1d8dc;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .feed-actions {
+            display: flex;
+            gap: 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid #3a4b53;
+            padding-top: 16px;
+        }
+
+        .feed-actions i {
+            margin-right: 6px;
+        }
+
+        /* Floating Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            padding: 12px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.active {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        /* Utility classes for dynamic colors */
+        .bg-green { background-color: var(--primary-green); }
+        .bg-red { background-color: var(--accent-red); }
+        .bg-yellow { background-color: var(--accent-yellow); }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================
+         HTML STRUCTURE (from index.html)
+         ========================================= -->
+    <div class="app-container">
+        <!-- Header / Profile -->
+        <header class="app-header">
+            <div class="profile-info">
+                <div class="avatar-container">
+                    <span class="emoji" id="user-avatar">🐥</span>
+                </div>
+                <h1 id="user-name">Shelly</h1>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <!-- Stats Widget -->
+            <section class="card stats-card" id="stats-widget">
+                <!-- Rendered by JS -->
+            </section>
+
+            <!-- Chat / Feed Section -->
+            <section class="feed-section" id="feed-container">
+                <!-- Rendered by JS -->
+            </section>
+        </main>
+
+        <!-- Floating Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-inner">
+                <button class="nav-btn"><i class="fa-regular fa-heart"></i></button>
+                <button class="nav-btn active"><i class="fa-solid fa-house"></i></button>
+                <button class="nav-btn"><i class="fa-regular fa-comment"></i></button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- =========================================
+         JAVASCRIPT & JSON DATA (from script.js & data.json)
+         ========================================= -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // JSON Data embedded directly
+            const appData = {
+                user: {
+                    name: "Shelly",
+                    avatar: "🐥"
+                },
+                stats: {
+                    title: "Weekly progress",
+                    percentage: 75,
+                    data: [40, 60, 30, 80, 50, 70, 45],
+                    labels: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                },
+                feed: [
+                    {
+                        id: 1,
+                        author: "Alice Smith",
+                        avatarColor: "#ff4757",
+                        time: "4:20 PM",
+                        text: "We're interested in your ideas and would be glad to build something bigger out of it.",
+                        likes: 49,
+                        comments: 7
+                    },
+                    {
+                        id: 2,
+                        author: "Alice Smith",
+                        avatarColor: "#2dd494",
+                        time: "20 April at 4:20 PM",
+                        text: "Share your ideas about features/design and we'll bring them to our full case of this product design.",
+                        likes: 120,
+                        comments: 14
+                    }
+                ]
+            };
+
+            // Initialize App
+            initApp(appData);
+
+            function initApp(data) {
+                renderHeader(data.user);
+                renderStats(data.stats);
+                renderFeed(data.feed);
+            }
+
+            // 1. Render Header
+            function renderHeader(user) {
+                document.getElementById('user-avatar').innerText = user.avatar;
+                document.getElementById('user-name').innerText = user.name;
+            }
+
+            // 2. Render Statistics Widget
+            function renderStats(stats) {
+                const statsContainer = document.getElementById('stats-widget');
+                
+                let chartBarsHTML = '';
+                const colors = ['#ffc048', '#ff4757', '#2dd494'];
+
+                stats.data.forEach((val, index) => {
+                    // Cycle through accent colors
+                    const color = colors[index % colors.length];
+                    
+                    chartBarsHTML += `
+                        <div class="chart-column">
+                            <div class="bar-bg">
+                                <div class="bar-fill" style="height: ${val}%; background-color: ${color};"></div>
+                            </div>
+                            <span class="chart-label">${stats.labels[index]}</span>
+                        </div>
+                    `;
+                });
+
+                statsContainer.innerHTML = `
+                    <div class="stats-header">
+                        <span class="stats-title">${stats.title}</span>
+                        <span class="stats-percentage">${stats.percentage}%</span>
+                    </div>
+                    <div class="chart-container">
+                        ${chartBarsHTML}
+                    </div>
+                `;
+            }
+
+            // 3. Render Chat Feed
+            function renderFeed(feedItems) {
+                const feedContainer = document.getElementById('feed-container');
+                
+                let feedHTML = '';
+
+                feedItems.forEach(item => {
+                    // Get initials for avatar
+                    const initials = item.author.split(' ').map(n => n[0]).join('');
+                    
+                    feedHTML += `
+                        <article class="feed-card">
+                            <div class="feed-header">
+                                <div class="feed-avatar" style="background-color: ${item.avatarColor}">
+                                    ${initials}
+                                </div>
+                                <div class="feed-user-info">
+                                    <div class="feed-author">${item.author}</div>
+                                    <div class="feed-time">${item.time}</div>
+                                </div>
+                            </div>
+                            <p class="feed-text">${item.text}</p>
+                            <div class="feed-actions">
+                                <span><i class="fa-regular fa-comment"></i> ${item.comments} Comments</span>
+                                <span><i class="fa-solid fa-heart"></i> ${item.likes} Likes</span>
+                                <span><i class="fa-solid fa-share-nodes"></i> Share</span>
+                            </div>
+                        </article>
+                    `;
+                });
+
+                feedContainer.innerHTML = feedHTML;
+            }
+        });
+    </script>
+</body>
+</html>

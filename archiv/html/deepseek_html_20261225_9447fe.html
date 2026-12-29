@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sklad</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: #111;
+      color: #ddd;
+      font-family: -apple-system, system-ui, sans-serif;
+      font-size: 14px;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 200px;
+      background: #1a1a1a;
+      border-right: 1px solid #2a2a2a;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 8px;
+    }
+    .sidebar h1 {
+      font-size: 16px;
+      color: #fff;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+    .sidebar h1 i { color: #3b82f6; margin-right: 6px; }
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      color: #888;
+      text-decoration: none;
+      border-radius: 6px;
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+    .sidebar a i { width: 20px; margin-right: 10px; }
+    .sidebar a:hover { background: #222; color: #ddd; }
+    .sidebar a.active { background: #1e3a5f; color: #60a5fa; }
+    .sidebar .bottom { margin-top: auto; border-top: 1px solid #2a2a2a; padding-top: 8px; }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Toolbar */
+    .toolbar {
+      padding: 12px 20px;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .toolbar input, .toolbar select {
+      padding: 8px 12px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #ddd;
+      font-size: 13px;
+      outline: none;
+    }
+    .toolbar input:focus, .toolbar select:focus { border-color: #3b82f6; }
+    .toolbar input { flex: 1; min-width: 150px; }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 14px;
+      background: #2a2a2a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #ddd;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn:hover { background: #333; }
+    .btn-primary { background: #1e3a5f; border-color: #3b82f6; color: #60a5fa; }
+    .btn-primary:hover { background: #24456e; }
+    .btn-danger { color: #f87171; }
+    .btn-danger:hover { background: #2a1515; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Views */
+    .view { flex: 1; overflow-y: auto; padding: 20px; display: none; }
+    .view.active { display: block; }
+
+    /* KPI */
+    .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .kpi > div { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 14px; }
+    .kpi .label { font-size: 11px; color: #666; text-transform: uppercase; }
+    .kpi .value { font-size: 22px; font-weight: 700; color: #fff; margin-top: 4px; }
+
+    /* Cards */
+    .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .card h3 { font-size: 14px; color: #fff; margin-bottom: 12px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 8px; color: #666; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid #2a2a2a; cursor: pointer; }
+    th:hover { color: #ddd; }
+    td { padding: 8px; border-bottom: 1px solid #222; }
+    tr:last-child td { border-bottom: none; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: #222; }
+
+    /* Status */
+    .status-original { color: #34d399; }
+    .status-otevřeno { color: #fbbf24; }
+    .status-vyprázdněno { color: #666; }
+    .weight { color: #ddd; }
+
+    /* Detail drawer */
+    #drawer {
+      position: fixed;
+      top: 0; right: 0;
+      width: 360px;
+      height: 100%;
+      background: #1a1a1a;
+      border-left: 1px solid #2a2a2a;
+      transform: translateX(100%);
+      transition: transform 0.2s;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+    #drawer.open { transform: translateX(0); }
+    #drawer .header { padding: 16px; border-bottom: 1px solid #2a2a2a; display: flex; justify-content: space-between; align-items: center; }
+    #drawer .header h2 { font-size: 18px; color: #fff; }
+    #drawer .header button { background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
+    #drawer .body { flex: 1; overflow-y: auto; padding: 16px; }
+    #drawer .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #222; font-size: 13px; }
+    #drawer .row .label { color: #666; }
+    #drawer .row .value { color: #eee; font-weight: 500; }
+    #drawer .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 16px; }
+    #drawer .actions button { padding: 10px; background: #222; border: 1px solid #333; border-radius: 6px; color: #ddd; cursor: pointer; font-size: 12px; }
+    #drawer .actions button:hover { background: #2a2a2a; }
+    #drawer .history { margin-top: 16px; }
+    #drawer .history-item { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; color: #888; border-bottom: 1px solid #222; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 24px; width: 90%; max-width: 400px; position: relative; }
+    .modal h2 { font-size: 18px; color: #fff; margin-bottom: 16px; }
+    .modal .close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #666; font-size: 20px; cursor: pointer; }
+    .modal label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; margin-top: 10px; }
+    .modal input, .modal select {
+      width: 100%;
+      padding: 8px 12px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #ddd;
+      font-size: 13px;
+      outline: none;
+    }
+    .modal .btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+    /* Settings menu */
+    .settings-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .settings-menu > div {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .settings-menu > div:hover { background: #222; border-color: #333; }
+    .settings-menu i { font-size: 24px; color: #60a5fa; margin-bottom: 8px; display: block; }
+    .settings-menu .title { font-weight: 600; color: #eee; font-size: 14px; }
+    .settings-menu .desc { font-size: 11px; color: #666; margin-top: 4px; }
+
+    /* Mobile nav */
+    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: #1a1a1a; border-top: 1px solid #2a2a2a; padding: 6px 0; z-index: 50; justify-content: space-around; }
+    .mobile-nav button { background: none; border: none; color: #666; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 8px; }
+    .mobile-nav button i { font-size: 18px; }
+    .mobile-nav button.active { color: #60a5fa; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .mobile-nav { display: flex; }
+      body { padding-bottom: 60px; }
+      .view { padding: 12px; }
+      .toolbar { padding: 10px; }
+      #drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <h1><i class="fas fa-box"></i> Sklad</h1>
+  <a class="active" data-view="dashboard" onclick="showView('dashboard')"><i class="fas fa-chart-simple"></i> Dashboard</a>
+  <a data-view="packs" onclick="showView('packs')"><i class="fas fa-boxes"></i> Packy</a>
+  <a data-view="history" onclick="showView('history')"><i class="fas fa-clock-rotate-left"></i> Historie</a>
+  <div class="bottom">
+    <a data-view="settings" onclick="showView('settings')"><i class="fas fa-cog"></i> Nastavení</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Hledat..." oninput="applyFilter()">
+    <select id="filterStav" onchange="applyFilter()">
+      <option value="">Všechny stavy</option>
+      <option>Original</option>
+      <option>Otevřeno</option>
+      <option>Vyprázdněno</option>
+    </select>
+    <select id="filterSurovina" onchange="applyFilter()">
+      <option value="">Všechny suroviny</option>
+    </select>
+    <button class="btn" onclick="exportCSV()"><i class="fas fa-download"></i></button>
+    <button class="btn" onclick="loadData()"><i class="fas fa-sync"></i></button>
+  </div>
+
+  <!-- Views -->
+  <div class="view active" id="view-dashboard">
+    <div class="kpi" id="kpi"></div>
+    <div class="card"><h3>Poslední události</h3><div id="events" class="table-wrap"></div></div>
+    <div class="card"><h3>Nízká zásoba</h3><div id="lowstock" class="table-wrap"></div></div>
+  </div>
+
+  <div class="view" id="view-packs">
+    <div class="card"><div id="packTable" class="table-wrap"></div></div>
+  </div>
+
+  <div class="view" id="view-history">
+    <div class="card">
+      <h3>Historie</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input type="text" id="histPack" placeholder="Pack ID" oninput="loadHistory()" style="flex:1; padding:8px 12px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <select id="histTyp" onchange="loadHistory()" style="padding:8px 12px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+          <option value="">Vše</option>
+          <option>příjem</option>
+          <option>odběr</option>
+          <option>přesun</option>
+          <option>inventura</option>
+        </select>
+      </div>
+      <div id="histTable" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-settings">
+    <div class="settings-menu" id="settingsMenu">
+      <div onclick="showSection('newpack')"><i class="fas fa-plus"></i><div class="title">Nový pack</div><div class="desc">Příjem suroviny</div></div>
+      <div onclick="showSection('suroviny')"><i class="fas fa-flask"></i><div class="title">Suroviny</div><div class="desc">Správa</div></div>
+      <div onclick="showSection('pozice')"><i class="fas fa-map-pin"></i><div class="title">Pozice</div><div class="desc">Správa</div></div>
+      <div onclick="showSection('boxy')"><i class="fas fa-box"></i><div class="title">Boxy</div><div class="desc">Správa</div></div>
+      <div onclick="showSection('dodavatele')"><i class="fas fa-truck"></i><div class="title">Dodavatelé</div><div class="desc">Správa</div></div>
+    </div>
+
+    <!-- Nový pack -->
+    <div id="section-newpack" class="card" style="display:none;">
+      <h3>Nový pack</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="grid-column:1/-1;"><label style="font-size:12px; color:#888;">Surovina *</label><select id="newSurovina" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></select></div>
+        <div><label style="font-size:12px; color:#888;">Šarže</label><input id="newSarze" placeholder="42" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+        <div><label style="font-size:12px; color:#888;">Množství (g) *</label><input id="newMnozstvi" type="number" placeholder="5000" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+        <div><label style="font-size:12px; color:#888;">Box</label><input id="newBox" placeholder="volitelné (auto B-XXX)" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+        <div><label style="font-size:12px; color:#888;">Pozice</label><input id="newPozice" placeholder="R2L" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+        <div><label style="font-size:12px; color:#888;">Expirace</label><input id="newExpirace" placeholder="MM/YY" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+        <div><label style="font-size:12px; color:#888;">Dodavatel</label><input id="newDodavatel" placeholder="Natural Labs" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+        <div style="grid-column:1/-1;"><label style="font-size:12px; color:#888;">Poznámka</label><input id="newPoznamka" placeholder="volitelné" style="width:100%; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd; margin-top:4px;"></div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="backToMenu()">Zpět</button>
+        <button class="btn btn-primary" onclick="createPack()">Vytvořit</button>
+      </div>
+    </div>
+
+    <!-- Suroviny -->
+    <div id="section-suroviny" class="card" style="display:none;">
+      <h3>Suroviny</h3>
+      <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+        <input id="suvId" placeholder="ID (HB-01)" style="flex:1; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="suvName" placeholder="Název" style="flex:2; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="suvVyrobce" placeholder="Výrobce" style="flex:1; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <button class="btn btn-primary" onclick="addSurovina()"><i class="fas fa-plus"></i></button>
+      </div>
+      <div id="surovinyTable" class="table-wrap"></div>
+      <div style="margin-top:12px;"><button class="btn" onclick="backToMenu()">← Zpět</button></div>
+    </div>
+
+    <!-- Pozice -->
+    <div id="section-pozice" class="card" style="display:none;">
+      <h3>Pozice</h3>
+      <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+        <input id="pozId" placeholder="ID (R2L)" style="flex:1; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="pozRegal" placeholder="Regál" style="flex:1; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="pozStrana" placeholder="Strana" style="flex:1; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="pozPopis" placeholder="Popis" style="flex:2; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <button class="btn btn-primary" onclick="addPozice()"><i class="fas fa-plus"></i></button>
+      </div>
+      <div id="poziceTable" class="table-wrap"></div>
+      <div style="margin-top:12px;"><button class="btn" onclick="backToMenu()">← Zpět</button></div>
+    </div>
+
+    <!-- Boxy -->
+    <div id="section-boxy" class="card" style="display:none;">
+      <h3>Boxy</h3>
+      <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+        <input id="boxId" placeholder="ID (B-001)" style="flex:2; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="boxPozn" placeholder="Poznámka" style="flex:2; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <button class="btn btn-primary" onclick="addBox()"><i class="fas fa-plus"></i></button>
+      </div>
+      <div id="boxyTable" class="table-wrap"></div>
+      <div style="margin-top:12px;"><button class="btn" onclick="backToMenu()">← Zpět</button></div>
+    </div>
+
+    <!-- Dodavatele -->
+    <div id="section-dodavatele" class="card" style="display:none;">
+      <h3>Dodavatelé</h3>
+      <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+        <input id="dodId" placeholder="Název" style="flex:2; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <input id="dodPozn" placeholder="Poznámka" style="flex:2; padding:8px; background:#111; border:1px solid #2a2a2a; border-radius:6px; color:#ddd;">
+        <button class="btn btn-primary" onclick="addDodavatel()"><i class="fas fa-plus"></i></button>
+      </div>
+      <div id="dodavateleTable" class="table-wrap"></div>
+      <div style="margin-top:12px;"><button class="btn" onclick="backToMenu()">← Zpět</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div id="drawer">
+  <div class="header"><h2 id="drawerId">---</h2><button onclick="closeDrawer()">✕</button></div>
+  <div class="body">
+    <div class="row"><span class="label">Surovina</span><span class="value" id="dSurovina">---</span></div>
+    <div class="row"><span class="label">Aktuálně</span><span class="value" id="dAktualne">---</span></div>
+    <div class="row"><span class="label">Přijato</span><span class="value" id="dPrijato">---</span></div>
+    <div class="row"><span class="label">Spotřebováno</span><span class="value" id="dSpotrebovano">---</span></div>
+    <div class="row"><span class="label">Stav</span><span class="value" id="dStav">---</span></div>
+    <div class="row"><span class="label">Box</span><span class="value" id="dBox">---</span></div>
+    <div class="row"><span class="label">Pozice</span><span class="value" id="dPozice">---</span></div>
+    <div class="row"><span class="label">Šarže</span><span class="value" id="dSarze">---</span></div>
+    <div class="row"><span class="label">Expirace</span><span class="value" id="dExpirace">---</span></div>
+    <div class="row"><span class="label">Dodavatel</span><span class="value" id="dDodavatel">---</span></div>
+    <div class="actions">
+      <button onclick="openModal('presun')"><i class="fas fa-arrows-alt-h"></i> Přesun</button>
+      <button onclick="openModal('odber')"><i class="fas fa-minus"></i> Odběr</button>
+      <button onclick="openModal('inventura')"><i class="fas fa-check"></i> Inventura</button>
+      <button onclick="editNote()"><i class="fas fa-pen"></i> Poznámka</button>
+    </div>
+    <div class="history"><h3 style="font-size:12px; color:#666; margin-bottom:8px;">HISTORIE</h3><div id="dHistory"></div></div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">✕</button>
+    <div id="modalOdber" style="display:none;">
+      <h2>Odběr</h2>
+      <div id="odberInfo" style="color:#888; font-size:13px; margin-bottom:12px;"></div>
+      <label>Množství (g) *</label><input id="mnozstvi" type="number">
+      <label>Cíl</label><input id="cil" placeholder="Výroba">
+      <label>Poznámka</label><input id="poznamka">
+      <div class="btn-row"><button class="btn" onclick="closeModal()">Zrušit</button><button class="btn btn-primary" onclick="doOdber()">Potvrdit</button></div>
+    </div>
+    <div id="modalPresun" style="display:none;">
+      <h2>Přesun</h2>
+      <div id="presunInfo" style="color:#888; font-size:13px; margin-bottom:12px;"></div>
+      <label>Nový box</label><input id="novyBox">
+      <label>Nová pozice</label><input id="novaPozice">
+      <label>Poznámka</label><input id="presunPozn">
+      <div class="btn-row"><button class="btn" onclick="closeModal()">Zrušit</button><button class="btn btn-primary" onclick="doPresun()">Přesunout</button></div>
+    </div>
+    <div id="modalInventura" style="display:none;">
+      <h2>Inventura</h2>
+      <div id="inventuraInfo" style="color:#888; font-size:13px; margin-bottom:12px;"></div>
+      <label>Nová hmotnost (g) *</label><input id="novaHmotnost" type="number">
+      <label>Poznámka</label><input id="invPozn">
+      <div class="btn-row"><button class="btn" onclick="closeModal()">Zrušit</button><button class="btn btn-primary" onclick="doInventura()">Potvrdit</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile nav -->
+<div class="mobile-nav">
+  <button class="active" data-view="dashboard" onclick="showView('dashboard')"><i class="fas fa-chart-simple"></i>Dashboard</button>
+  <button data-view="packs" onclick="showView('packs')"><i class="fas fa-boxes"></i>Packy</button>
+  <button data-view="history" onclick="showView('history')"><i class="fas fa-clock-rotate-left"></i>Historie</button>
+  <button data-view="settings" onclick="showView('settings')"><i class="fas fa-cog"></i>Nastavení</button>
+</div>
+
+<script>
+let DATA = { packs: [], events: [], suroviny: [], pozice: [], boxy: [], dodavatele: [], stats: {} };
+let LOADED = false;
+let CURRENT_PACK = null;
+let SORT = { col: '', asc: true };
+
+// Načtení dat
+function loadData() {
+  document.body.style.cursor = 'wait';
+  google.script.run
+    .withSuccessHandler(d => {
+      DATA = {
+        packs: d.packs || [],
+        events: d.events || [],
+        suroviny: d.suroviny || [],
+        pozice: d.pozice || [],
+        boxy: d.boxy || [],
+        dodavatele: d.dodavatele || [],
+        stats: d.stats || {}
+      };
+      LOADED = true;
+      renderAll();
+      document.body.style.cursor = 'default';
+    })
+    .withFailureHandler(e => {
+      alert('Chyba: ' + e.message);
+      document.body.style.cursor = 'default';
+    })
+    .getFullAppData();
+}
+
+function renderAll() {
+  renderKpi();
+  renderEvents();
+  renderLowStock();
+  renderPacks(DATA.packs);
+  renderSuroviny();
+  renderPozice();
+  renderBoxy();
+  renderDodavatele();
+  fillFilters();
+  fillNewPackSelects();
+  loadHistory();
+}
+
+// View switching
+function showView(v) {
+  document.querySelectorAll('.view').forEach(e => e.classList.remove('active'));
+  document.getElementById('view-' + v)?.classList.add('active');
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  document.querySelector(`.sidebar [data-view="${v}"]`)?.classList.add('active');
+  document.querySelectorAll('.mobile-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.mobile-nav [data-view="${v}"]`)?.classList.add('active');
+  if (v === 'settings') document.getElementById('settingsMenu').style.display = 'grid';
+  closeDrawer();
+}
+
+function showSection(name) {
+  document.getElementById('settingsMenu').style.display = 'none';
+  document.querySelectorAll('#view-settings .card').forEach(c => c.style.display = 'none');
+  document.getElementById('section-' + name).style.display = 'block';
+}
+function backToMenu() {
+  document.querySelectorAll('#view-settings .card').forEach(c => c.style.display = 'none');
+  document.getElementById('settingsMenu').style.display = 'grid';
+}
+
+// KPI
+function renderKpi() {
+  const s = DATA.stats;
+  document.getElementById('kpi').innerHTML = `
+    <div><div class="label">Celkem</div><div class="value">${(s.celkemG/1000).toFixed(1)} kg</div></div>
+    <div><div class="label">Packů</div><div class="value">${s.aktivniPacky||0}</div></div>
+    <div><div class="label">Original</div><div class="value" style="color:#34d399">${s.original||0}</div></div>
+    <div><div class="label">Otevřeno</div><div class="value" style="color:#fbbf24">${s.otevrene||0}</div></div>
+    <div><div class="label">Prázdné</div><div class="value" style="color:#666">${s.prazdne||0}</div></div>
+    <div><div class="label">Dnes odebráno</div><div class="value">${s.dnesOdebrano||0} g</div></div>
+  `;
+}
+
+function renderEvents() {
+  const ev = DATA.events.slice(0, 10);
+  if (!ev.length) { document.getElementById('events').innerHTML = '<p style="color:#666">Žádné události.</p>'; return; }
+  let html = '<table><thead><tr><th>Datum</th><th>Typ</th><th>Pack</th><th>Změna</th></tr></thead><tbody>';
+  ev.forEach(e => {
+    const color = (e.zmenaG||0) > 0 ? '#34d399' : ((e.zmenaG||0) < 0 ? '#f87171' : '#666');
+    html += `<tr><td>${new Date(e.datum).toLocaleString()}</td><td>${e.typ}</td><td>${e.packId||''}</td><td style="color:${color}">${e.zmenaG>0?'+':''}${e.zmenaG||0} g</td></tr>`;
+  });
+  document.getElementById('events').innerHTML = html + '</tbody></table>';
+}
+
+function renderLowStock() {
+  const low = DATA.packs.filter(p => parseFloat(p.aktualneG) < 500 && parseFloat(p.aktualneG) > 0).slice(0, 5);
+  if (!low.length) { document.getElementById('lowstock').innerHTML = '<p style="color:#666">Vše v pořádku.</p>'; return; }
+  let html = '<table><thead><tr><th>Pack</th><th>Surovina</th><th>Zásoba</th></tr></thead><tbody>';
+  low.forEach(p => {
+    html += `<tr class="clickable" onclick="openDrawer('${p.packId}')"><td>${p.packId}</td><td>${p.surovina}</td><td style="color:#f87171">${p.aktualneG} g</td></tr>`;
+  });
+  document.getElementById('lowstock').innerHTML = html + '</tbody></table>';
+}
+
+// Packy
+function renderPacks(list) {
+  const t = document.getElementById('packTable');
+  if (!list.length) { t.innerHTML = '<p style="color:#666">Žádné packy.</p>'; return; }
+  if (SORT.col) {
+    list.sort((a, b) => {
+      let va = a[SORT.col], vb = b[SORT.col];
+      if (typeof va === 'string') va = va.toLowerCase();
+      if (typeof vb === 'string') vb = vb.toLowerCase();
+      return va < vb ? (SORT.asc ? -1 : 1) : (va > vb ? (SORT.asc ? 1 : -1) : 0);
+    });
+  }
+  let html = '<table><thead><tr>';
+  ['packId:Pack','surovina:Surovina','aktualneG:Hmotnost','stav:Stav','box:Box','pozice:Pozice'].forEach(h => {
+    const [col, label] = h.split(':');
+    html += `<th onclick="sortBy('${col}')">${label}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+  list.forEach(p => {
+    const cls = p.stav.toLowerCase().replace(/ě/g,'e').replace(/ř/g,'r').replace(/á/g,'a');
+    html += `<tr class="clickable" onclick="openDrawer('${p.packId}')">
+      <td><b>${p.packId}</b></td>
+      <td>${p.surovina}</td>
+      <td>${p.aktualneG} g</td>
+      <td class="status-${cls}">${p.stav}</td>
+      <td>${p.box||''}</td>
+      <td>${p.pozice||''}</td>
+    </tr>`;
+  });
+  t.innerHTML = html + '</tbody></table>';
+}
+
+function sortBy(col) {
+  if (SORT.col === col) SORT.asc = !SORT.asc;
+  else { SORT.col = col; SORT.asc = true; }
+  applyFilter();
+}
+
+function applyFilter() {
+  if (!LOADED) return;
+  const q = document.getElementById('search').value.toLowerCase();
+  const stav = document.getElementById('filterStav').value;
+  const sur = document.getElementById('filterSurovina').value;
+  const filtered = DATA.packs.filter(p => {
+    const matchQ = !q || [p.packId, p.surovina, p.box, p.pozice, p.sarze, p.dodavatel].some(v => (v||'').toString().toLowerCase().includes(q));
+    const matchS = !stav || p.stav === stav;
+    const matchSu = !sur || p.surovinaId === sur;
+    return matchQ && matchS && matchSu;
+  });
+  renderPacks(filtered);
+}
+
+function fillFilters() {
+  const sel = document.getElementById('filterSurovina');
+  sel.innerHTML = '<option value="">Všechny suroviny</option>';
+  DATA.suroviny.forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${s.id} - ${s.name}</option>`;
+  });
+}
+
+// Drawer
+function openDrawer(packId) {
+  if (!LOADED) return;
+  const p = DATA.packs.find(x => x.packId === packId);
+  if (!p) return;
+  CURRENT_PACK = packId;
+  document.getElementById('drawerId').textContent = p.packId;
+  document.getElementById('dSurovina').textContent = p.surovina;
+  document.getElementById('dAktualne').textContent = p.aktualneG + ' g';
+  document.getElementById('dPrijato').textContent = p.prijatG + ' g';
+  document.getElementById('dSpotrebovano').textContent = (p.prijatG - p.aktualneG) + ' g';
+  document.getElementById('dStav').textContent = p.stav;
+  document.getElementById('dBox').textContent = p.box || '---';
+  document.getElementById('dPozice').textContent = p.pozice || '---';
+  document.getElementById('dSarze').textContent = p.sarze || '---';
+  document.getElementById('dExpirace').textContent = p.expirace || '---';
+  document.getElementById('dDodavatel').textContent = p.dodavatel || '---';
+  const hist = DATA.events.filter(e => e.packId === packId).slice(0, 10);
+  if (!hist.length) { document.getElementById('dHistory').innerHTML = '<p style="color:#666; font-size:12px;">Žádná historie.</p>'; }
+  else {
+    let h = '';
+    hist.forEach(e => {
+      h += `<div class="history-item"><span>${new Date(e.datum).toLocaleDateString()} ${e.typ}</span><span>${e.zmenaG>0?'+':''}${e.zmenaG||0} g</span></div>`;
+    });
+    document.getElementById('dHistory').innerHTML = h;
+  }
+  document.getElementById('drawer').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  CURRENT_PACK = null;
+}
+
+// Modals
+function openModal(type) {
+  document.getElementById('modalBg').classList.add('open');
+  document.querySelectorAll('.modal > div').forEach(d => d.style.display = 'none');
+  document.getElementById('modal' + type.charAt(0).toUpperCase() + type.slice(1)).style.display = 'block';
+  const infoId = type === 'odber' ? 'odberInfo' : (type === 'presun' ? 'presunInfo' : 'inventuraInfo');
+  document.getElementById(infoId).textContent = 'Pack: ' + CURRENT_PACK;
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function doOdber() {
+  const g = parseFloat(document.getElementById('mnozstvi').value);
+  if (isNaN(g) || g <= 0) { alert('Zadejte množství.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { closeModal(); closeDrawer(); loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .zpracujOdber({ packId: CURRENT_PACK, odebranoG: g, cil: document.getElementById('cil').value, poznamka: document.getElementById('poznamka').value });
+}
+
+function doPresun() {
+  const data = {
+    packId: CURRENT_PACK,
+    novyBox: document.getElementById('novyBox').value.trim(),
+    novaPozice: document.getElementById('novaPozice').value.trim(),
+    poznamka: document.getElementById('presunPozn').value
+  };
+  if (!data.novyBox && !data.novaPozice) { alert('Zadejte box nebo pozici.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { closeModal(); closeDrawer(); loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .zpracujPresun(data);
+}
+
+function doInventura() {
+  const g = parseFloat(document.getElementById('novaHmotnost').value);
+  if (isNaN(g) || g < 0) { alert('Zadejte hmotnost.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { closeModal(); closeDrawer(); loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .zpracujInventura({ packId: CURRENT_PACK, novaHmotnost: g, poznamka: document.getElementById('invPozn').value });
+}
+
+function editNote() {
+  const p = DATA.packs.find(x => x.packId === CURRENT_PACK);
+  const note = prompt('Nová poznámka:', p?.poznamka || '');
+  if (note === null) return;
+  google.script.run
+    .withSuccessHandler(() => { closeDrawer(); loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .upravitPoznamku({ packId: CURRENT_PACK, poznamka: note });
+}
+
+// Nový pack
+function fillNewPackSelects() {
+  const sel = document.getElementById('newSurovina');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Vyberte --</option>';
+  DATA.suroviny.forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${s.id} - ${s.name}</option>`;
+  });
+}
+
+function createPack() {
+  const exp = document.getElementById('newExpirace').value.trim();
+  if (exp && !/^\d{2}\/\d{2}$/.test(exp)) {
+    alert('Expirace musí být MM/YY');
+    return;
+  }
+  const data = {
+    surovinaId: document.getElementById('newSurovina').value,
+    sarze: document.getElementById('newSarze').value,
+    prijatG: parseFloat(document.getElementById('newMnozstvi').value),
+    box: document.getElementById('newBox').value.trim(),
+    pozice: document.getElementById('newPozice').value.trim(),
+    expirace: exp,
+    dodavatel: document.getElementById('newDodavatel').value.trim(),
+    poznamka: document.getElementById('newPoznamka').value
+  };
+  if (!data.surovinaId || isNaN(data.prijatG) || data.prijatG <= 0) {
+    alert('Vyplňte surovinu a hmotnost.');
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(r => {
+      alert('Pack vytvořen: ' + r.message);
+      document.getElementById('newSurovina').value = '';
+      document.getElementById('newMnozstvi').value = '';
+      document.getElementById('newSarze').value = '';
+      document.getElementById('newBox').value = '';
+      document.getElementById('newPozice').value = '';
+      document.getElementById('newExpirace').value = '';
+      document.getElementById('newDodavatel').value = '';
+      document.getElementById('newPoznamka').value = '';
+      loadData();
+    })
+    .withFailureHandler(e => alert(e.message))
+    .zpracujPrijem(data);
+}
+
+// Suroviny
+function renderSuroviny() {
+  const t = document.getElementById('surovinyTable');
+  if (!DATA.suroviny.length) { t.innerHTML = '<p style="color:#666">Žádné suroviny.</p>'; return; }
+  let html = '<table><thead><tr><th>ID</th><th>Název</th><th>Výrobce</th><th>Aktivní</th><th></th></tr></thead><tbody>';
+  DATA.suroviny.forEach(s => {
+    html += `<tr>
+      <td><b>${s.id}</b></td>
+      <td>${s.name}</td>
+      <td>${s.vyrobce||''}</td>
+      <td>${s.aktivni ? '✓' : '✗'}</td>
+      <td>${s.aktivni ? `<button class="btn btn-sm btn-danger" onclick="delSurovina('${s.id}')"><i class="fas fa-trash"></i></button>` : ''}</td>
+    </tr>`;
+  });
+  t.innerHTML = html + '</tbody></table>';
+}
+function addSurovina() {
+  const data = {
+    id: document.getElementById('suvId').value.trim(),
+    name: document.getElementById('suvName').value.trim(),
+    vyrobec: document.getElementById('suvVyrobce').value.trim()
+  };
+  if (!data.id || !data.name) { alert('ID a název jsou povinné.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { document.getElementById('suvId').value=''; document.getElementById('suvName').value=''; document.getElementById('suvVyrobce').value=''; loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .pridatSurovinu(data);
+}
+function delSurovina(id) {
+  if (!confirm('Deaktivovat ' + id + '?')) return;
+  google.script.run.withSuccessHandler(() => loadData()).deaktivovatSurovinu(id);
+}
+
+// Pozice
+function renderPozice() {
+  const t = document.getElementById('poziceTable');
+  if (!DATA.pozice.length) { t.innerHTML = '<p style="color:#666">Žádné pozice.</p>'; return; }
+  let html = '<table><thead><tr><th>ID</th><th>Regál</th><th>Strana</th><th>Popis</th><th>Aktivní</th><th></th></tr></thead><tbody>';
+  DATA.pozice.forEach(p => {
+    html += `<tr>
+      <td><b>${p.id}</b></td><td>${p.regal||''}</td><td>${p.strana||''}</td><td>${p.popis||''}</td>
+      <td>${p.aktivni ? '✓' : '✗'}</td>
+      <td>${p.aktivni ? `<button class="btn btn-sm btn-danger" onclick="delPozice('${p.id}')"><i class="fas fa-trash"></i></button>` : ''}</td>
+    </tr>`;
+  });
+  t.innerHTML = html + '</tbody></table>';
+}
+function addPozice() {
+  const data = {
+    id: document.getElementById('pozId').value.trim(),
+    regal: document.getElementById('pozRegal').value.trim(),
+    strana: document.getElementById('pozStrana').value.trim(),
+    popis: document.getElementById('pozPopis').value.trim()
+  };
+  if (!data.id) { alert('ID je povinné.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { document.getElementById('pozId').value=''; document.getElementById('pozRegal').value=''; document.getElementById('pozStrana').value=''; document.getElementById('pozPopis').value=''; loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .pridatPozici(data);
+}
+function delPozice(id) {
+  if (!confirm('Deaktivovat ' + id + '?')) return;
+  google.script.run.withSuccessHandler(() => loadData()).deaktivovatPozici(id);
+}
+
+// Boxy
+function renderBoxy() {
+  const t = document.getElementById('boxyTable');
+  if (!DATA.boxy.length) { t.innerHTML = '<p style="color:#666">Žádné boxy.</p>'; return; }
+  let html = '<table><thead><tr><th>ID</th><th>Aktivní</th><th>Poznámka</th><th></th></tr></thead><tbody>';
+  DATA.boxy.forEach(b => {
+    html += `<tr>
+      <td><b>${b.id}</b></td><td>${b.aktivni?'✓':'✗'}</td><td>${b.poznamka||''}</td>
+      <td>${b.aktivni ? `<button class="btn btn-sm btn-danger" onclick="delBox('${b.id}')"><i class="fas fa-trash"></i></button>` : ''}</td>
+    </tr>`;
+  });
+  t.innerHTML = html + '</tbody></table>';
+}
+function addBox() {
+  const id = document.getElementById('boxId').value.trim();
+  if (!id) { alert('ID boxu je povinné.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { document.getElementById('boxId').value=''; document.getElementById('boxPozn').value=''; loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .pridatBox({ id: id, poznamka: document.getElementById('boxPozn').value });
+}
+function delBox(id) {
+  if (!confirm('Deaktivovat ' + id + '?')) return;
+  google.script.run.withSuccessHandler(() => loadData()).deaktivovatBox(id);
+}
+
+// Dodavatele
+function renderDodavatele() {
+  const t = document.getElementById('dodavateleTable');
+  if (!DATA.dodavatele.length) { t.innerHTML = '<p style="color:#666">Žádní dodavatelé.</p>'; return; }
+  let html = '<table><thead><tr><th>Název</th><th>Aktivní</th><th>Poznámka</th><th></th></tr></thead><tbody>';
+  DATA.dodavatele.forEach(d => {
+    html += `<tr>
+      <td><b>${d.id}</b></td><td>${d.aktivni?'✓':'✗'}</td><td>${d.poznamka||''}</td>
+      <td>${d.aktivni ? `<button class="btn btn-sm btn-danger" onclick="delDodavatel('${d.id}')"><i class="fas fa-trash"></i></button>` : ''}</td>
+    </tr>`;
+  });
+  t.innerHTML = html + '</tbody></table>';
+}
+function addDodavatel() {
+  const id = document.getElementById('dodId').value.trim();
+  if (!id) { alert('Název je povinný.'); return; }
+  google.script.run
+    .withSuccessHandler(() => { document.getElementById('dodId').value=''; document.getElementById('dodPozn').value=''; loadData(); })
+    .withFailureHandler(e => alert(e.message))
+    .pridatDodavatel({ id: id, poznamka: document.getElementById('dodPozn').value });
+}
+function delDodavatel(id) {
+  if (!confirm('Deaktivovat ' + id + '?')) return;
+  google.script.run.withSuccessHandler(() => loadData()).deaktivovatDodavatel(id);
+}
+
+// Historie
+function loadHistory() {
+  if (!LOADED) return;
+  const typ = document.getElementById('histTyp').value;
+  const pack = document.getElementById('histPack').value.trim();
+  google.script.run
+    .withSuccessHandler(data => {
+      const t = document.getElementById('histTable');
+      if (!data.length) { t.innerHTML = '<p style="color:#666">Žádné události.</p>'; return; }
+      let html = '<table><thead><tr><th>Datum</th><th>Typ</th><th>Pack</th><th>Změna</th><th>Výsledek</th></tr></thead><tbody>';
+      data.forEach(e => {
+        const color = e.zmenaG > 0 ? '#34d399' : (e.zmenaG < 0 ? '#f87171' : '#666');
+        html += `<tr><td>${new Date(e.datum).toLocaleString()}</td><td>${e.typ}</td><td>${e.packId||''}</td><td style="color:${color}">${e.zmenaG>0?'+':''}${e.zmenaG||0}</td><td>${e.aktualneG||''} g</td></tr>`;
+      });
+      t.innerHTML = html + '</tbody></table>';
+    })
+    .getEvents({ typ, packId: pack });
+}
+
+// Export
+function exportCSV() {
+  const c = prompt('Export:\n1 = Packy\n2 = Události\n3 = Suroviny');
+  if (!c) return;
+  const fn = c === '1' ? 'exportPackyCSV' : (c === '2' ? 'exportUdálostiCSV' : (c === '3' ? 'exportSurovinyCSV' : null));
+  if (!fn) return;
+  google.script.run
+    .withSuccessHandler(csv => {
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'export.csv';
+      link.click();
+    })
+    .withFailureHandler(e => alert(e.message))
+    [fn]();
+}
+
+// Start
+window.onload = loadData;
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>NOCTURNE TV — Nuvio-inspired theme</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{
+  color-scheme:dark;
+  --bg:#08090c;--surface:#101217;--surface2:#171a21;--line:rgba(255,255,255,.105);
+  --text:#f5f5f7;--muted:#a0a4ad;--subtle:#737985;--accent:#f4f4f5;
+  --focus:#d9e3ff;--radius:17px;--nav-h:58px;
+  --shadow:0 24px 80px rgba(0,0,0,.52);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:#333842 transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 "DM Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #d5e0ff;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{min-height:100vh;position:relative;isolation:isolate}
+.top-nav-wrap{position:fixed;z-index:30;top:18px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.top-nav{pointer-events:auto;height:var(--nav-h);display:flex;align-items:center;gap:4px;padding:5px 7px;border-radius:999px;background:rgba(22,24,29,.82);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 42px #0008,inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(140%)}
+.brand-mini{height:44px;display:flex;align-items:center;gap:9px;padding:0 13px 0 10px;margin-right:3px}
+.brand-mark{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#bfc4ce);color:#101116;font-size:12px;font-weight:900;letter-spacing:-.08em}
+.brand-mini strong{font-size:11px;letter-spacing:.14em;font-weight:800}
+.nav-tab{height:44px;min-width:88px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:#a6a9b0;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:650;transition:background .2s,color .2s}
+.nav-tab svg{width:16px;height:16px}
+.nav-tab:hover{color:#fff;background:#ffffff0b}
+.nav-tab.active{background:#ffffff13;color:#fff;box-shadow:inset 0 1px #ffffff12}
+.profile-tab{min-width:44px;padding:0 8px}
+.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c59b7a,#655d85);color:white;font-size:10px;font-weight:800;border:1px solid #ffffff44}
+.hero{height:min(790px,88vh);min-height:620px;position:relative;overflow:hidden;background:#17191f}
+.hero-image{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2400&q=88');background-position:center 42%;background-size:cover;transform:scale(1.015);transition:background-image .4s,transform 1.2s}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,12,.94) 0%,rgba(8,9,12,.68) 34%,rgba(8,9,12,.13) 76%),linear-gradient(0deg,#08090c 0%,rgba(8,9,12,.82) 11%,rgba(8,9,12,.12) 56%,rgba(8,9,12,.24) 100%)}
+.hero:before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:160px;background:linear-gradient(0deg,#08090c,transparent)}
+.hero-topline{position:absolute;z-index:2;top:104px;left:clamp(24px,6vw,92px);right:clamp(24px,6vw,92px);display:flex;justify-content:space-between;align-items:center;color:#ffffffc2}
+.hero-topline .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+.hero-topline .feature-count{font-size:10px;letter-spacing:.13em;color:#ffffff99}
+.hero-content{position:absolute;z-index:3;left:clamp(24px,7vw,112px);bottom:128px;width:min(540px,62vw)}
+.hero-kicker{display:flex;align-items:center;gap:11px;color:#e3e5e9;font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:800;margin-bottom:16px}
+.hero-kicker .rule{height:1px;width:28px;background:#ffffff99}
+.hero-title{font-size:clamp(46px,7vw,88px);line-height:.96;letter-spacing:-.075em;font-weight:800;margin:0 0 17px;text-shadow:0 3px 28px #0007}
+.hero-meta{display:flex;align-items:center;gap:11px;flex-wrap:wrap;color:#e0e1e4;font-size:12px;margin-bottom:15px}
+.hero-meta .rating{color:#e8d39b}
+.dot{width:3px;height:3px;border-radius:50%;background:#c6c8cd}
+.hero-description{max-width:455px;color:#d0d1d5;font-size:13px;line-height:1.7;margin:0 0 24px;text-shadow:0 2px 12px #000}
+.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.action-main,.action-secondary,.round-action{height:46px;padding:0 18px;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:750;transition:transform .2s,background .2s,border-color .2s}
+.action-main{background:#f4f4f5;color:#111216}
+.action-main:hover{background:#fff;transform:translateY(-2px)}
+.action-secondary{background:#ffffff17;border-color:#ffffff20;color:white;backdrop-filter:blur(10px)}
+.action-secondary:hover,.round-action:hover{background:#ffffff28;transform:translateY(-2px)}
+.round-action{width:46px;padding:0;background:#ffffff17;border-color:#ffffff25;color:#fff;border-radius:50%;backdrop-filter:blur(10px)}
+.hero-progress{position:absolute;z-index:4;right:clamp(24px,6vw,92px);bottom:150px;display:flex;align-items:center;gap:7px}
+.hero-progress button{height:3px;width:25px;padding:0;border:0;background:#ffffff58;border-radius:10px;transition:width .25s,background .25s}
+.hero-progress button.active{width:48px;background:#fff}
+.content{position:relative;z-index:4;margin-top:-72px;padding:0 clamp(20px,5.2vw,80px) 100px}
+.shelf{margin:0 0 36px;position:relative}
+.shelf-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+.shelf-title-wrap{display:flex;align-items:center;gap:11px;min-width:0}
+.shelf h2{font-size:19px;letter-spacing:-.045em;font-weight:750;margin:0;white-space:nowrap}
+.shelf-sub{font-size:10px;color:var(--subtle);margin-top:3px}
+.view-all{border:0;background:transparent;color:#b5b8bf;font-size:11px;font-weight:650;display:flex;align-items:center;gap:7px;padding:8px 0}
+.view-all:hover{color:white}
+.rail-controls{display:flex;gap:6px;margin-left:auto}
+.rail-btn{width:29px;height:29px;border:1px solid #ffffff19;border-radius:50%;background:#ffffff08;color:#c5c7cd;display:grid;place-items:center}
+.rail-btn:hover{background:#ffffff18;color:#fff}
+.rail-btn svg{width:14px;height:14px}
+.rail{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;padding:3px 2px 14px}
+.rail::-webkit-scrollbar{display:none}
+.poster-card{flex:0 0 clamp(128px,12.2vw,174px);min-width:0;scroll-snap-align:start;border:0;padding:0;background:transparent;text-align:left;position:relative;transition:transform .24s;isolation:isolate}
+.poster-art{width:100%;aspect-ratio:2/2.95;border-radius:12px;position:relative;overflow:hidden;background:var(--poster-bg,linear-gradient(145deg,#3b465c,#13171f));box-shadow:0 8px 22px #0005,inset 0 0 0 1px #ffffff10;transition:box-shadow .24s,transform .24s}
+.poster-art:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08090caa,transparent 58%),var(--poster-image,none);background-size:cover;background-position:center;mix-blend-mode:normal}
+.poster-art:after{content:"";position:absolute;inset:0;border:1px solid #ffffff19;border-radius:inherit;pointer-events:none}
+.poster-card:hover{transform:translateY(-5px)}
+.poster-card:hover .poster-art{box-shadow:0 16px 35px #0009,0 0 0 1px #ffffff55}
+.poster-card:focus-visible{outline:0}
+.poster-card:focus-visible .poster-art{box-shadow:0 0 0 3px #f4f4f5}
+.poster-wordmark{position:absolute;z-index:1;left:10px;right:10px;bottom:15px;font-size:clamp(13px,1.5vw,19px);font-weight:900;line-height:.95;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 2px 12px #000b}
+.poster-eyebrow{position:absolute;z-index:1;left:10px;top:11px;font-size:8px;letter-spacing:.16em;font-weight:900;color:#ffffffc9;text-transform:uppercase}
+.poster-check{position:absolute;z-index:2;top:9px;right:9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#f2f2f3;color:#17181b;opacity:0;transform:scale(.8);transition:.2s}
+.poster-card.saved .poster-check{opacity:1;transform:scale(1)}
+.poster-check svg{width:13px;height:13px;stroke-width:2.5}
+.poster-name{display:block;color:#ececef;font-size:11px;line-height:1.35;margin:8px 1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-year{display:block;color:#777d87;font-size:10px;margin:0 1px}
+.poster-progress{height:3px;background:#ffffff26;overflow:hidden;border-radius:6px;margin:8px 1px 0}
+.poster-progress span{display:block;height:100%;background:#e8e8ed;border-radius:6px}
+.wide-card{flex-basis:clamp(210px,22vw,310px)}
+.wide-card .poster-art{aspect-ratio:16/9}
+.wide-card .poster-wordmark{font-size:18px}
+.live-card{flex-basis:clamp(155px,15vw,210px)}
+.live-card .poster-art{aspect-ratio:16/10}
+.live-card .poster-wordmark{font-size:15px}
+.live-now{position:absolute;z-index:1;top:10px;left:10px;display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.1em;font-weight:800}
+.live-now i{width:6px;height:6px;background:#f16a70;border-radius:50%;box-shadow:0 0 10px #f16a70}
+.empty-state{color:#8e949f;font-size:12px;padding:25px 0}
+.bottom-note{border-top:1px solid #ffffff0d;padding:25px 0 0;color:#626873;font-size:10px;display:flex;justify-content:space-between;gap:15px}
+.overlay{position:fixed;inset:0;z-index:60;background:#000a;backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.dialog{width:min(640px,100%);max-height:min(80vh,760px);overflow:auto;border:1px solid #ffffff1a;border-radius:20px;background:#13151b;box-shadow:var(--shadow);padding:24px}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+.dialog h2{font-size:21px;letter-spacing:-.05em;margin:0}
+.close-btn{width:34px;height:34px;border:1px solid #ffffff17;border-radius:50%;background:#ffffff08;display:grid;place-items:center}
+.close-btn svg{width:16px;height:16px}
+.search-box{height:52px;border:1px solid #ffffff20;background:#ffffff08;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 15px}
+.search-box input{width:100%;border:0;outline:0;background:transparent;color:white;font-size:14px}
+.search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:13px;margin-top:18px}
+.search-results .poster-card{flex:auto;width:100%}
+.profile-options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.profile-option{border:1px solid #ffffff17;border-radius:14px;background:#ffffff06;padding:17px 10px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.profile-option:hover,.profile-option.selected{background:#ffffff12;border-color:#ffffff55}
+.profile-avatar{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;background:linear-gradient(145deg,#c9a184,#675e8f)}
+.profile-option span:last-child{font-size:11px;color:#c8cad0}
+.settings-list{display:grid;gap:10px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #ffffff12;background:#ffffff05;border-radius:12px}
+.setting-row strong{display:block;font-size:12px}.setting-row small{display:block;font-size:10px;color:#8b909a;margin-top:3px}
+.setting-row input[type=checkbox]{accent-color:#e9e9ee;width:17px;height:17px}
+.player-overlay{position:fixed;inset:0;z-index:80;background:#030406;display:none;align-items:center;justify-content:center}
+.player-overlay.open{display:flex}
+.player-screen{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#20242c,#06070a 65%)}
+.player-screen:before{content:"";width:min(560px,70vw);aspect-ratio:16/9;border-radius:50%;background:radial-gradient(ellipse,#41485440,transparent 70%);filter:blur(24px)}
+.player-empty{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;color:#8e949e}
+.player-empty svg{width:38px;height:38px;color:#c8cbd2}
+.player-empty strong{font-size:13px;color:#e6e7ea}
+.player-empty span{font-size:11px}
+.player-top{position:absolute;top:26px;left:30px;right:30px;display:flex;justify-content:space-between;align-items:center}
+.player-controls{position:absolute;left:30px;right:30px;bottom:26px;display:flex;align-items:center;gap:14px}
+.player-controls button{width:38px;height:38px;border:1px solid #ffffff24;background:#ffffff0d;border-radius:50%;display:grid;place-items:center}
+.player-controls .player-main{width:47px;height:47px;background:#f2f2f4;color:#101115;border:0}
+.player-track{height:4px;background:#ffffff30;border-radius:5px;flex:1;position:relative}
+.player-track:before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:white;border-radius:5px}
+.player-time{font-size:10px;color:#b0b4bc}
+.toast{position:fixed;z-index:100;bottom:24px;left:50%;transform:translate(-50%,20px);padding:10px 15px;border:1px solid #ffffff1b;border-radius:10px;background:#191c23;color:#f5f5f6;font-size:11px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 12px 30px #0009}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-bottom{display:none}
+@media(max-width:900px){
+ .hero{height:730px;min-height:640px}
+ .hero-content{bottom:125px;width:min(520px,80vw)}
+ .hero:after{background:linear-gradient(90deg,#08090ce8 0%,#08090c8c 56%,#08090c20),linear-gradient(0deg,#08090c 0%,#08090c90 15%,transparent 68%)}
+ .content{padding-left:22px;padding-right:22px}
+ .poster-card{flex-basis:145px}.wide-card{flex-basis:245px}
+}
+@media(max-width:620px){
+ :root{--nav-h:52px}
+ body{padding-bottom:66px}
+ .top-nav-wrap{top:10px;padding:0 10px}
+ .top-nav{height:52px;width:100%;justify-content:space-between;padding:4px 5px;gap:2px}
+ .brand-mini{height:42px;padding:0 7px;margin:0}.brand-mini strong{display:none}
+ .brand-mark{width:28px;height:28px}
+ .nav-tab{height:42px;min-width:0;padding:0 11px;font-size:10px;gap:6px}
+ .nav-tab svg{width:15px;height:15px}
+ .nav-tab.profile-tab{padding:0 6px}
+ .hero{height:690px;min-height:620px}
+ .hero-image{background-position:58% center}
+ .hero-topline{top:82px;left:20px;right:20px}
+ .hero-content{left:21px;right:21px;bottom:113px;width:auto}
+ .hero-title{font-size:54px}
+ .hero-description{font-size:12px;max-width:100%}
+ .hero-progress{right:22px;bottom:88px}
+ .content{margin-top:-51px;padding:0 16px 65px}
+ .shelf{margin-bottom:27px}
+ .shelf h2{font-size:16px}
+ .poster-card{flex-basis:126px}
+ .wide-card{flex-basis:220px}
+ .live-card{flex-basis:155px}
+ .poster-name{font-size:10px}
+ .rail-controls{display:none}
+ .bottom-note{display:none}
+ .mobile-bottom{position:fixed;z-index:35;bottom:9px;left:12px;right:12px;height:55px;border:1px solid #ffffff19;border-radius:17px;background:#16181ddf;backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:space-around;box-shadow:0 12px 35px #0009}
+ .mobile-bottom button{border:0;background:transparent;color:#9da1aa;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;padding:4px 11px}
+ .mobile-bottom button.active{color:#fff}
+ .mobile-bottom svg{width:18px;height:18px}
+ .profile-options{grid-template-columns:1fr}
+ .profile-option{flex-direction:row;justify-content:flex-start;padding:10px 13px}
+ .profile-avatar{width:39px;height:39px;font-size:12px}
+ .dialog{padding:19px}
+ .search-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .player-top{top:17px;left:15px;right:15px}
+ .player-controls{left:15px;right:15px;bottom:18px;gap:8px}
+ .player-time{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top-nav-wrap">
+    <nav class="top-nav" aria-label="Hlavní navigace">
+      <div class="brand-mini"><span class="brand-mark">N</span><strong>NOCTURNE</strong></div>
+      <button class="nav-tab active" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button class="nav-tab" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Search</span></button>
+      <button class="nav-tab" data-tab="library"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 6v13M8 8h8M8 12h8"/></svg><span>Library</span></button>
+      <button class="nav-tab profile-tab" data-tab="profile" aria-label="Profil"><span class="avatar" id="navAvatar">J</span><span class="desktop-profile-label">Profile</span></button>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-image" id="heroImage"></div>
+    <div class="hero-topline"><span class="tag" id="heroSource">FEATURED · MOVIE</span><span class="feature-count" id="heroCounter">01 / 05</span></div>
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="rule"></span><span id="heroKicker">NOCTURNE ORIGINAL SELECTION</span></div>
+      <h1 class="hero-title" id="heroTitle">THE<br>LAST FRONTIER</h1>
+      <div class="hero-meta" id="heroMeta"><span class="rating">★ 8.7</span><span class="dot"></span><span>2026</span><span class="dot"></span><span>2 h 08 min</span><span class="dot"></span><span>4K UHD</span></div>
+      <p class="hero-description" id="heroDescription">Na hranici známého vesmíru se poslední expedice vydává hledat odpovědi, které mohou změnit budoucnost lidstva.</p>
+      <div class="hero-actions">
+        <button class="action-main" id="heroPlay"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg>Přehrát</button>
+        <button class="action-secondary" id="heroDetails"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Více informací</button>
+        <button class="round-action" id="heroSave" aria-label="Přidat do knihovny"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <div class="hero-progress" id="heroProgress">
+      <button class="active" data-hero="0" aria-label="Položka 1"></button><button data-hero="1" aria-label="Položka 2"></button><button data-hero="2" aria-label="Položka 3"></button><button data-hero="3" aria-label="Položka 4"></button><button data-hero="4" aria-label="Položka 5"></button>
+    </div>
+  </section>
+
+  <main class="content" id="content">
+    <section class="shelf" id="continueShelf">
+      <div class="shelf-head">
+        <div class="shelf-title-wrap"><div><h2>Pokračovat ve sledování</h2><div class="shelf-sub">Navázat tam, kde jste skončili</div></div></div>
+        <div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="continueRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="continueRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+      <div class="rail" id="continueRail"></div>
+    </section>
+
+    <section class="shelf" id="popularMovies">
+      <div class="shelf-head"><div class="shelf-title-wrap"><div><h2>Populární filmy</h2><div class="shelf-sub">Výběr z filmových katalogů</div></div></div><button class="view-all" data-view="movies">Zobrazit vše <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="movieRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="movieRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="rail" id="movieRail"></div>
+    </section>
+
+    <section class="shelf" id="popularSeries">
+      <div class="shelf-head"><div class="shelf-title-wrap"><div><h2>Populární seriály</h2><div class="shelf-sub">Seriály, které stojí za pozornost</div></div></div><button class="view-all" data-view="series">Zobrazit vše <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="seriesRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="seriesRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="rail" id="seriesRail"></div>
+    </section>
+
+    <section class="shelf" id="liveShelf">
+      <div class="shelf-head"><div class="shelf-title-wrap"><div><h2>Živé vysílání</h2><div class="shelf-sub">TV kanály dostupné ve vašem přehledu</div></div></div><button class="view-all" data-view="live">Zobrazit vše <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div class="rail-controls"><button class="rail-btn" data-scroll="-1" data-target="liveRail"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="rail-btn" data-scroll="1" data-target="liveRail"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+      <div class="rail" id="liveRail"></div>
+    </section>
+
+    <div class="bottom-note"><span>NOCTURNE TV · STREAMING LIBRARY THEME</span><span>Obsah je ukázkový · streamy a katalogy lze připojit samostatně</span></div>
+  </main>
+
+  <nav class="mobile-bottom" aria-label="Mobilní navigace">
+    <button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Search</button>
+    <button data-tab="library"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/></svg>Library</button>
+    <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+  </nav>
+</div>
+
+<div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Vyhledávání">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Vyhledávání</h2><button class="close-btn" data-close="searchOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Hledat filmy, seriály nebo kanály…" autocomplete="off"></label>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<div class="overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-label="Profily">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Kdo se dívá?</h2><button class="close-btn" data-close="profileOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="profile-options">
+      <button class="profile-option selected" data-profile="Jakub"><span class="profile-avatar">J</span><span>Jakub</span></button>
+      <button class="profile-option" data-profile="Guest"><span class="profile-avatar" style="background:linear-gradient(145deg,#658ca1,#344b62)">G</span><span>Host</span></button>
+      <button class="profile-option" data-profile="Kids"><span class="profile-avatar" style="background:linear-gradient(145deg,#d9a85b,#865c74)">K</span><span>Děti</span></button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="action-secondary" id="openSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.6 2.8-2.2-.4a7 7 0 0 1-1.4.8l-.8 2h-3.2l-.8-2a7 7 0 0 1-1.4-.8l-2.2.4-1.6-2.8 1.1-1.9a7 7 0 0 1 0-1.6l-1.1-1.9 1.6-2.8 2.2.4a7 7 0 0 1 1.4-.8l.8-2h3.2l.8 2a7 7 0 0 1 1.4.8l2.2-.4 1.6 2.8-1.1 1.9a7 7 0 0 1 0 1.6z"/></svg>Nastavení</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Nastavení">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Nastavení vzhledu</h2><button class="close-btn" data-close="settingsOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="settings-list">
+      <label class="setting-row"><span><strong>Automatické přepínání hero</strong><small>Rotovat vybraný obsah na úvodní ploše</small></span><input type="checkbox" id="autoHero" checked></label>
+      <label class="setting-row"><span><strong>Zobrazit pokračování</strong><small>Řada rozkoukaných titulů na domovské stránce</small></span><input type="checkbox" id="showContinue" checked></label>
+      <label class="setting-row"><span><strong>Omezené animace</strong><small>Vypnout pohybové efekty rozhraní</small></span><input type="checkbox" id="reducedMotion"></label>
+      <label class="setting-row"><span><strong>Kompaktní plakáty</strong><small>Zmenšit šířku karet v katalozích</small></span><input type="checkbox" id="compactPosters"></label>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Detail titulu">
+  <div class="dialog">
+    <div class="dialog-head"><h2 id="detailTitle">Detail</h2><button class="close-btn" data-close="detailOverlay" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div id="detailBody" style="color:#b8bbc2;font-size:12px;line-height:1.75"></div>
+    <div style="display:flex;gap:9px;margin-top:19px"><button class="action-main" id="detailPlay"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg>Přehrát</button><button class="action-secondary" id="detailSave">Přidat do knihovny</button></div>
+  </div>
+</div>
+
+<div class="player-overlay" id="playerOverlay">
+  <div class="player-screen"></div>
+  <div class="player-top"><span style="font-size:11px;font-weight:700;letter-spacing:.08em" id="playerTitle">NOCTURNE PLAYER</span><button class="close-btn" id="closePlayer" aria-label="Zavřít přehrávač"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="player-empty"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><strong>Čeká se na stream</strong><span>Pro skutečné přehrávání připojte video URL nebo M3U/M3U8 zdroj.</span></div>
+  <div class="player-controls">
+    <button id="playerPlay" class="player-main"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg></button>
+    <span class="player-time">00:00</span><div class="player-track"></div><span class="player-time">00:00</span>
+    <button id="playerVolume" aria-label="Hlasitost"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a5 5 0 0 1 0 6"/></svg></button>
+    <button id="playerFullscreen" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const art = [
+    {id:'frontier',title:'The Last Frontier',year:'2026',type:'movie',rating:'8.7',runtime:'2 h 08 min',genre:'Sci-fi · Dobrodružný',description:'Na hranici známého vesmíru se poslední expedice vydává hledat odpovědi, které mohou změnit budoucnost lidstva.',bg:"url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80')",word:'LAST<br>FRONTIER',color:'linear-gradient(145deg,#253c5c,#080c18)'},
+    {id:'desert',title:'Distant Suns',year:'2025',type:'movie',rating:'8.4',runtime:'1 h 56 min',genre:'Sci-fi · Drama',description:'Osamělá cesta napříč nekonečnou pouští odhalí stopy civilizace, o které se mělo navždy mlčet.',bg:"url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=500&q=80')",word:'DISTANT<br>SUNS',color:'linear-gradient(145deg,#bd8055,#211d22)'},
+    {id:'ocean',title:'Below the Surface',year:'2026',type:'series',rating:'9.0',runtime:'8 epizod',genre:'Thriller · Mystery',description:'Pod hladinou se skrývá svět, který neměl být objeven. Každý nový sestup přináší další otázky.',bg:"url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=500&q=80')",word:'BELOW THE<br>SURFACE',color:'linear-gradient(145deg,#14617a,#071721)'},
+    {id:'city',title:'Neon District',year:'2025',type:'series',rating:'8.2',runtime:'2 série',genre:'Krimi · Sci-fi',description:'Město, které nikdy nespí. Detektivka hledá pravdu v ulicích, kde má každá vzpomínka svou cenu.',bg:"url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80')",word:'NEON<br>DISTRICT',color:'linear-gradient(145deg,#60456f,#11101a)'},
+    {id:'wild',title:'Into the Wild',year:'2024',type:'movie',rating:'8.6',runtime:'1 h 48 min',genre:'Dokumentární · Příroda',description:'Cesta do míst, kde člověk přestává být středem světa a znovu objevuje sílu přírody.',bg:"url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=85')",poster:"url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=500&q=80')",word:'INTO THE<br>WILD',color:'linear-gradient(145deg,#4c684c,#111b18)'}
+  ];
+  const movies = [
+    ['m1','Distant Suns','2025','8.4','Sci-fi', 'url(https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=500&q=80)','DISTANT<br>SUNS'],
+    ['m2','The Deep','2026','8.1','Thriller','url(https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=500&q=80)','THE<br>DEEP'],
+    ['m3','Into the Wild','2024','8.6','Drama','url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=500&q=80)','INTO THE<br>WILD'],
+    ['m4','Afterlight','2025','7.9','Drama','url(https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80)','AFTER<br>LIGHT'],
+    ['m5','Blue Horizon','2026','8.3','Adventure','url(https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80)','BLUE<br>HORIZON'],
+    ['m6','The Quiet Earth','2025','8.8','Sci-fi','url(https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80)','QUIET<br>EARTH'],
+    ['m7','Nocturne','2024','8.0','Mystery','url(https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=500&q=80)','NOCTURNE'],
+    ['m8','Last Signal','2025','7.8','Sci-fi','url(https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=500&q=80)','LAST<br>SIGNAL']
+  ].map(x=>({id:x[0],title:x[1],year:x[2],rating:x[3],genre:x[4],type:'movie',poster:x[5],word:x[6],description:'Ukázkový titul v katalogu NOCTURNE. Připojte zdroj metadat a zobrazí se kompletní popis, obsazení a dostupné streamy.',bg:x[5],runtime:'1 h 52 min',color:'linear-gradient(145deg,#38475d,#11151d)'}));
+  const series = [
+    ['s1','Below the Surface','2026','9.0','Thriller','url(https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=500&q=80)','BELOW THE<br>SURFACE'],
+    ['s2','Neon District','2025','8.2','Krimi','url(https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&q=80)','NEON<br>DISTRICT'],
+    ['s3','The Summit','2024','8.5','Drama','url(https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80)','THE<br>SUMMIT'],
+    ['s4','Orbit','2026','8.7','Sci-fi','url(https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80)','ORBIT'],
+    ['s5','Wildlands','2025','8.1','Adventure','url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=500&q=80)','WILDLANDS'],
+    ['s6','Dark Matter','2024','8.4','Sci-fi','url(https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=500&q=80)','DARK<br>MATTER']
+  ].map(x=>({id:x[0],title:x[1],year:x[2],rating:x[3],genre:x[4],type:'series',poster:x[5],word:x[6],description:'Ukázkový seriál v katalogu NOCTURNE. Po připojení katalogu se načtou sezóny a epizody.',bg:x[5],runtime:'1 série',color:'linear-gradient(145deg,#38475d,#11151d)'}));
+  const live = [
+    ['tv1','ČT 1','Veřejnoprávní','ČT','linear-gradient(135deg,#235c9d,#0b1930)'],
+    ['tv2','ČT 2','Dokumenty','ČT2','linear-gradient(135deg,#54824f,#142b1a)'],
+    ['tv3','Nova','Zábava','N','linear-gradient(135deg,#24336e,#080e2a)'],
+    ['tv4','Prima','Filmy a seriály','P','linear-gradient(135deg,#875d9f,#2a1839)'],
+    ['tv5','ČT Sport','Sport','SPORT','linear-gradient(135deg,#a93e37,#371514)'],
+    ['tv6','CNN Prima News','Zprávy','CNN','linear-gradient(135deg,#792c35,#260d18)']
+  ].map(x=>({id:x[0],title:x[1],year:'LIVE',type:'live',genre:x[2],short:x[3],color:x[4],description:'Ukázková položka živého vysílání. Pro skutečný přenos připojte vlastní M3U/M3U8 playlist.',poster:null,word:x[3],bg:null,rating:'LIVE'}));
+  const all=[...art,...movies,...series,...live];
+  let selected=art[0],heroIndex=0,profile='Jakub',saved=new Set(['s2','m5']),playing=false,heroTimer=null;
+  const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)};
+  const makeCard=(item,kind='poster')=>{
+    const b=document.createElement('button');b.className='poster-card '+(kind==='wide'?'wide-card':'')+(kind==='live'?' live-card':'');b.type='button';b.dataset.id=item.id;b.setAttribute('aria-label',item.title);
+    const bg=item.color||'linear-gradient(145deg,#38475d,#11151d)';
+    const posterStyle=item.poster?`--poster-image:${item.poster};`:'';
+    const word=item.word||item.title;
+    b.innerHTML=`<div class="poster-art" style="--poster-bg:${bg};${posterStyle}">${item.type==='live'?'<span class="live-now"><i></i> LIVE</span>':'<span class="poster-eyebrow">'+(item.type==='series'?'SERIES':'FILM')+'</span>'}<span class="poster-wordmark">${word}</span><span class="poster-check"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div><span class="poster-name">${item.title}</span><span class="poster-year">${item.type==='live'?item.genre:item.year+(item.rating?' · ★ '+item.rating:'')}</span>${item.progress?`<span class="poster-progress"><span style="width:${item.progress}%"></span></span>`:''}`;
+    if(saved.has(item.id))b.classList.add('saved');
+    b.addEventListener('click',()=>selectItem(item));
+    b.addEventListener('contextmenu',e=>{e.preventDefault();toggleSave(item,b)});
+    return b;
+  };
+  function renderRails(){
+    const cont=[
+      {...movies[2],progress:68},{...series[1],progress:32},{...movies[5],progress:84},{...series[3],progress:15},{...movies[0],progress:51}
+    ];
+    $('#continueRail').replaceChildren(...cont.map(x=>makeCard(x)));
+    $('#movieRail').replaceChildren(...movies.map(x=>makeCard(x)));
+    $('#seriesRail').replaceChildren(...series.map(x=>makeCard(x)));
+    $('#liveRail').replaceChildren(...live.map(x=>makeCard(x,'live')));
+    $('#continueShelf').hidden=!$('#showContinue').checked;
+  }
+  function showHero(item,index=0){
+    selected=item;heroIndex=index;
+    $('#heroImage').style.backgroundImage=item.bg||'radial-gradient(circle at 70% 40%,#333,#101116)';
+    $('#heroTitle').innerHTML=item.title.toUpperCase().replace(' ','<br>');
+    $('#heroSource').textContent=item.type==='live'?'LIVE TV · CHANNEL':item.type==='series'?'FEATURED · SERIES':'FEATURED · MOVIE';
+    $('#heroKicker').textContent=item.type==='live'?'LIVE CHANNEL SELECTION':'NOCTURNE ORIGINAL SELECTION';
+    $('#heroMeta').innerHTML=`<span class="rating">★ ${item.rating||'LIVE'}</span><span class="dot"></span><span>${item.year||'LIVE'}</span><span class="dot"></span><span>${item.runtime||item.genre}</span><span class="dot"></span><span>${item.genre}</span>`;
+    $('#heroDescription').textContent=item.description;
+    $('#heroCounter').textContent=String(index+1).padStart(2,'0')+' / 05';
+    $$('#heroProgress button').forEach((b,i)=>b.classList.toggle('active',i===index));
+    $('#heroSave').innerHTML=saved.has(item.id)?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    $('#heroSave').setAttribute('aria-label',saved.has(item.id)?'Odebrat z knihovny':'Přidat do knihovny');
+    $('#heroSave').title=saved.has(item.id)?'Odebrat z knihovny':'Přidat do knihovny';
+  }
+  function selectItem(item){
+    const idx=art.findIndex(x=>x.id===item.id);
+    showHero(item,idx>=0?idx:heroIndex);
+    $('#hero').scrollIntoView({behavior:'smooth',block:'start'});
+    if(item.type==='live')toast('Vybrán kanál '+item.title);
+  }
+  function toggleSave(item=selected,card=null){
+    if(saved.has(item.id))saved.delete(item.id);else saved.add(item.id);
+    if(card)card.classList.toggle('saved',saved.has(item.id));
+    $('#heroSave').innerHTML=saved.has(selected.id)?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    toast(saved.has(item.id)?'Přidáno do knihovny':'Odebráno z knihovny');
+    if($('#libraryView')){}
+  }
+  function openOverlay(id){$('#'+id).classList.add('open');if(id==='searchOverlay'){$('#searchInput').focus();renderSearch('')}}
+  function closeOverlay(id){$('#'+id).classList.remove('open')}
+  function renderSearch(q){
+    const normalized=q.trim().toLowerCase();
+    const matches=all.filter(x=>!normalized||[x.title,x.genre,x.type].join(' ').toLowerCase().includes(normalized)).slice(0,20);
+    const root=$('#searchResults');root.replaceChildren();
+    if(!matches.length){root.innerHTML='<div class="empty-state">Nic jsme nenašli. Zkuste jiný výraz.</div>';return}
+    matches.forEach(x=>root.appendChild(makeCard(x,x.type==='live'?'live':'poster')));
+  }
+  function openDetails(){
+    $('#detailTitle').textContent=selected.title;
+    $('#detailBody').innerHTML=`<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px;color:#e3e4e8"><span>★ ${selected.rating||'LIVE'}</span><span>·</span><span>${selected.year||'LIVE'}</span><span>·</span><span>${selected.genre}</span></div>${selected.description}<p style="color:#757b85;margin-top:12px">Tato šablona obsahuje ukázková metadata. Po připojení katalogu lze zobrazovat skutečné informace, obsazení, sezóny, epizody a dostupné zdroje.</p>`;
+    $('#detailSave').textContent=saved.has(selected.id)?'Odebrat z knihovny':'Přidat do knihovny';
+    openOverlay('detailOverlay');
+  }
+  function openPlayer(){
+    $('#playerTitle').textContent=selected.title.toUpperCase();
+    $('#playerOverlay').classList.add('open');playing=false;
+    $('#playerPlay').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m8 5 11 7-11 7z"/></svg>';
+  }
+  function activateTab(tab){
+    $$('.nav-tab,[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    if(tab==='search'){openOverlay('searchOverlay');return}
+    if(tab==='profile'){openOverlay('profileOverlay');return}
+    if(tab==='library'){
+      const items=all.filter(x=>saved.has(x.id));
+      $('#detailTitle').textContent='Moje knihovna';
+      $('#detailBody').innerHTML='<div id="libraryCards" class="search-results"></div>';
+      const root=$('#detailBody #libraryCards');
+      if(!items.length)root.innerHTML='<div class="empty-state">Knihovna je zatím prázdná.</div>';
+      else items.forEach(x=>root.appendChild(makeCard(x,x.type==='live'?'live':'poster')));
+      $('#detailPlay').style.display='none';$('#detailSave').style.display='none';
+      openOverlay('detailOverlay');return;
+    }
+    $('#detailPlay').style.display='inline-flex';$('#detailSave').style.display='inline-flex';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  // Hero and poster rows
+  renderRails();showHero(art[0],0);
+  $$('#heroProgress button').forEach((b)=>b.addEventListener('click',()=>{clearInterval(heroTimer);showHero(art[Number(b.dataset.hero)],Number(b.dataset.hero));startHeroTimer()}));
+  function startHeroTimer(){clearInterval(heroTimer);if(!$('#autoHero').checked)return;heroTimer=setInterval(()=>showHero(art[(heroIndex+1)%art.length],(heroIndex+1)%art.length),8500)}
+  startHeroTimer();
+  // Navigation
+  $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.close)));
+  $$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlay(o.id)}));
+  $('#searchInput').addEventListener('input',e=>renderSearch(e.target.value));
+  $('#heroPlay').addEventListener('click',openPlayer);
+  $('#heroDetails').addEventListener('click',openDetails);
+  $('#heroSave').addEventListener('click',()=>toggleSave());
+  $('#detailPlay').addEventListener('click',()=>{closeOverlay('detailOverlay');openPlayer()});
+  $('#detailSave').addEventListener('click',()=>{toggleSave();$('#detailSave').textContent=saved.has(selected.id)?'Odebrat z knihovny':'Přidat do knihovny'});
+  $('#closePlayer').addEventListener('click',()=>$('#playerOverlay').classList.remove('open'));
+  $('#playerPlay').addEventListener('click',()=>toast('Přehrávač čeká na připojený stream'));
+  $('#playerVolume').addEventListener('click',()=>toast('Hlasitost bude ovládána přehrávačem po připojení streamu'));
+  $('#playerFullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)$('#playerOverlay').requestFullscreen?.();else document.exitFullscreen?.()});
+  $('#openSettings').addEventListener('click',()=>{closeOverlay('profileOverlay');openOverlay('settingsOverlay')});
+  $$('.profile-option').forEach(b=>b.addEventListener('click',()=>{profile=b.dataset.profile;$('#navAvatar').textContent=profile[0];$$('.profile-option').forEach(x=>x.classList.toggle('selected',x===b));toast('Profil: '+profile);closeOverlay('profileOverlay')}));
+  $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.target).scrollBy({left:Number(b.dataset.scroll)*500,behavior:'smooth'})}));
+  $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{activateTab('library');toast('Katalog lze napojit na vybraný zdroj')}));
+  $('#autoHero').addEventListener('change',startHeroTimer);
+  $('#showContinue').addEventListener('change',()=>$('#continueShelf').hidden=!$('#showContinue').checked);
+  $('#compactPosters').addEventListener('change',e=>document.documentElement.style.setProperty('--poster-width',e.target.checked?'118px':'174px'));
+  $('#reducedMotion').addEventListener('change',e=>document.documentElement.style.setProperty('scroll-behavior',e.target.checked?'auto':'smooth'));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){$$('.overlay.open').forEach(x=>x.classList.remove('open'));$('#playerOverlay').classList.remove('open')}
+    if(e.key==='/'&&!e.target.matches('input')){e.preventDefault();openOverlay('searchOverlay')}
+    if(e.key.toLowerCase()==='f'&&!e.target.matches('input')){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+  });
+})();
+</script>
+</body>
+</html>

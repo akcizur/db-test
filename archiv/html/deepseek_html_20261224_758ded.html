@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font layout A4 — abeceda / symboly (lite)</title>
+<style>
+/* ===== A4 portrait, bez okrajů stránky ===== */
+@page { size: A4 portrait; margin: 0; }
+
+:root{
+  --ink:#111;
+  --line-soft:#cfcfcf;
+  --line-mid:#9a9a9a;
+  --line-base:#444;
+  --border:#e2e2e2;
+  --pad:12mm;              /* bezpečný vnitřní okraj pro tiskárnu */
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+
+body{
+  background:#eceff1;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color:var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---------- toolbar (jen na obrazovce) ---------- */
+.toolbar{
+  display:flex;
+  gap:3mm;
+  align-items:center;
+  justify-content:center;
+  padding:5mm 0 0;
+  font-size:9pt;
+}
+.toolbar button{
+  font:inherit;
+  padding:2mm 5mm;
+  border:1px solid #999;
+  background:#fff;
+  border-radius:1.5mm;
+  cursor:pointer;
+}
+.toolbar button:hover{ background:#f3f3f3; }
+.toolbar .hint{ color:#777; }
+
+/* ---------- stránka A4 ---------- */
+.sheet{
+  width:210mm;
+  height:297mm;
+  padding:var(--pad);
+  margin:8mm auto;
+  background:#fff;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);
+  display:flex;
+  flex-direction:column;
+  gap:3mm;
+  overflow:hidden;
+}
+
+/* ---------- hlavička ---------- */
+.head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4mm;
+  border-bottom:1px solid var(--border);
+  padding-bottom:2mm;
+}
+.head h1{ font-size:11pt; margin:0; font-weight:600; letter-spacing:.2px; }
+.head .num{ font-size:8pt; color:#9a9a9a; font-variant-numeric:tabular-nums; }
+
+/* ---------- legenda vodítek ---------- */
+.legend{
+  flex:0 0 auto;
+  display:flex;
+  gap:6mm;
+  flex-wrap:wrap;
+  font-size:7pt;
+  color:#9a9a9a;
+}
+.legend span{ display:inline-flex; align-items:center; gap:1.5mm; }
+.legend i{ display:block; width:5mm; height:0; border-top:1px dashed var(--line-soft); }
+.legend i.l-cap, .legend i.l-xh{ border-top-color:var(--line-mid); }
+.legend i.l-base{ border-top:1px solid var(--line-base); }
+.legend i.l-desc{ border-top:1px dotted var(--line-soft); }
+
+/* ---------- mřížka vyplní zbytek A4 ---------- */
+.grid{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  grid-template-rows:repeat(6, 1fr);   /* řádky se roztáhnou na A4 */
+  gap:3mm;
+}
+
+.cell{
+  border:1px solid var(--border);
+  border-radius:1.5mm;
+  padding:1.5mm;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+
+.tag{
+  flex:0 0 auto;
+  height:4mm;
+  display:flex;
+  align-items:center;
+  gap:1.5mm;
+  font-size:7pt;
+  line-height:1;
+  color:#9a9a9a;
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;
+}
+.tag .ch{
+  font-size:8.5pt;
+  color:#666;
+  font-weight:600;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.tag .cp{ font-size:6.5pt; letter-spacing:.2px; color:#b5b5b5; }
+
+.draw{
+  position:relative;
+  flex:1 1 auto;
+  margin-top:0.5mm;
+  min-height:0;
+}
+
+.g{
+  position:absolute;
+  left:0; right:0;
+  height:0;
+  border-top:1px dashed var(--line-soft);
+}
+.g.asc { top:0;   }
+.g.cap { top:15%; border-top-color:var(--line-mid); }
+.g.xh  { top:33%; border-top-color:var(--line-mid); }
+.g.base{ top:75%; border-top:1px solid var(--line-base); }
+.g.desc{ bottom:0; border-top:1px dotted var(--line-soft); }
+
+/* ---------- tisk na A4 ---------- */
+@media print{
+  body{ background:#fff; }
+  .toolbar{ display:none; }
+  .sheet{
+    margin:0;
+    box-shadow:none;
+    height:297mm;
+  }
+  /* nová stránka jen mezi listy, ne na konci → žádná prázdná stránka */
+  .sheet:not(:last-of-type){
+    break-after:page;
+    page-break-after:always;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">🖨 Tisk / Uložit PDF (A4)</button>
+  <span class="hint">Měřítko 100 %, okraje „žádné“ (None)</span>
+</div>
+
+<div id="app"></div>
+
+<script>
+/* ====== nastavení ====== */
+const COLS = 6;
+const ROWS = 6;
+const PER  = COLS * ROWS;   /* 36 pozic na A4 */
+
+const SYMBOLS = [
+  '.', ',', ':', ';', '!', '?', "'", '"',
+  '-', '–', '—', '(', ')', '[', ']', '{', '}',
+  '/', '\\', '&', '@', '#', '*', '+', '=',
+  '<', '>', '%', '_', '~', '$', '€', '§', '°'
+];
+
+const SHEETS = [
+  { n:'01', title:'Velká písmena + číslice',
+    glyphs:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...'0123456789'] },
+  { n:'02', title:'Malá písmena',
+    glyphs:[...'abcdefghijklmnopqrstuvwxyz'] },
+  { n:'03', title:'Symboly',
+    glyphs:SYMBOLS }
+];
+
+/* ====== pomocné funkce ====== */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const cp  = ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+
+const GUIDES = ['asc','cap','xh','base','desc']
+  .map(c => `<span class="g ${c}"></span>`).join('');
+
+function cell(glyph){
+  const tag = glyph
+    ? `<div class="tag"><span class="ch">${esc(glyph)}</span><span class="cp">${cp(glyph)}</span></div>`
+    : `<div class="tag"><span class="cp">—</span></div>`;
+  return `<div class="cell">${tag}<div class="draw">${GUIDES}</div></div>`;
+}
+
+const legend = `
+  <div class="legend">
+    <span><i class="l-asc"></i>ascender</span>
+    <span><i class="l-cap"></i>cap height</span>
+    <span><i class="l-xh"></i>x-height</span>
+    <span><i class="l-base"></i>baseline</span>
+    <span><i class="l-desc"></i>descender</span>
+  </div>`;
+
+/* ====== vykreslení ====== */
+const app = document.getElementById('app');
+
+SHEETS.forEach(s => {
+  const cells = [];
+  for (let i = 0; i < PER; i++) cells.push(cell(s.glyphs[i] || ''));
+
+  app.insertAdjacentHTML('beforeend', `
+    <section class="sheet">
+      <header class="head">
+        <h1>${s.n} · ${s.title}</h1>
+        <span class="num">${s.glyphs.length} / ${PER}</span>
+      </header>
+      ${legend}
+      <div class="grid">${cells.join('')}</div>
+    </section>`);
+});
+</script>
+</body>
+</html>

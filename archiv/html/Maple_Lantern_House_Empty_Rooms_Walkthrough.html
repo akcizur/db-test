@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#10130f" />
+  <title>Maple Lantern House · Empty Rooms · Atmosphere Walkthrough</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #10130f; }
+    canvas { display: block; position: fixed; inset: 0; outline: none; }
+    #panel { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 22px; background: rgba(8, 11, 9, .32); backdrop-filter: blur(7px); }
+    #card { width: min(440px, 100%); padding: 30px; border: 1px solid rgba(238, 240, 222, .14); border-radius: 17px; background: rgba(17, 22, 18, .94); box-shadow: 0 24px 90px rgba(0,0,0,.38); }
+    .eyebrow { color: #a9bc95; font-size: 10px; font-weight: 750; letter-spacing: .19em; text-transform: uppercase; }
+    h1 { margin: 13px 0 9px; color: #f0f0e5; font-size: clamp(27px, 5vw, 36px); line-height: 1.03; letter-spacing: -.05em; font-weight: 620; }
+    #intro { margin: 0 0 23px; color: #b6beb2; font-size: 13px; line-height: 1.65; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    button { min-height: 43px; border: 1px solid rgba(255,255,255,.17); border-radius: 8px; padding: 0 15px; color: #f0f0e8; background: rgba(255,255,255,.06); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .16s, transform .16s; }
+    button:hover { background: rgba(255,255,255,.12); transform: translateY(-1px); }
+    button.primary { color: #141a12; background: #d3dfbd; border-color: #d3dfbd; }
+    button.primary:hover { background: #e2ebd2; }
+    button:disabled { opacity: .43; cursor: wait; transform: none; }
+    #fileInput { display: none; }
+    #controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 16px; margin-top: 23px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); }
+    .control { color: #aeb8ab; font-size: 11px; line-height: 1.5; }
+    kbd { display: inline-grid; min-width: 22px; height: 22px; place-items: center; margin-right: 4px; padding: 0 5px; border: 1px solid rgba(255,255,255,.16); border-radius: 5px; color: #eff0e9; background: rgba(255,255,255,.055); font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    #message { min-height: 17px; margin-top: 15px; color: #d7c99e; font-size: 11px; line-height: 1.5; }
+    #mobileNote { margin-top: 10px; color: #879286; font-size: 10px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    #hud { position: fixed; z-index: 2; inset: 0; pointer-events: none; color: #f3f2e9; text-shadow: 0 1px 5px rgba(0,0,0,.45); }
+    #brand { position: absolute; top: 21px; left: 23px; display: grid; gap: 3px; }
+    #brand strong { font-size: 12px; letter-spacing: .04em; }
+    #brand span { color: rgba(240,240,229,.67); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; }
+    #status { position: absolute; top: 24px; right: 23px; color: rgba(240,240,229,.72); font-size: 9px; letter-spacing: .14em; }
+    #crosshair { position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; transform: translate(-50%,-50%); border: 1px solid rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 5px rgba(0,0,0,.7); }
+    #hint { position: absolute; left: 50%; bottom: 23px; transform: translateX(-50%); padding: 9px 13px; border: 1px solid rgba(255,255,255,.14); border-radius: 7px; color: rgba(245,245,236,.82); background: rgba(11,14,12,.48); font-size: 10px; white-space: nowrap; }
+    @media (max-width: 540px) { #card { padding: 24px; } #brand { top: 14px; left: 15px; } #status { top: 16px; right: 15px; } #hint { bottom: 14px; font-size: 9px; } }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <section id="panel">
+    <div id="card">
+      <div class="eyebrow">First-person · empty architecture · enhanced render</div>
+      <h1>Maple Lantern House · Empty Rooms</h1>
+      <p id="intro">A clean first-person tour of the empty house shell, with corrected palette textures, soft architectural shadows and a calm daylight atmosphere.</p>
+      <div class="actions">
+        <button id="startBtn" class="primary" disabled>Loading house…</button>
+        <button id="loadBtn">Choose another model</button>
+        <input id="fileInput" type="file" accept=".glb,model/gltf-binary" />
+      </div>
+      <div id="controls">
+        <div class="control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
+        <div class="control"><kbd>Mouse</kbd> Look around</div>
+        <div class="control"><kbd>Shift</kbd> Walk faster</div>
+        <div class="control"><kbd>Esc</kbd> Pause / release mouse</div>
+      </div>
+      <div id="message">Preparing the low-poly scene…</div>
+      <div id="mobileNote">Desktop browser recommended. Click Start to capture the mouse; Esc releases it.</div>
+    </div>
+  </section>
+
+  <div id="hud" class="hidden">
+    <div id="brand"><strong>MAPLE LANTERN HOUSE</strong><span>EMPTY ROOMS · SOFT SHADOWS</span></div>
+    <div id="status">WASD · MOUSE LOOK · DAYLIGHT</div>
+    <div id="crosshair"></div>
+    <div id="hint">WASD move <span style="opacity:.45">/</span> Shift faster <span style="opacity:.45">/</span> Esc pause</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const panel = document.querySelector('#panel');
+    const startBtn = document.querySelector('#startBtn');
+    const loadBtn = document.querySelector('#loadBtn');
+    const fileInput = document.querySelector('#fileInput');
+    const message = document.querySelector('#message');
+    const hud = document.querySelector('#hud');
+
+    const scene = new THREE.Scene();
+    const atmosphereColor = new THREE.Color(0xb1c0bb);
+    scene.background = atmosphereColor;
+    scene.fog = new THREE.Fog(atmosphereColor, 42, 138);
+
+    const camera = new THREE.PerspectiveCamera(73, innerWidth / innerHeight, 0.035, 220);
+    camera.rotation.order = 'YXZ';
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.35));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.13;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.tabIndex = 0;
+    document.body.insertBefore(renderer.domElement, panel);
+
+    // Soft daylight and cool sky fill keep closed rooms readable without flattening the low-poly shapes.
+    const hemi = new THREE.HemisphereLight(0xe4eeeb, 0x6d5947, 1.28);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffdfb5, 2.05);
+    sun.castShadow = true;
+    sun.position.set(-18, 30, 22);
+    sun.target.position.set(0, 3.0, 0);
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -12.5;
+    sun.shadow.camera.right = 12.5;
+    sun.shadow.camera.top = 12.5;
+    sun.shadow.camera.bottom = -12.5;
+    sun.shadow.camera.near = 0.1;
+    sun.shadow.camera.far = 95;
+    sun.shadow.bias = -0.00018;
+    sun.shadow.normalBias = 0.022;
+    sun.shadow.radius = 3.5;
+    sun.shadow.autoUpdate = true;
+    scene.add(sun, sun.target);
+
+    const skyFill = new THREE.DirectionalLight(0xc9dce2, 0.38);
+    skyFill.position.set(12, 7, -15);
+    scene.add(skyFill);
+    scene.add(new THREE.AmbientLight(0xffead1, 0.16));
+
+    // Lightweight sky shader: pale horizon, cool zenith and a restrained warm sun halo.
+    const skyMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uHorizon: { value: new THREE.Color(0xb7c7c1) },
+        uZenith: { value: new THREE.Color(0x789394) },
+        uSunDirection: { value: new THREE.Vector3(-0.43, 0.70, 0.56).normalize() },
+        uSunColor: { value: new THREE.Color(0xffd9ad) }
+      },
+      vertexShader: `
+        varying vec3 vSkyDirection;
+        void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vSkyDirection = normalize(worldPosition.xyz - cameraPosition);
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uHorizon;
+        uniform vec3 uZenith;
+        uniform vec3 uSunDirection;
+        uniform vec3 uSunColor;
+        varying vec3 vSkyDirection;
+        void main() {
+          vec3 ray = normalize(vSkyDirection);
+          float height = clamp(ray.y * 0.5 + 0.5, 0.0, 1.0);
+          float gradient = smoothstep(0.13, 0.92, height);
+          vec3 sky = mix(uHorizon, uZenith, gradient);
+          float sunDot = max(dot(ray, normalize(uSunDirection)), 0.0);
+          float glow = pow(sunDot, 10.0) * 0.16 + pow(sunDot, 90.0) * 0.45;
+          sky += uSunColor * glow;
+          gl_FragColor = vec4(sky, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+      fog: false
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 18), skyMaterial);
+    skyDome.frustumCulled = false;
+    skyDome.renderOrder = -1000;
+    scene.add(skyDome);
+
+    const loader = new GLTFLoader();
+    const clock = new THREE.Clock();
+    const keys = new Set();
+    const raycaster = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    const direction = new THREE.Vector3();
+    const collisionMeshes = [];
+    const floorMeshes = [];
+    const player = { x: 2.7, z: 2.15, floor: 0, height: 1.62, radius: 0.22, yaw: 0, pitch: 0 };
+    const wallPattern = /interior_shell|oak_and_plaster|facade_trim|clear_glazing/i;
+    const floorPattern = /interior_shell|oak_and_plaster|stair|roof_and_verandas/i;
+    const ring = [
+      [0,0], [1,0], [-1,0], [0,1], [0,-1],
+      [.72,.72], [.72,-.72], [-.72,.72], [-.72,-.72]
+    ];
+    let modelRoot = null;
+    let isLocked = false;
+    let loaded = false;
+
+    function setMessage(text, error = false) {
+      message.textContent = text;
+      message.style.color = error ? '#f0a69a' : '#d7c99e';
+    }
+
+    function tuneTexture(texture, kind = 'color') {
+      if (!texture) return;
+      if (kind === 'color' || kind === 'emissive') {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        // Keep palette pixels crisp while blending between mip levels to reduce distance shimmer.
+        texture.magFilter = THREE.NearestFilter;
+        texture.minFilter = THREE.NearestMipmapLinearFilter;
+        texture.anisotropy = 1;
+      } else {
+        // Normal, roughness, metalness and occlusion maps are data, never sRGB.
+        texture.colorSpace = THREE.NoColorSpace;
+        texture.magFilter = THREE.LinearFilter;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      }
+      texture.generateMipmaps = true;
+      texture.needsUpdate = true;
+    }
+
+    function styleModel(root) {
+      const architecturePattern = /oak_and_plaster|interior_shell|facade_trim|stair|roof_and_verandas/i;
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.frustumCulled = true;
+        const isGlass = /clear_glazing/i.test(obj.name);
+        const isArchitecture = architecturePattern.test(obj.name);
+        const isGround = /meadow|garden|grass|road|sidewalk/i.test(obj.name);
+        // Building pieces cast the useful shadows; foliage/photo cards stay cheap and artifact-free.
+        obj.castShadow = isArchitecture && !isGlass;
+        obj.receiveShadow = isArchitecture || isGround;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          mat.flatShading = true;
+          if (mat.map) tuneTexture(mat.map, 'color');
+          if (mat.emissiveMap) tuneTexture(mat.emissiveMap, 'emissive');
+          if (mat.normalMap) tuneTexture(mat.normalMap, 'data');
+          if (mat.roughnessMap) tuneTexture(mat.roughnessMap, 'data');
+          if (mat.metalnessMap) tuneTexture(mat.metalnessMap, 'data');
+          if (mat.aoMap) tuneTexture(mat.aoMap, 'data');
+          if (mat.alphaMap) tuneTexture(mat.alphaMap, 'data');
+          if ('roughness' in mat && !isGlass) mat.roughness = Math.max(mat.roughness ?? 0.85, 0.82);
+          if ('metalness' in mat && !isGlass) mat.metalness = Math.min(mat.metalness ?? 0, 0.16);
+          if (isGlass) {
+            mat.transparent = true;
+            mat.opacity = Math.max(mat.opacity ?? 0.14, 0.14);
+            mat.roughness = 0.14;
+            mat.metalness = 0.0;
+            mat.depthWrite = false;
+            mat.side = THREE.DoubleSide;
+          }
+          mat.needsUpdate = true;
+        }
+        if (wallPattern.test(obj.name)) {
+          collisionMeshes.push(obj);
+          for (const mat of mats) if (mat && !isGlass) mat.side = THREE.DoubleSide;
+        }
+        if (floorPattern.test(obj.name)) floorMeshes.push(obj);
+      });
+
+      // Tight shadow frustum around the building, not the 150 m landscape card field.
+      root.updateMatrixWorld(true);
+      const architectureBounds = new THREE.Box3();
+      root.traverse((obj) => {
+        if (obj.isMesh && architecturePattern.test(obj.name)) architectureBounds.expandByObject(obj);
+      });
+      if (!architectureBounds.isEmpty()) {
+        const center = architectureBounds.getCenter(new THREE.Vector3());
+        sun.target.position.copy(center);
+        sun.position.copy(center).add(new THREE.Vector3(-18, 30, 22));
+        const span = Math.max(12.5, architectureBounds.getSize(new THREE.Vector3()).length() * 0.48);
+        sun.shadow.camera.left = -span;
+        sun.shadow.camera.right = span;
+        sun.shadow.camera.top = span;
+        sun.shadow.camera.bottom = -span;
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.target.updateMatrixWorld();
+      }
+      root.updateMatrixWorld(true);
+    }
+
+    function resetPlayer() {
+      player.x = 2.7;
+      player.z = 2.15;
+      player.floor = 0;
+      player.yaw = 0;
+      player.pitch = 0;
+      updateCamera();
+    }
+
+    function finishLoad(root) {
+      if (modelRoot) scene.remove(modelRoot);
+      collisionMeshes.length = 0;
+      floorMeshes.length = 0;
+      modelRoot = root;
+      scene.add(modelRoot);
+      styleModel(modelRoot);
+      loaded = true;
+      resetPlayer();
+      startBtn.disabled = false;
+      startBtn.textContent = 'Start walkthrough';
+      setMessage('House ready · palette textures, soft shadows and atmosphere enabled.');
+      document.querySelector('#intro').textContent = 'You are in the entrance hall. Explore the rooms and follow the stairs through the house.';
+    }
+
+    function loadFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.glb')) {
+        setMessage('Choose a .glb model file.', true);
+        return;
+      }
+      startBtn.disabled = true;
+      startBtn.textContent = 'Loading…';
+      setMessage(`Loading ${file.name}…`);
+      const reader = new FileReader();
+      reader.onerror = () => {
+        startBtn.disabled = false;
+        setMessage('The file could not be read.', true);
+      };
+      reader.onload = () => loader.parse(reader.result, '', (gltf) => finishLoad(gltf.scene), (err) => {
+        console.error(err);
+        startBtn.disabled = false;
+        setMessage('Could not parse this GLB file.', true);
+      });
+      reader.readAsArrayBuffer(file);
+    }
+
+    function autoLoad() {
+      if (location.protocol === 'file:') {
+        startBtn.textContent = 'Choose model';
+        startBtn.disabled = true;
+        setMessage('Run the included Start_Walkthrough.bat, then open the local page. Or choose the GLB manually.', true);
+        return;
+      }
+      loader.load('./Maple_Lantern_House_Empty_Rooms.glb', (gltf) => finishLoad(gltf.scene), undefined, (err) => {
+        console.warn(err);
+        startBtn.disabled = true;
+        setMessage('Automatic load failed. Use “Choose another model” to select the GLB.', true);
+      });
+    }
+
+    loadBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (event) => loadFile(event.target.files?.[0]));
+
+    function updateCamera() {
+      camera.position.set(player.x, player.floor + player.height, player.z);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    }
+
+    function probeFloor(x, z, currentFloor) {
+      if (!floorMeshes.length) return null;
+      raycaster.set(new THREE.Vector3(x, currentFloor + 0.52, z), down);
+      raycaster.far = 1.02;
+      const hits = raycaster.intersectObjects(floorMeshes, false);
+      let best = null;
+      let bestDelta = Infinity;
+      for (const hit of hits) {
+        const delta = hit.point.y - currentFloor;
+        const normalY = hit.face?.normal?.y ?? 1;
+        if (Math.abs(normalY) < 0.48 || delta > 0.23 || delta < -0.46) continue;
+        if (Math.abs(delta) < bestDelta) {
+          best = hit.point.y;
+          bestDelta = Math.abs(delta);
+        }
+      }
+      return best;
+    }
+
+    function blocked(dx, dz) {
+      if (!collisionMeshes.length) return false;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.0001) return false;
+      direction.set(dx / len, 0, dz / len);
+      for (const [ox, oz] of ring) {
+        const originX = player.x + ox * player.radius * 0.82;
+        const originZ = player.z + oz * player.radius * 0.82;
+        for (const eyeOffset of [0.48, 1.32]) {
+          raycaster.set(new THREE.Vector3(originX, player.floor + eyeOffset, originZ), direction);
+          raycaster.far = len + 0.065;
+          if (raycaster.intersectObjects(collisionMeshes, false).length) return true;
+        }
+      }
+      return false;
+    }
+
+    function tryMove(dx, dz) {
+      const total = Math.hypot(dx, dz);
+      if (total < 0.00001) return false;
+      const steps = Math.max(1, Math.ceil(total / 0.12));
+      const sx = dx / steps;
+      const sz = dz / steps;
+      let moved = false;
+      for (let i = 0; i < steps; i++) {
+        if (blocked(sx, sz)) break;
+        const nx = player.x + sx;
+        const nz = player.z + sz;
+        const nextFloor = probeFloor(nx, nz, player.floor);
+        if (nextFloor === null) break;
+        player.x = nx;
+        player.z = nz;
+        player.floor = nextFloor;
+        moved = true;
+      }
+      return moved;
+    }
+
+    function enter() {
+      if (!loaded) {
+        setMessage('The house model is not ready yet.', true);
+        return;
+      }
+      renderer.domElement.requestPointerLock?.();
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (!loaded) fileInput.click();
+      else enter();
+    });
+    renderer.domElement.addEventListener('click', () => { if (loaded && !isLocked) enter(); });
+
+    document.addEventListener('pointerlockchange', () => {
+      isLocked = document.pointerLockElement === renderer.domElement;
+      if (isLocked) {
+        panel.classList.add('hidden');
+        hud.classList.remove('hidden');
+        clock.getDelta();
+      } else if (loaded) {
+        panel.classList.remove('hidden');
+        hud.classList.add('hidden');
+        startBtn.textContent = 'Resume walkthrough';
+      }
+    });
+
+    document.addEventListener('mousemove', (event) => {
+      if (!isLocked) return;
+      player.yaw -= event.movementX * 0.0022;
+      player.pitch -= event.movementY * 0.0020;
+      player.pitch = THREE.MathUtils.clamp(player.pitch, -1.25, 1.25);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space'].includes(event.code)) event.preventDefault();
+      keys.add(event.code);
+      if (event.code === 'Escape') keys.clear();
+    });
+    document.addEventListener('keyup', (event) => keys.delete(event.code));
+    window.addEventListener('blur', () => keys.clear());
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.045);
+      if (isLocked && loaded) {
+        let forward = 0, side = 0;
+        if (keys.has('KeyW')) forward += 1;
+        if (keys.has('KeyS')) forward -= 1;
+        if (keys.has('KeyD')) side += 1;
+        if (keys.has('KeyA')) side -= 1;
+        const magnitude = Math.hypot(forward, side);
+        if (magnitude > 0) {
+          forward /= magnitude;
+          side /= magnitude;
+          const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 3.45 : 2.15;
+          const fx = Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+          const rx = Math.cos(player.yaw), rz = Math.sin(player.yaw);
+          const dx = (fx * forward + rx * side) * speed * dt;
+          const dz = (fz * forward + rz * side) * speed * dt;
+          tryMove(dx, 0);
+          tryMove(0, dz);
+          updateCamera();
+        }
+      }
+      skyDome.position.copy(camera.position);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    window.addEventListener('dragover', (event) => event.preventDefault());
+    window.addEventListener('drop', (event) => {
+      event.preventDefault();
+      const file = [...(event.dataTransfer?.files || [])].find((item) => item.name.toLowerCase().endsWith('.glb'));
+      if (file) loadFile(file);
+    });
+
+    autoLoad();
+  </script>
+</body>
+</html>

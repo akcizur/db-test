@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17191d">
+<meta name="color-scheme" content="dark light">
+<title>Neuroformism — Type Surface Lab 03</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #17191d;
+  --surface: #202329;
+  --surface-hi: #292d34;
+  --ink: #e7e9ed;
+  --ink-2: #a7adb7;
+  --muted: #747c88;
+  --line: rgba(255,255,255,.085);
+  --surface-border: rgba(255,255,255,.055);
+  --light: rgba(255,255,255,.36);
+  --dark: rgba(0,0,0,.62);
+  --light-soft: rgba(255,255,255,.10);
+  --dark-soft: rgba(0,0,0,.22);
+  --hx: -3.54px;
+  --hy: -3.54px;
+  --dx-half: 1.77px;
+  --dy-half: 1.77px;
+  --dx: 3.54px;
+  --dy: 3.54px;
+  --hx-half: -1.77px;
+  --hy-half: -1.77px;
+  --dx-62: 2.19px;
+  --dy-62: 2.19px;
+  --dx-125: 4.43px;
+  --dy-125: 4.43px;
+  --blur: 7px;
+  --blur-72: 5.04px;
+  --blur-85: 5.95px;
+  --blur-155: 10.85px;
+  --contrast: .68;
+  --shine-angle: 45deg;
+  --panel-shadow: 9px 9px 22px rgba(0,0,0,.24), -7px -7px 20px rgba(255,255,255,.025);
+  --inset-shadow: inset 5px 5px 12px rgba(0,0,0,.34), inset -5px -5px 12px rgba(255,255,255,.035);
+  --radius: 14px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body.light {
+  color-scheme: light;
+  --page: #e9ebee;
+  --surface: #e9ebee;
+  --surface-hi: #f3f4f6;
+  --ink: #555c66;
+  --ink-2: #747c87;
+  --muted: #9299a2;
+  --line: rgba(44,51,61,.13);
+  --surface-border: rgba(255,255,255,.72);
+  --light: rgba(255,255,255,.96);
+  --dark: rgba(105,113,124,.42);
+  --light-soft: rgba(255,255,255,.65);
+  --dark-soft: rgba(105,113,124,.16);
+  --panel-shadow: 9px 9px 22px rgba(132,139,149,.25), -7px -7px 20px rgba(255,255,255,.82);
+  --inset-shadow: inset 5px 5px 12px rgba(132,139,149,.28), inset -5px -5px 12px rgba(255,255,255,.88);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: radial-gradient(900px 500px at 8% -12%, color-mix(in srgb,var(--surface-hi) 65%,transparent), transparent 68%), var(--page);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background .32s ease, color .32s ease;
+}
+button, input { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 3px; }
+.shell { width: min(1200px, calc(100% - 52px)); margin: 0 auto; padding: 25px 0 58px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:11px; color:var(--ink-2); font-size:10px; font-weight:760; letter-spacing:.17em; text-transform:uppercase; }
+.mark { position:relative; width:25px; height:25px; border:1px solid var(--surface-border); border-radius:7px; background:var(--surface); box-shadow:3px 3px 7px var(--dark),-3px -3px 7px var(--light); }
+.mark:before,.mark:after { content:""; position:absolute; background:currentColor; opacity:.68; }
+.mark:before { width:9px; height:1px; left:7px; top:11px; }
+.mark:after { width:1px; height:9px; left:11px; top:7px; }
+.top-actions { display:flex; align-items:center; gap:10px; }
+.status { display:flex; align-items:center; gap:8px; margin-right:5px; color:var(--muted); font:9px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.12em; text-transform:uppercase; }
+.status:before { content:""; width:6px; height:6px; border-radius:50%; background:#8ba995; box-shadow:0 0 0 3px color-mix(in srgb,#8ba995 15%,transparent); }
+.button { min-height:36px; display:inline-flex; justify-content:center; align-items:center; gap:8px; border:1px solid var(--line); border-radius:9px; padding:0 12px; color:var(--ink-2); background:var(--surface); box-shadow:3px 3px 8px var(--dark-soft),-3px -3px 8px var(--light-soft); font-size:11px; cursor:pointer; transition:transform .18s ease, color .18s ease, box-shadow .18s ease, background .25s ease; }
+.button:hover { color:var(--ink); transform:translateY(-1px); }
+.button:active { transform:translateY(0); box-shadow:inset 2px 2px 5px var(--dark-soft),inset -2px -2px 5px var(--light-soft); }
+.hero { padding:68px 0 60px; max-width:1000px; }
+.eyebrow { margin:0 0 20px; color:var(--muted); font:760 9px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.2em; text-transform:uppercase; }
+.hero-title { margin:0; max-width:950px; color:var(--ink); font-size:clamp(54px,10.5vw,116px); font-weight:790; line-height:.84; letter-spacing:-.095em; text-wrap:balance; text-shadow:var(--hx) var(--hy) .8px var(--light), var(--dx) var(--dy) var(--blur) var(--dark), 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent); }
+.hero-title span { display:block; }
+.hero-foot { display:flex; justify-content:space-between; align-items:flex-end; gap:28px; margin-top:31px; }
+.intro { max-width:590px; margin:0; color:var(--ink-2); font-size:13px; line-height:1.8; }
+.hero-meta { flex:none; color:var(--muted); font:9px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; text-align:right; letter-spacing:.09em; }
+.section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:15px; margin:0 0 15px; }
+.section-title { margin:0; color:var(--ink); font-size:13px; font-weight:720; letter-spacing:-.025em; }
+.section-note { color:var(--muted); font:9px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.09em; text-transform:uppercase; }
+.specimens { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.specimen { position:relative; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; isolation:isolate; padding:17px 19px 15px; border:1px solid var(--surface-border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--panel-shadow); transition:background .25s ease,box-shadow .25s ease,border-color .25s ease; }
+.specimen:before { content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; background:linear-gradient(145deg,color-mix(in srgb,var(--light) 5%,transparent),transparent 46%); opacity:.72; }
+.specimen:after { content:""; position:absolute; z-index:-1; width:190px; height:190px; right:-118px; top:-150px; border:1px solid var(--line); border-radius:50%; box-shadow:0 0 0 15px color-mix(in srgb,var(--line) 45%,transparent),0 0 0 31px color-mix(in srgb,var(--line) 24%,transparent); }
+.spec-top,.spec-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font:9px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; }
+.spec-id { color:var(--ink-2); }
+.specimen h2 { position:relative; z-index:1; max-width:100%; margin:27px 0 25px; overflow-wrap:anywhere; color:var(--ink); font-size:clamp(30px,4vw,48px); font-weight:770; line-height:.94; letter-spacing:-.078em; }
+.spec-bottom { padding-top:11px; border-top:1px solid var(--line); font:10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:0; text-transform:none; }
+/* 01 — raised: clear highlight on the light-facing edge, soft shadow on the opposite edge */
+.raised h2 { color:var(--ink); text-shadow:var(--hx) var(--hy) .65px var(--light), var(--dx-62) var(--dy-62) 1px var(--dark-soft), var(--dx) var(--dy) var(--blur) var(--dark); }
+/* 02 — pressed: the same relief logic is inverted into the material */
+.pressed { box-shadow:var(--inset-shadow); }
+.pressed h2 { color:var(--surface); -webkit-text-stroke:.55px color-mix(in srgb,var(--ink-2) 36%,transparent); text-shadow:var(--dx) var(--dy) .8px var(--light), var(--hx) var(--hy) var(--blur-85) var(--dark); }
+/* 03 — carved: tight, directional bevel with almost no diffuse halo */
+.carved h2 { color:var(--surface); -webkit-text-stroke:.7px color-mix(in srgb,var(--ink-2) 48%,transparent); text-shadow:var(--hx) var(--hy) .45px var(--light), var(--dx) var(--dy) .7px var(--dark), var(--dx-125) var(--dy-125) 1px var(--dark-soft); }
+/* 04 — soft cast: larger contact shadow and low-contrast highlight */
+.soft h2 { color:var(--ink); text-shadow:var(--hx) var(--hy) 1px var(--light-soft), var(--dx) var(--dy) var(--blur-155) var(--dark), var(--dx-half) var(--dy-half) 2px var(--dark-soft); }
+/* 05 — satin: restrained metallic gradient, with a real directional edge shadow */
+.satin h2 { color:transparent; background:linear-gradient(var(--shine-angle),color-mix(in srgb,var(--ink) 96%,white) 0%,color-mix(in srgb,var(--ink-2) 80%,var(--surface)) 27%,color-mix(in srgb,var(--surface) 80%,var(--ink)) 47%,color-mix(in srgb,var(--ink) 92%,white) 59%,color-mix(in srgb,var(--ink-2) 75%,var(--surface)) 100%); -webkit-background-clip:text; background-clip:text; filter:drop-shadow(var(--dx) var(--dy) 1px rgba(0,0,0,.24)) drop-shadow(calc(var(--hx) * .5) calc(var(--hy) * .5) .6px rgba(255,255,255,.22)); }
+/* 06 — rim: fine contour with a tighter, more technical highlight */
+.edge h2 { color:var(--ink); -webkit-text-stroke:.35px color-mix(in srgb,var(--light) 82%,transparent); text-shadow:var(--hx) var(--hy) .7px var(--light), var(--dx) var(--dy) var(--blur-72) var(--dark), 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent); }
+body.light .satin h2 { background-image:linear-gradient(var(--shine-angle),#fff 0%,#9299a3 28%,#626a75 47%,#fff 59%,#9aa1aa 100%); }
+.lab { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(290px,.84fr); gap:13px; margin-top:40px; }
+.panel { min-width:0; padding:19px; border:1px solid var(--surface-border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--panel-shadow); }
+.panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:21px; }
+.panel-head h2 { margin:0; color:var(--ink); font-size:13px; font-weight:720; }
+.live-tag { color:var(--muted); font:9px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; }
+.text-field { margin-bottom:21px; }
+.field-label { display:flex; justify-content:space-between; gap:12px; margin-bottom:9px; color:var(--ink-2); font-size:10px; }
+.field-label output { color:var(--ink); font-variant-numeric:tabular-nums; }
+.text-input { width:100%; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:8px; outline:none; color:var(--ink); background:var(--page); box-shadow:inset 3px 3px 7px var(--dark-soft),inset -3px -3px 7px var(--light-soft); font-size:13px; transition:border-color .2s,box-shadow .2s; }
+.text-input:focus { border-color:color-mix(in srgb,var(--ink-2) 65%,transparent); box-shadow:inset 2px 2px 5px var(--dark-soft),inset -2px -2px 5px var(--light-soft),0 0 0 3px color-mix(in srgb,var(--ink-2) 12%,transparent); }
+.controls-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:19px 22px; }
+.control { min-width:0; }
+.range { display:block; width:100%; height:18px; margin:0; padding:0; background:transparent; cursor:pointer; accent-color:var(--ink-2); }
+.range::-webkit-slider-runnable-track { height:3px; border-radius:10px; background:color-mix(in srgb,var(--ink-2) 28%,var(--surface)); box-shadow:inset 0 1px 2px var(--dark-soft); }
+.range::-webkit-slider-thumb { width:13px; height:13px; margin-top:-5px; appearance:none; border:1px solid var(--surface-border); border-radius:50%; background:var(--surface-hi); box-shadow:2px 2px 5px var(--dark-soft),-2px -2px 5px var(--light-soft); }
+.range::-moz-range-track { height:3px; border-radius:10px; background:color-mix(in srgb,var(--ink-2) 28%,var(--surface)); }
+.range::-moz-range-thumb { width:12px; height:12px; border:1px solid var(--surface-border); border-radius:50%; background:var(--surface-hi); box-shadow:2px 2px 5px var(--dark-soft),-2px -2px 5px var(--light-soft); }
+.presets { display:flex; flex-wrap:wrap; gap:7px; margin-top:22px; padding-top:15px; border-top:1px solid var(--line); }
+.preset { min-height:30px; padding:0 10px; border:1px solid var(--line); border-radius:7px; color:var(--muted); background:transparent; font:9px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.035em; cursor:pointer; transition:color .18s,border-color .18s,background .18s,box-shadow .18s; }
+.preset:hover { color:var(--ink); }
+.preset[aria-pressed="true"] { color:var(--ink); border-color:color-mix(in srgb,var(--ink-2) 45%,var(--line)); background:color-mix(in srgb,var(--ink-2) 9%,transparent); box-shadow:inset 1px 1px 3px var(--dark-soft); }
+.direction-box { display:grid; grid-template-columns:112px 1fr; align-items:center; gap:19px; margin:3px 0 23px; }
+.compass { position:relative; width:112px; height:112px; border:1px solid var(--line); border-radius:50%; background:var(--surface); box-shadow:inset 4px 4px 9px var(--dark-soft),inset -4px -4px 9px var(--light-soft); }
+.compass:before,.compass:after { content:""; position:absolute; background:var(--line); }
+.compass:before { width:1px; height:80%; top:10%; left:50%; }
+.compass:after { height:1px; width:80%; left:10%; top:50%; }
+.compass-mark { position:absolute; color:var(--muted); font:8px/1 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.compass-mark.n { top:8px; left:calc(50% - 3px); }
+.compass-mark.e { top:calc(50% - 4px); right:8px; }
+.compass-mark.s { bottom:8px; left:calc(50% - 3px); }
+.compass-mark.w { top:calc(50% - 4px); left:8px; }
+.ray { position:absolute; z-index:2; width:2px; height:40px; top:15px; left:calc(50% - 1px); border-radius:3px; background:var(--ink); transform-origin:50% 41px; transform:rotate(315deg); box-shadow:0 0 8px color-mix(in srgb,var(--ink) 25%,transparent); }
+.ray:after { content:""; position:absolute; top:-2px; left:-4px; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:8px solid var(--ink); }
+.ray-center { position:absolute; z-index:3; top:calc(50% - 3px); left:calc(50% - 3px); width:6px; height:6px; border-radius:50%; background:var(--ink-2); }
+.direction-copy { color:var(--muted); font-size:11px; line-height:1.65; }
+.direction-copy strong { display:block; margin-bottom:5px; color:var(--ink); font-size:13px; font-weight:680; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+.stat { padding:10px 8px 2px; border-top:1px solid var(--line); }
+.stat b { display:block; color:var(--ink); font:15px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.stat span { color:var(--muted); font:8px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; }
+.code-panel { margin-top:13px; overflow:hidden; border:1px solid var(--surface-border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--panel-shadow); }
+.code-panel summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 18px; color:var(--ink-2); cursor:pointer; list-style:none; font-size:11px; }
+.code-panel summary::-webkit-details-marker { display:none; }
+.code-panel summary:after { content:"＋"; color:var(--muted); font-size:14px; }
+.code-panel[open] summary:after { content:"−"; }
+.code-wrap { padding:0 17px 17px; }
+pre { max-height:390px; overflow:auto; margin:0; padding:15px; border:1px solid var(--line); border-radius:8px; color:var(--ink-2); background:var(--page); font:10px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
+.code-actions { display:flex; justify-content:flex-end; margin-top:9px; }
+.footer { display:flex; justify-content:space-between; gap:18px; margin-top:23px; color:var(--muted); font-size:9px; line-height:1.7; }
+.footer strong { color:var(--ink-2); font-weight:650; }
+.toast { position:fixed; z-index:10; right:20px; bottom:20px; padding:10px 13px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--surface-hi); box-shadow:var(--panel-shadow); font-size:11px; opacity:0; transform:translateY(7px); pointer-events:none; transition:opacity .2s,transform .2s; }
+.toast.show { opacity:1; transform:translateY(0); }
+@media (max-width:900px) { .specimens{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:1fr}.hero{padding:55px 0 48px} }
+@media (max-width:580px) {
+  .shell{width:calc(100% - 28px);padding-top:15px}.status{display:none}.topbar{padding-bottom:14px}.button{min-height:34px;padding:0 10px}.hero{padding:45px 0 40px}.hero-title{font-size:clamp(53px,16vw,82px)}.hero-foot{align-items:flex-start;flex-direction:column;gap:12px}.hero-meta{text-align:left}.specimens{grid-template-columns:1fr}.specimen{min-height:185px}.specimen h2{font-size:42px}.controls-grid{grid-template-columns:1fr;gap:17px}.panel{padding:15px}.direction-box{grid-template-columns:96px 1fr;gap:13px}.compass{width:96px;height:96px}.ray{height:33px;top:13px;transform-origin:50% 34px}.section-head{align-items:flex-start;flex-direction:column;gap:6px}.footer{flex-direction:column;gap:5px}
+}
+@media (prefers-reduced-motion:reduce) { *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<main class="shell">
+  <nav class="topbar" aria-label="Hlavní navigace">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>Neuroformism / Type surface lab</span></div>
+    <div class="top-actions"><span class="status">Live CSS renderer</span><button class="button" id="themeToggle" type="button" aria-pressed="false">◐ <span>Světlý režim</span></button></div>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">01 — Material typography / Interactive study 003</p>
+    <h1 class="hero-title" id="heroText"><span>Form follows</span><span>light.</span></h1>
+    <div class="hero-foot">
+      <p class="intro">Typografie jako fyzický povrch. Reliéf nevzniká jedním efektem, ale kontrolovaným vztahem mezi hranou, světlem a protilehlým stínem. Změň parametry a sleduj, jak se stejná světelná logika chová na šesti materiálech.</p>
+      <div class="hero-meta">STUDY 003<br>CSS / LIVE PARAMETERS</div>
+    </div>
+  </header>
+
+  <section aria-labelledby="specimensTitle">
+    <div class="section-head"><h2 class="section-title" id="specimensTitle">Six relief interpretations</h2><span class="section-note">One surface · one light source · six finishes</span></div>
+    <div class="specimens">
+      <article class="specimen raised"><div class="spec-top"><span>01 / Emboss</span><span class="spec-id">RAISED</span></div><h2 class="sample-text">Soft emboss</h2><div class="spec-bottom"><span>Vystouplý reliéf</span><span>Soft edge / clear depth</span></div></article>
+      <article class="specimen pressed"><div class="spec-top"><span>02 / Pressed</span><span class="spec-id">INSET</span></div><h2 class="sample-text">Soft emboss</h2><div class="spec-bottom"><span>Zapuštěný povrch</span><span>Reverse relief</span></div></article>
+      <article class="specimen carved"><div class="spec-top"><span>03 / Carved</span><span class="spec-id">CUT</span></div><h2 class="sample-text">Soft emboss</h2><div class="spec-bottom"><span>Jemná rytina</span><span>Hard bevel</span></div></article>
+      <article class="specimen soft"><div class="spec-top"><span>04 / Soft cast</span><span class="spec-id">DIFFUSE</span></div><h2 class="sample-text">Soft emboss</h2><div class="spec-bottom"><span>Měkký objem</span><span>Wide contact shadow</span></div></article>
+      <article class="specimen satin"><div class="spec-top"><span>05 / Satin</span><span class="spec-id">SHEEN</span></div><h2 class="sample-text">Soft emboss</h2><div class="spec-bottom"><span>Saténový povrch</span><span>Directional sheen</span></div></article>
+      <article class="specimen edge"><div class="spec-top"><span>06 / Edge light</span><span class="spec-id">RIM</span></div><h2 class="sample-text">Soft emboss</h2><div class="spec-bottom"><span>Jemně zvýrazněná hrana</span><span>Fine contour</span></div></article>
+    </div>
+  </section>
+
+  <section class="lab" aria-label="Ovládání reliéfu">
+    <div class="panel">
+      <div class="panel-head"><h2>Material controls</h2><span class="live-tag">Realtime update</span></div>
+      <div class="text-field"><label class="field-label" for="customText"><span>Vlastní text</span><span>Max. 32 znaků</span></label><input class="text-input" id="customText" type="text" maxlength="32" value="Soft emboss" autocomplete="off" spellcheck="false"></div>
+      <div class="controls-grid">
+        <div class="control"><label class="field-label" for="depth"><span>Hloubka reliéfu</span><output id="depthValue">5 px</output></label><input class="range" id="depth" type="range" min="1" max="14" value="5"></div>
+        <div class="control"><label class="field-label" for="angle"><span>Směr světla</span><output id="angleValue">315°</output></label><input class="range" id="angle" type="range" min="0" max="359" value="315"></div>
+        <div class="control"><label class="field-label" for="softness"><span>Rozptyl stínu</span><output id="softValue">7 px</output></label><input class="range" id="softness" type="range" min="0" max="24" value="7"></div>
+        <div class="control"><label class="field-label" for="contrast"><span>Kontrast hran</span><output id="contrastValue">68 %</output></label><input class="range" id="contrast" type="range" min="10" max="100" value="68"></div>
+      </div>
+      <div class="presets" aria-label="Světelné předvolby">
+        <button class="preset" type="button" data-preset="subtle" aria-pressed="false">01 / Subtle</button>
+        <button class="preset" type="button" data-preset="classic" aria-pressed="true">02 / Classic</button>
+        <button class="preset" type="button" data-preset="deep" aria-pressed="false">03 / Deep</button>
+        <button class="preset" type="button" data-preset="studio" aria-pressed="false">04 / Studio</button>
+        <button class="preset" type="button" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-head"><h2>Light direction</h2><span class="live-tag">Azimuth / 0–359°</span></div>
+      <div class="direction-box">
+        <div class="compass" aria-hidden="true"><span class="compass-mark n">N</span><span class="compass-mark e">E</span><span class="compass-mark s">S</span><span class="compass-mark w">W</span><span class="ray" id="compassRay"></span><span class="ray-center"></span></div>
+        <div class="direction-copy"><strong id="directionName">Severozápad / 315°</strong>Šipka ukazuje zdroj světla. Světlá hrana se objeví na přivrácené straně znaku, stín na straně protilehlé.</div>
+      </div>
+      <div class="stats"><div class="stat"><b id="statDepth">5 px</b><span>Depth</span></div><div class="stat"><b id="statSoft">7 px</b><span>Blur</span></div><div class="stat"><b id="statContrast">68%</b><span>Contrast</span></div></div>
+    </aside>
+  </section>
+
+  <details class="code-panel" id="codeDetails">
+    <summary><span>CSS output — aktuální nastavení</span><span class="live-tag">Ready to copy</span></summary>
+    <div class="code-wrap"><pre><code id="cssOutput"></code></pre><div class="code-actions"><button class="button" id="copyCss" type="button">Kopírovat CSS</button></div></div>
+  </details>
+
+  <footer class="footer"><span><strong>Design principle</strong> — reliéf má být čitelný dříve, než si divák všimne efektu.</span><span>Single HTML file · Vanilla CSS / JS · No external assets</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite">CSS zkopírováno</div>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const body = document.body;
+  const $ = (id) => document.getElementById(id);
+  const controls = { depth: $('depth'), angle: $('angle'), softness: $('softness'), contrast: $('contrast') };
+  const presetButtons = [...document.querySelectorAll('[data-preset]')];
+  const sampleTexts = [...document.querySelectorAll('.sample-text')];
+  const presets = {
+    subtle: { depth: 2, angle: 315, softness: 12, contrast: 35 },
+    classic: { depth: 5, angle: 315, softness: 7, contrast: 68 },
+    deep: { depth: 10, angle: 315, softness: 4, contrast: 92 },
+    studio: { depth: 6, angle: 225, softness: 18, contrast: 52 }
+  };
+  let toastTimer = 0;
+  let currentText = 'Soft emboss';
+
+  function directionName(deg) {
+    const names = ['Sever', 'Severovýchod', 'Východ', 'Jihovýchod', 'Jih', 'Jihozápad', 'Západ', 'Severozápad'];
+    return `${names[Math.round(deg / 45) % 8]} / ${deg}°`;
+  }
+  function rgba(rgb, alpha) { return `rgba(${rgb},${Math.max(0, Math.min(1, alpha)).toFixed(3)})`; }
+  function makeCss(depth, angle, blur, contrast, lightMode) {
+    const rad = angle * Math.PI / 180;
+    // Compass convention: 0° = north, 90° = east; the vector points toward the light source.
+    const hx = Math.sin(rad) * depth * .707;
+    const hy = -Math.cos(rad) * depth * .707;
+    const dx = -hx, dy = -hy;
+    const px = (v) => `${v.toFixed(2)}px`;
+    const white = lightMode ? '255,255,255' : '255,255,255';
+    const shade = lightMode ? '105,113,124' : '0,0,0';
+    const hi = rgba(white, (lightMode ? .96 : .36) * contrast);
+    const lo = rgba(shade, (lightMode ? .43 : .64) * contrast);
+    const softHi = rgba(white, (lightMode ? .62 : .12) * contrast);
+    const softLo = rgba(shade, (lightMode ? .18 : .23) * contrast);
+    return `/* Neuroformism / Text relief — generated settings */\n:root {\n  --n-hx: ${px(hx)};\n  --n-hy: ${px(hy)};\n  --n-dx: ${px(dx)};\n  --n-dy: ${px(dy)};\n  --n-dx-half: ${px(dx * .5)};\n  --n-dy-half: ${px(dy * .5)};\n  --n-dx-62: ${px(dx * .62)};\n  --n-dy-62: ${px(dy * .62)};\n  --n-dx-125: ${px(dx * 1.25)};\n  --n-dy-125: ${px(dy * 1.25)};\n  --n-blur: ${blur}px;\n  --n-blur-72: ${px(blur * .72)};\n  --n-blur-85: ${px(blur * .85)};\n  --n-blur-155: ${px(blur * 1.55)};\n  --n-light: ${hi};\n  --n-dark: ${lo};\n  --n-light-soft: ${softHi};\n  --n-dark-soft: ${softLo};\n}\n\n/* Apply .neuro-surface to the background container. */\n.neuro-surface {\n  background: ${lightMode ? '#e9ebee' : '#202329'};\n}\n\n.neuro-text--raised {\n  color: ${lightMode ? '#555c66' : '#e7e9ed'};\n  text-shadow:\n    var(--n-hx) var(--n-hy) .65px var(--n-light),\n    var(--n-dx-62) var(--n-dy-62) 1px var(--n-dark-soft),\n    var(--n-dx) var(--n-dy) var(--n-blur) var(--n-dark);\n}\n\n.neuro-text--pressed {\n  color: ${lightMode ? '#e9ebee' : '#202329'};\n  -webkit-text-stroke: .55px ${lightMode ? 'rgba(116,124,135,.36)' : 'rgba(167,173,183,.36)'};\n  text-shadow: var(--n-dx) var(--n-dy) .8px var(--n-light), var(--n-hx) var(--n-hy) var(--n-blur-85) var(--n-dark);\n}\n\n.neuro-text--carved {\n  color: ${lightMode ? '#e9ebee' : '#202329'};\n  -webkit-text-stroke: .7px ${lightMode ? 'rgba(116,124,135,.48)' : 'rgba(167,173,183,.48)'};\n  text-shadow: var(--n-hx) var(--n-hy) .45px var(--n-light), var(--n-dx) var(--n-dy) .7px var(--n-dark), var(--n-dx-125) var(--n-dy-125) 1px var(--n-dark-soft);\n}\n\n.neuro-text--soft {\n  color: ${lightMode ? '#555c66' : '#e7e9ed'};\n  text-shadow: var(--n-hx) var(--n-hy) 1px var(--n-light-soft), var(--n-dx) var(--n-dy) var(--n-blur-155) var(--n-dark), var(--n-dx-half) var(--n-dy-half) 2px var(--n-dark-soft);\n}\n\n.neuro-text--satin {\n  color: transparent;\n  background: linear-gradient(${(angle + 90) % 360}deg, #fff 0%, ${lightMode ? '#9299a3' : '#a7adb7'} 28%, ${lightMode ? '#626a75' : '#343a43'} 47%, #fff 59%, ${lightMode ? '#9aa1aa' : '#777f8a'} 100%);\n  -webkit-background-clip: text;\n  background-clip: text;\n  filter: drop-shadow(var(--n-dx) var(--n-dy) 1px rgba(0,0,0,.24));\n}\n\n.neuro-text--edge {\n  color: ${lightMode ? '#555c66' : '#e7e9ed'};\n  -webkit-text-stroke: .35px var(--n-light);\n  text-shadow: var(--n-hx) var(--n-hy) .7px var(--n-light), var(--n-dx) var(--n-dy) var(--n-blur-72) var(--n-dark);\n}`;
+  }
+  function render() {
+    const depth = Number(controls.depth.value);
+    const angle = Number(controls.angle.value);
+    const blur = Number(controls.softness.value);
+    const contrast = Number(controls.contrast.value) / 100;
+    const rad = angle * Math.PI / 180;
+    const hx = Math.sin(rad) * depth * .707;
+    const hy = -Math.cos(rad) * depth * .707;
+    const isLight = body.classList.contains('light');
+    root.style.setProperty('--depth', `${depth}px`);
+    root.style.setProperty('--blur', `${blur}px`);
+    root.style.setProperty('--contrast', contrast.toFixed(2));
+    root.style.setProperty('--hx', `${hx.toFixed(2)}px`);
+    root.style.setProperty('--hy', `${hy.toFixed(2)}px`);
+    root.style.setProperty('--dx', `${(-hx).toFixed(2)}px`);
+    root.style.setProperty('--dy', `${(-hy).toFixed(2)}px`);
+    root.style.setProperty('--hx-half', `${(hx * .5).toFixed(2)}px`);
+    root.style.setProperty('--hy-half', `${(hy * .5).toFixed(2)}px`);
+    root.style.setProperty('--dx-half', `${(-hx * .5).toFixed(2)}px`);
+    root.style.setProperty('--dy-half', `${(-hy * .5).toFixed(2)}px`);
+    root.style.setProperty('--dx-62', `${(-hx * .62).toFixed(2)}px`);
+    root.style.setProperty('--dy-62', `${(-hy * .62).toFixed(2)}px`);
+    root.style.setProperty('--dx-125', `${(-hx * 1.25).toFixed(2)}px`);
+    root.style.setProperty('--dy-125', `${(-hy * 1.25).toFixed(2)}px`);
+    root.style.setProperty('--blur-72', `${(blur * .72).toFixed(2)}px`);
+    root.style.setProperty('--blur-85', `${(blur * .85).toFixed(2)}px`);
+    root.style.setProperty('--blur-155', `${(blur * 1.55).toFixed(2)}px`);
+    root.style.setProperty('--light', rgba('255,255,255', (isLight ? .96 : .36) * contrast));
+    root.style.setProperty('--dark', rgba(isLight ? '105,113,124' : '0,0,0', (isLight ? .43 : .64) * contrast));
+    root.style.setProperty('--light-soft', rgba('255,255,255', (isLight ? .62 : .12) * contrast));
+    root.style.setProperty('--dark-soft', rgba(isLight ? '105,113,124' : '0,0,0', (isLight ? .18 : .23) * contrast));
+    root.style.setProperty('--shine-angle', `${(angle + 90) % 360}deg`);
+    $('depthValue').textContent = `${depth} px`;
+    $('angleValue').textContent = `${angle}°`;
+    $('softValue').textContent = `${blur} px`;
+    $('contrastValue').textContent = `${Math.round(contrast * 100)} %`;
+    $('directionName').textContent = directionName(angle);
+    $('compassRay').style.transform = `rotate(${angle}deg)`;
+    $('statDepth').textContent = `${depth} px`;
+    $('statSoft').textContent = `${blur} px`;
+    $('statContrast').textContent = `${Math.round(contrast * 100)}%`;
+    $('cssOutput').textContent = makeCss(depth, angle, blur, contrast, isLight);
+  }
+  function setPreset(name) {
+    const values = presets[name];
+    if (!values) return;
+    Object.entries(values).forEach(([key, value]) => { controls[key].value = value; });
+    presetButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.preset === name)));
+    render();
+  }
+  function setText(value) {
+    currentText = value;
+    const display = value.trim() || ' ';
+    sampleTexts.forEach(node => { node.textContent = display; });
+    const span = document.createElement('span');
+    span.textContent = display;
+    $('heroText').replaceChildren(span);
+  }
+  Object.values(controls).forEach(control => control.addEventListener('input', () => {
+    presetButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+    render();
+  }));
+  $('customText').addEventListener('input', event => setText(event.target.value));
+  presetButtons.forEach(button => button.addEventListener('click', () => setPreset(button.dataset.preset)));
+  $('reset').addEventListener('click', () => {
+    $('customText').value = 'Soft emboss';
+    setText('Soft emboss');
+    setPreset('classic');
+  });
+  $('themeToggle').addEventListener('click', () => {
+    const light = body.classList.toggle('light');
+    $('themeToggle').setAttribute('aria-pressed', String(light));
+    $('themeToggle').innerHTML = light ? '◐ <span>Tmavý režim</span>' : '◐ <span>Světlý režim</span>';
+    render();
+  });
+  function showToast(message) {
+    const toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 1700);
+  }
+  $('copyCss').addEventListener('click', async () => {
+    const value = $('cssOutput').textContent;
+    try {
+      if (!navigator.clipboard || !window.isSecureContext) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(value);
+      showToast('CSS zkopírováno do schránky');
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch { copied = false; }
+      area.remove();
+      showToast(copied ? 'CSS zkopírováno do schránky' : 'Schránka není dostupná — označ CSS ručně');
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

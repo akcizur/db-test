@@ -1,0 +1,372 @@
+<!-- ... existing code ... -->
+    .ui-shell {
+      position: relative;
+      z-index: 10;
+      width: min(90%, 440px);
+      max-height: 86%;
+      overflow-y: auto;
+      padding: clamp(1.1rem, 3vw, 1.8rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      background: rgba(14, 17, 16, 0.86);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      border: 2px solid rgba(132, 214, 152, 0.72);
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.9),
+        0 0 20px rgba(56, 255, 104, 0.12),
+        inset 0 0 18px rgba(56, 255, 104, 0.06);
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Minimalistické sloty pro Inventory a Chest View */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .inv-slot {
+      aspect-ratio: 1 / 1;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8px;
+      color: #dcffe2;
+      background: rgba(4, 9, 6, 0.92);
+      border: 2px solid rgba(132, 214, 152, 0.45);
+      cursor: pointer;
+    }
+
+    .inv-slot.is-selected {
+      color: #050906;
+      background: rgba(136, 232, 160, 0.92);
+      border-color: rgba(136, 232, 160, 0.95);
+    }
+
+    .ui-shell.compact-hud {
+<!-- ... existing code ... -->
+      <!-- Hlavní menu: minimalistické, vycentrované -->
+      <main id="main-menu" class="ui-shell asset-frame">
+        <div class="asset-header">
+          <h1 class="title-glow text-base sm:text-xl tracking-widest text-[#88e8a0]">
+            ENTITIE
+          </h1>
+          <span class="text-[8px] text-[#88e8a0]/70">#0042-A</span>
+        </div>
+
+        <nav id="menu-list" class="flex flex-col gap-1 w-full" aria-label="Hlavní menu">
+          <button type="button" class="menu-row active" data-index="0" data-action="start">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>PLAY</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="1" data-action="inventory">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>INVENTORY</span></span>
+            <span id="row-inv-val" class="text-[9px] opacity-75">4/8</span>
+          </button>
+          <button type="button" class="menu-row" data-index="2" data-action="chest">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>CHEST</span></span>
+            <span id="row-chest-val" class="text-[9px] opacity-75">3/8</span>
+          </button>
+          <button type="button" class="menu-row" data-index="3" data-action="seed">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>SEED</span></span>
+            <span id="row-seed-val" class="text-[9px] opacity-75">0042-A</span>
+          </button>
+          <button type="button" class="menu-row" data-index="4" data-action="options">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>OPTIONS</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="5" data-action="exit">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>EXIT</span></span>
+          </button>
+        </nav>
+
+        <div class="flex items-center justify-between text-[8px] text-[#88e8a0]/65">
+          <span>▲▼ ENTER</span>
+          <button type="button" id="btn-open-dialog" class="retro-btn !py-1 !px-2 !text-[8px]">MODAL [M]</button>
+        </div>
+      </main>
+
+      <!-- Modální okno: LOAD SEED -->
+<!-- ... existing code ... -->
+      <!-- Dialogový / Modal panel -->
+      <section id="panel-dialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="dialog-title" class="text-xs sm:text-sm tracking-wider">MODAL</h2>
+            <div class="flex items-center gap-2">
+              <span class="asset-tag">INFO</span>
+              <button type="button" class="asset-close-btn" data-back="true" aria-label="Zavřít modal">X</button>
+            </div>
+          </div>
+          <p id="dialog-text" class="text-[10px] leading-relaxed text-[#dcffe2]/90">
+            Signal drift detected across sector grid. Traffic lanes and living NPC nodes remain synchronized with active seed.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-dialog-next" class="retro-btn flex-1">NEXT</button>
+            <button type="button" class="retro-btn flex-1" data-back="true">CLOSE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory view -->
+      <section id="panel-inventory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="inv-title" class="text-xs sm:text-sm tracking-wider">INVENTORY</h2>
+            <div class="flex items-center gap-2">
+              <span id="inv-count-tag" class="asset-tag">4/8</span>
+              <button type="button" class="asset-close-btn" data-back="true" aria-label="Zavřít inventář">X</button>
+            </div>
+          </div>
+          <div id="inv-grid" class="slot-grid"></div>
+          <div class="flex items-center justify-between gap-2 text-[9px]">
+            <span id="inv-selected-label" class="text-[#88e8a0]/85 truncate">ITEM: ---</span>
+            <button type="button" id="btn-inv-to-chest" class="retro-btn !py-1.5 !px-2.5 !text-[8px]">TO CHEST</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chest view -->
+      <section id="panel-chest" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chest-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="chest-title" class="text-xs sm:text-sm tracking-wider">CHEST</h2>
+            <div class="flex items-center gap-2">
+              <span id="chest-count-tag" class="asset-tag">3/8</span>
+              <button type="button" class="asset-close-btn" data-back="true" aria-label="Zavřít truhlu">X</button>
+            </div>
+          </div>
+          <div id="chest-grid" class="slot-grid"></div>
+          <div class="flex items-center justify-between gap-2 text-[9px]">
+            <span id="chest-selected-label" class="text-[#88e8a0]/85 truncate">SLOT: ---</span>
+            <button type="button" id="btn-chest-to-inv" class="retro-btn !py-1.5 !px-2.5 !text-[8px]">TAKE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aktivní svět HUD (horní telemetrie + radar + spodní lišta akcí) -->
+<!-- ... existing code ... -->
+        <div class="hud-bottom-row">
+          <div class="hud-card flex flex-wrap gap-2">
+            <button type="button" id="hud-pulse" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">SCAN</button>
+            <button type="button" id="hud-inv" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">INV [I]</button>
+            <button type="button" id="hud-chest" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">CHEST [C]</button>
+            <button type="button" id="hud-dialog" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">MODAL [M]</button>
+            <button type="button" id="hud-menu" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">MENU</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- System Preview Demo lišta -->
+    <div id="demo-bar" class="demo-bar" role="region" aria-label="System Preview Demo">
+      <span class="text-[8px] text-[#88e8a0]/75 px-1">DEMO</span>
+      <button type="button" class="demo-pill is-active" data-demo-view="menu">MENU</button>
+      <button type="button" class="demo-pill" data-demo-view="world">HUD</button>
+      <button type="button" class="demo-pill" data-demo-view="dialog">MODAL</button>
+      <button type="button" class="demo-pill" data-demo-view="inventory">INV</button>
+      <button type="button" class="demo-pill" data-demo-view="chest">CHEST</button>
+      <button type="button" class="demo-pill" data-demo-view="seed">SEED</button>
+      <button type="button" class="demo-pill" data-demo-view="options">OPTS</button>
+      <button type="button" id="btn-demo-auto" class="demo-pill">AUTO: OFF</button>
+      <button type="button" id="btn-demo-pulse" class="demo-pill">FX JUMP</button>
+    </div>
+<!-- ... existing code ... -->
+    const panelSeed = document.getElementById('panel-seed');
+    const panelOptions = document.getElementById('panel-options');
+    const panelDialog = document.getElementById('panel-dialog');
+    const panelInventory = document.getElementById('panel-inventory');
+    const panelChest = document.getElementById('panel-chest');
+    const worldHud = document.getElementById('world-hud');
+<!-- ... existing code ... -->
+    const DIALOG_LINES = [
+      'Signal drift detected across sector grid. Traffic lanes and living NPC nodes remain synchronized with active seed.',
+      'Phosphor decay nominal. Segment jumps are non-destructive; entity coordinates persist across re-sync.',
+      'Press SCAN to sweep nearby NPC clusters and refresh telemetry lock.'
+    ];
+    let dialogIndex = 0;
+
+    // Minimalistický stav Inventory a Chest (8 slotů každý)
+    const invSlots = ['CELL', 'WIRE', 'KEY', 'CORE', null, null, null, null];
+    const chestSlots = ['FUSE', 'TAPE', 'LENS', null, null, null, null, null];
+    let selectedInvIdx = 0;
+    let selectedChestIdx = 0;
+
+    function renderSlotGrid(containerId, slots, selectedIdx, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      slots.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inv-slot' + (idx === selectedIdx ? ' is-selected' : '');
+        btn.innerHTML = `<span>0${idx + 1}</span><span>${item || '--'}</span>`;
+        btn.addEventListener('click', () => onSelect(idx));
+        container.appendChild(btn);
+      });
+    }
+
+    function syncStorageUI() {
+      const invUsed = invSlots.filter(Boolean).length;
+      const chestUsed = chestSlots.filter(Boolean).length;
+      document.getElementById('row-inv-val').textContent = `${invUsed}/8`;
+      document.getElementById('row-chest-val').textContent = `${chestUsed}/8`;
+      document.getElementById('inv-count-tag').textContent = `${invUsed}/8`;
+      document.getElementById('chest-count-tag').textContent = `${chestUsed}/8`;
+
+      renderSlotGrid('inv-grid', invSlots, selectedInvIdx, (idx) => {
+        selectedInvIdx = idx;
+        syncStorageUI();
+        playBlip(520, 0.03);
+      });
+      renderSlotGrid('chest-grid', chestSlots, selectedChestIdx, (idx) => {
+        selectedChestIdx = idx;
+        syncStorageUI();
+        playBlip(560, 0.03);
+      });
+
+      const curInv = invSlots[selectedInvIdx];
+      const curChest = chestSlots[selectedChestIdx];
+      document.getElementById('inv-selected-label').textContent = `ITEM: ${curInv || 'EMPTY'}`;
+      document.getElementById('chest-selected-label').textContent = `SLOT: ${curChest || 'EMPTY'}`;
+    }
+
+    function syncLabels() {
+      document.getElementById('seed-badge').textContent = `#${state.seed}`;
+      document.getElementById('row-seed-val').textContent = state.seed;
+      document.getElementById('hud-seed').textContent = state.seed;
+      document.getElementById('opt-audio-val').textContent = state.audioEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-scan-val').textContent = state.scanlinesEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-noise-val').textContent = state.noiseEnabled ? 'ON' : 'OFF';
+      phosphorMask.style.opacity = state.scanlinesEnabled ? '1' : '0';
+      fxCanvas.style.opacity = state.noiseEnabled ? '1' : '0';
+      syncStorageUI();
+    }
+
+    function setView(nextView) {
+      state.view = nextView;
+      mainMenu.classList.toggle('hidden', nextView !== 'menu');
+      panelSeed.classList.toggle('hidden', nextView !== 'seed');
+      panelOptions.classList.toggle('hidden', nextView !== 'options');
+      panelDialog.classList.toggle('hidden', nextView !== 'dialog');
+      panelInventory.classList.toggle('hidden', nextView !== 'inventory');
+      panelChest.classList.toggle('hidden', nextView !== 'chest');
+      worldHud.classList.toggle('hidden', nextView !== 'world');
+      crtScreen.classList.toggle('powered-off', nextView === 'standby');
+      document.querySelectorAll('[data-demo-view]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.demoView === nextView);
+      });
+      syncLabels();
+    }
+<!-- ... existing code ... -->
+    function executeMenuAction(action) {
+      playBlip(760, 0.09, 'sawtooth');
+      if (action === 'start') {
+        state.pulseWave = 1;
+        setView('world');
+        rebuildEntities();
+      } else if (action === 'inventory') {
+        openModal('inventory');
+      } else if (action === 'chest') {
+        openModal('chest');
+      } else if (action === 'seed') {
+        document.getElementById('seed-input').value = state.seed;
+        openModal('seed');
+      } else if (action === 'options') {
+        openModal('options');
+      } else if (action === 'exit') {
+        setView('standby');
+      }
+    }
+<!-- ... existing code ... -->
+    document.getElementById('hud-dialog').addEventListener('click', () => openModal('dialog'));
+    document.getElementById('hud-inv').addEventListener('click', () => openModal('inventory'));
+    document.getElementById('hud-chest').addEventListener('click', () => openModal('chest'));
+    document.getElementById('btn-open-dialog').addEventListener('click', () => openModal('dialog'));
+
+    document.getElementById('btn-inv-to-chest').addEventListener('click', () => {
+      const item = invSlots[selectedInvIdx];
+      const emptyIdx = chestSlots.findIndex((x) => x === null);
+      if (item && emptyIdx !== -1) {
+        chestSlots[emptyIdx] = item;
+        invSlots[selectedInvIdx] = null;
+        syncStorageUI();
+        playBlip(720, 0.05);
+      }
+    });
+
+    document.getElementById('btn-chest-to-inv').addEventListener('click', () => {
+      const item = chestSlots[selectedChestIdx];
+      const emptyIdx = invSlots.findIndex((x) => x === null);
+      if (item && emptyIdx !== -1) {
+        invSlots[emptyIdx] = item;
+        chestSlots[selectedChestIdx] = null;
+        syncStorageUI();
+        playBlip(680, 0.05);
+      }
+    });
+
+    // Spolehlivé zavírání všech modálů / dialogů / inventáře / truhly
+    let previousViewBeforeModal = 'menu';
+    const MODAL_VIEWS = ['seed', 'options', 'dialog', 'inventory', 'chest'];
+
+    function openModal(modalView) {
+      if (!MODAL_VIEWS.includes(state.view)) {
+        previousViewBeforeModal = state.view;
+      }
+      setView(modalView);
+      playBlip(540, 0.06);
+    }
+
+    function closeModal() {
+      const target = MODAL_VIEWS.includes(state.view)
+        ? previousViewBeforeModal
+        : 'menu';
+      setView(target);
+      playBlip(330, 0.06);
+    }
+
+    document.querySelectorAll('[data-back="true"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeModal();
+      });
+    });
+
+    [panelSeed, panelOptions, panelDialog, panelInventory, panelChest].forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          closeModal();
+        }
+      });
+    });
+<!-- ... existing code ... -->
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (MODAL_VIEWS.includes(state.view)) {
+          closeModal();
+        } else {
+          setView('menu');
+        }
+        return;
+      }
+      if ((e.key === 'm' || e.key === 'M') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        openModal('dialog');
+        return;
+      }
+      if ((e.key === 'i' || e.key === 'I') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        openModal('inventory');
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        openModal('chest');
+        return;
+      }
+<!-- ... existing code ... -->
+    // System Preview Demo ovládání (přepínání stavů, auto-cyklus a test FX přeskoků)
+    const demoViews = ['menu', 'world', 'dialog', 'inventory', 'chest', 'seed', 'options'];
+<!-- ... existing code ... -->

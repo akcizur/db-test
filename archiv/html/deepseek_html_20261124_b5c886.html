@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementor Style Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #14161a;
+            --bg-sidebar: #1c1f26;
+            --bg-card: #23262e;
+            --bg-hover: #2d313b;
+            
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            
+            --neon-purple: #8b5cf6;
+            --neon-pink: #d946ef;
+            --neon-blue: #3b82f6;
+            --neon-green: #10b981;
+            --neon-red: #ef4444;
+            
+            --border-radius: 20px;
+            --border-radius-sm: 12px;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3a414d; border-radius: 10px; }
+
+        /* =========================================
+           SIDEBAR
+           ========================================= */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0; top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 20px; font-weight: 700; margin-bottom: 40px; padding-left: 10px;
+        }
+        .logo i { color: var(--neon-purple); font-size: 24px; }
+
+        .nav-section { margin-bottom: 30px; }
+        .nav-title {
+            font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+            letter-spacing: 1px; font-weight: 600; margin-bottom: 12px; padding-left: 12px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 12px 16px; border-radius: var(--border-radius-sm);
+            color: var(--text-muted); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: 0.2s; margin-bottom: 4px;
+        }
+        .nav-item:hover, .nav-item.active { background: var(--bg-hover); color: var(--text-main); }
+        
+        .nav-item .badge {
+            margin-left: auto; background: var(--neon-pink); color: white;
+            font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+        }
+        
+        .nav-item i { width: 20px; text-align: center; font-size: 16px; }
+
+        .nav-item img { width: 16px; height: 16px; border-radius: 4px; }
+
+        /* =========================================
+           MAIN CONTENT
+           ========================================= */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 30px 40px;
+            max-width: calc(100vw - 260px);
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+        .page-title p { color: var(--text-muted); font-size: 14px; }
+
+        .search-bar {
+            background: var(--bg-card); border-radius: 30px;
+            padding: 12px 20px; display: flex; align-items: center; gap: 12px;
+            width: 350px;
+        }
+        .search-bar i { color: var(--text-muted); }
+        .search-bar input {
+            background: transparent; border: none; color: white;
+            font-size: 14px; outline: none; width: 100%;
+        }
+
+        .user-profile {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--bg-card); padding: 6px 6px 6px 16px;
+            border-radius: 30px; cursor: pointer;
+        }
+        .user-profile span { font-size: 14px; font-weight: 500; }
+        .user-profile img { width: 32px; height: 32px; border-radius: 50%; }
+
+        /* DASHBOARD GRID */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .card-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .card-title i { color: var(--text-muted); font-size: 14px; }
+        
+        .card-options i { color: var(--text-muted); cursor: pointer; }
+
+        /* GRID ROZLOŽENÍ (Bento Box) */
+        .grid-left-top { grid-column: 1 / 2; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .grid-left-bottom { grid-column: 1 / 2; }
+        .grid-right { grid-column: 2 / 3; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 24px; }
+
+        /* --- REVENUE CHART --- */
+        .revenue-card { grid-column: 1 / 3; }
+        .chart-container { height: 180px; position: relative; margin-top: 10px; }
+        .chart-svg { width: 100%; height: 100%; overflow: visible; }
+        .chart-line { fill: none; stroke: var(--neon-pink); stroke-width: 3; stroke-linecap: round; }
+        .chart-area { fill: url(#pinkGradient); opacity: 0.2; }
+        
+        .chart-tooltip {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(30,33,40,0.9); border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 12px; border-radius: 8px; font-size: 12px; pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+        .chart-tooltip strong { display: block; color: var(--neon-pink); font-size: 14px; }
+
+        /* --- BAR CHART (Visitors) --- */
+        .bar-chart { display: flex; justify-content: space-between; align-items: flex-end; height: 140px; margin-top: 20px; padding-bottom: 20px; }
+        .bar-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 30px; }
+        .bar {
+            width: 8px; background: var(--neon-purple);
+            border-radius: 4px; transition: height 0.5s;
+        }
+        .bar-lbl { font-size: 12px; color: var(--text-muted); }
+        
+        .progress-circle { position: relative; width: 60px; height: 60px; }
+        .progress-circle svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+        .progress-circle circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+        .progress-circle .bg { stroke: var(--bg-hover); }
+        .progress-circle .fg { stroke: var(--neon-pink); stroke-dasharray: 157; stroke-dashoffset: calc(157 - (157 * 67) / 100); transition: stroke-dashoffset 1s; }
+        .progress-text { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; font-size: 14px; font-weight: 700; }
+
+        /* --- TEAM TABLE --- */
+        .team-table { width: 100%; margin-top: 10px; }
+        .team-row {
+            display: grid; grid-template-columns: 2fr 3fr 1fr;
+            align-items: center; padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .team-row:last-child { border-bottom: none; }
+        
+        .team-user { display: flex; align-items: center; gap: 12px; }
+        .team-user img { width: 36px; height: 36px; border-radius: 50%; }
+        .team-user-info h4 { font-size: 14px; font-weight: 500; }
+        .team-user-info p { font-size: 12px; color: var(--text-muted); }
+        
+        .progress-bar-wrapper { width: 100%; padding-right: 20px; }
+        .progress-bar-bg { width: 100%; height: 6px; background: var(--bg-hover); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+        .progress-bar-fill { height: 100%; border-radius: 3px; }
+        .progress-bar-text { font-size: 11px; color: var(--text-muted); text-align: right; display: block; }
+        
+        .team-value { text-align: right; font-weight: 600; font-size: 14px; }
+
+        /* --- DEBIT CARD --- */
+        .debit-card {
+            background: linear-gradient(135deg, #2b32b2, #1488cc);
+            border-radius: var(--border-radius);
+            padding: 24px; color: white; position: relative;
+            box-shadow: 0 10px 30px rgba(20, 136, 204, 0.3);
+        }
+        .debit-card .chip { width: 40px; height: 30px; background: #e2e8f0; border-radius: 6px; margin-bottom: 30px; }
+        .debit-card .card-number { font-size: 20px; letter-spacing: 3px; margin-bottom: 20px; }
+        .debit-card .card-info { display: flex; justify-content: space-between; align-items: flex-end; }
+        .debit-card .card-info span { font-size: 12px; opacity: 0.8; display: block; margin-bottom: 4px; }
+        .debit-card .card-info p { font-size: 14px; font-weight: 600; }
+        .debit-card .mastercard { display: flex; gap: -10px; }
+        .debit-card .mc-circle { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.5); }
+        .debit-card .mc-circle.yellow { background: #f59e0b; margin-left: -15px; }
+
+        /* --- POPULAR ITEMS --- */
+        .popular-item {
+            display: flex; align-items: center; gap: 16px; padding: 16px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.2s;
+        }
+        .popular-item:hover { background: rgba(255,255,255,0.02); border-radius: 8px; padding-left: 8px; }
+        .popular-item:last-child { border-bottom: none; }
+        .popular-icon {
+            width: 40px; height: 40px; background: rgba(59, 130, 246, 0.1);
+            border-radius: 12px; display: flex; justify-content: center; align-items: center;
+            color: var(--neon-blue); font-size: 16px;
+        }
+        .popular-text h4 { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+        .popular-text p { font-size: 12px; color: var(--text-muted); }
+        .popular-arrow { margin-left: auto; color: var(--text-muted); font-size: 12px; }
+
+        /* --- PROMO CARD --- */
+        .promo-card {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            border-radius: var(--border-radius);
+            padding: 24px; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: space-between;
+            min-height: 160px;
+        }
+        .promo-card h3 { font-size: 18px; color: #333; font-weight: 700; max-width: 60%; line-height: 1.3; }
+        .promo-btn {
+            background: white; color: #333; border: none; padding: 10px 20px;
+            border-radius: 30px; font-weight: 600; font-size: 13px; cursor: pointer;
+            align-self: flex-start; display: flex; align-items: center; gap: 8px;
+            margin-top: 15px; transition: 0.2s;
+        }
+        .promo-btn:hover { transform: scale(1.05); }
+        .promo-book {
+            position: absolute; right: -10px; bottom: -10px;
+            width: 100px; height: 130px; background: #ff6b6b;
+            border-radius: 8px; transform: rotate(-15deg);
+            box-shadow: -5px 5px 15px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; font-weight: bold; text-align: center; font-size: 14px; line-height: 1.2;
+        }
+        .promo-book::after {
+            content: 'Sales Hero'; position: absolute; top: 40%; 
+        }
+
+        /* Media Queries */
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .grid-right { grid-column: 1; grid-row: auto; }
+            .grid-left-top { grid-column: 1; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; padding: 30px 10px; }
+            .logo span, .nav-title, .nav-item span, .badge { display: none; }
+            .nav-item { justify-content: center; padding: 16px 0; }
+            .main-content { margin-left: 80px; padding: 20px; }
+            .grid-left-top { grid-template-columns: 1fr; }
+            .search-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-cube"></i>
+            <span>Elementor</span>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Menu</div>
+            <div class="nav-item"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></div>
+            <div class="nav-item active">
+                <i class="fa-regular fa-comment-dots"></i> <span>Team chat</span>
+                <span class="badge">3</span>
+            </div>
+            <div class="nav-item"><i class="fa-regular fa-calendar"></i> <span>Calendar</span></div>
+            <div class="nav-item"><i class="fa-regular fa-folder"></i> <span>Documents</span></div>
+            <div class="nav-item"><i class="fa-solid fa-bag-shopping"></i> <span>Store</span></div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Integrations</div>
+            <div class="nav-item"><i class="fa-brands fa-jira" style="color: #0052CC;"></i> <span>Jira</span></div>
+            <div class="nav-item"><i class="fa-brands fa-slack" style="color: #4A154B;"></i> <span>Slack</span></div>
+            <div class="nav-item"><i class="fa-solid fa-message" style="color: #1f8ded;"></i> <span>Intercom</span></div>
+            <div class="nav-item" style="color: var(--neon-purple);"><i class="fa-solid fa-plus"></i> <span>Add new plugin</span></div>
+        </div>
+
+        <div style="margin-top: auto;">
+            <div class="nav-item"><i class="fa-solid fa-gear"></i> <span>Settings</span></div>
+            <div class="nav-item"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Log out</span></div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP BAR -->
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>Dashboard</h1>
+                <p>Whole data about your business here</p>
+            </div>
+            
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search for people, document, goods...">
+            </div>
+
+            <div class="user-profile">
+                <span>Michael M.</span>
+                <img src="https://i.pravatar.cc/100?img=11" alt="User">
+            </div>
+        </header>
+
+        <!-- DASHBOARD GRID -->
+        <div class="dashboard-grid">
+            
+            <!-- LEVÝ SLOUPEC -->
+            <div class="grid-left-top">
+                <!-- REVENUE CHART -->
+                <div class="card revenue-card">
+                    <div class="card-header">
+                        <div class="card-title">Revenue <span style="color:var(--neon-green); font-size:12px; font-weight:normal;"><i class="fa-solid fa-arrow-trend-up"></i> +0.3%</span></div>
+                        <div class="card-options">
+                            <span style="font-size:12px; color:var(--text-muted);"><span style="color:var(--neon-pink);">●</span> This week <span style="color:var(--text-muted); margin-left:8px;">●</span> Lst week</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-tooltip">
+                            Saturday <br>
+                            <strong>$1790.10</strong>
+                        </div>
+                        <svg class="chart-svg" viewBox="0 0 500 150" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="pinkGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="var(--neon-pink)"/>
+                                    <stop offset="100%" stop-color="transparent"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Grid Lines -->
+                            <line x1="0" y1="0" x2="500" y2="0" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <line x1="0" y1="50" x2="500" y2="50" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <line x1="0" y1="100" x2="500" y2="100" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            
+                            <!-- Area pod čárou -->
+                            <path class="chart-area" d="M0,100 C50,80 100,120 150,60 C200,10 250,80 300,50 C350,20 400,60 450,30 L500,80 L500,150 L0,150 Z"/>
+                            <!-- Čára -->
+                            <path class="chart-line" d="M0,100 C50,80 100,120 150,60 C200,10 250,80 300,50 C350,20 400,60 450,30 L500,80"/>
+                            
+                            <!-- Bod na čáře -->
+                            <circle cx="300" cy="50" r="5" fill="var(--bg-card)" stroke="var(--neon-pink)" stroke-width="3"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-left-top" style="grid-column: 1/2;">
+                <!-- VISITORS CHART -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Visitors <span style="color:var(--neon-red); font-size:12px; font-weight:normal;"><i class="fa-solid fa-arrow-trend-down"></i> -0.1%</span></div>
+                    </div>
+                    <div class="bar-chart">
+                        <div class="bar-col"><div class="bar" style="height: 40%;"></div><span class="bar-lbl">Mon</span></div>
+                        <div class="bar-col"><div class="bar" style="height: 70%;"></div><span class="bar-lbl">Tue</span></div>
+                        <div class="bar-col"><div class="bar" style="height: 90%;"></div><span class="bar-lbl">Wed</span></div>
+                        <div class="bar-col"><div class="bar" style="height: 50%;"></div><span class="bar-lbl">Thu</span></div>
+                        <div class="bar-col"><div class="bar" style="height: 60%;"></div><span class="bar-lbl">Fri</span></div>
+                    </div>
+                </div>
+
+                <!-- TASKS DONE -->
+                <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                    <div class="progress-circle">
+                        <svg>
+                            <circle class="bg" cx="30" cy="30" r="25"></circle>
+                            <circle class="fg" cx="30" cy="30" r="25"></circle>
+                        </svg>
+                        <div class="progress-text">21%</div>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 12px;">Tasks done</p>
+                </div>
+            </div>
+
+            <div class="grid-left-bottom">
+                <!-- TEAM TABLE -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Team <i class="fa-solid fa-circle-info" style="color:var(--neon-blue); font-size:14px;"></i> <span style="font-size:12px; color:var(--text-muted); font-weight:normal; margin-left:8px;">Sales Boston <i class="fa-solid fa-chevron-down"></i></span></div>
+                        <div class="card-options"><i class="fa-solid fa-ellipsis-vertical"></i></div>
+                    </div>
+                    <div class="team-table">
+                        <!-- Row 1 -->
+                        <div class="team-row">
+                            <div class="team-user">
+                                <img src="https://i.pravatar.cc/100?img=1" alt="User">
+                                <div class="team-user-info"><h4>Jim Morrison</h4></div>
+                            </div>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 100%; background: var(--neon-green);"></div></div>
+                                <span class="progress-bar-text">100%</span>
+                            </div>
+                            <div class="team-value">109</div>
+                        </div>
+                        <!-- Row 2 -->
+                        <div class="team-row">
+                            <div class="team-user">
+                                <img src="https://i.pravatar.cc/100?img=5" alt="User">
+                                <div class="team-user-info"><h4>Lucy Roberts</h4></div>
+                            </div>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 38%; background: var(--neon-pink);"></div></div>
+                                <span class="progress-bar-text">38%</span>
+                            </div>
+                            <div class="team-value">31</div>
+                        </div>
+                        <!-- Row 3 -->
+                        <div class="team-row">
+                            <div class="team-user">
+                                <img src="https://i.pravatar.cc/100?img=3" alt="User">
+                                <div class="team-user-info"><h4>Allison Parker</h4></div>
+                            </div>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 64%; background: var(--neon-purple);"></div></div>
+                                <span class="progress-bar-text">64%</span>
+                            </div>
+                            <div class="team-value">74</div>
+                        </div>
+                        <!-- Row 4 -->
+                        <div class="team-row">
+                            <div class="team-user">
+                                <img src="https://i.pravatar.cc/100?img=8" alt="User">
+                                <div class="team-user-info"><h4>Mike Wong</h4></div>
+                            </div>
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 7%; background: var(--neon-red);"></div></div>
+                                <span class="progress-bar-text">7%</span>
+                            </div>
+                            <div class="team-value">11</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRAVÝ SLOUPEC -->
+            <div class="grid-right">
+                <!-- DEBIT CARD -->
+                <div class="debit-card">
+                    <div class="chip"></div>
+                    <div class="card-number">•••• •••• •••• 1934</div>
+                    <div class="card-info">
+                        <div>
+                            <span>Valid Thru</span>
+                            <p>07/23</p>
+                        </div>
+                        <div class="mastercard">
+                            <div class="mc-circle"></div>
+                            <div class="mc-circle yellow"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POPULAR ITEMS -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Popular items</div>
+                        <div class="card-options" style="font-size:12px; color:var(--neon-blue); cursor:pointer;">All feed</div>
+                    </div>
+                    
+                    <div class="popular-item">
+                        <div class="popular-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--neon-blue);"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                        <div class="popular-text">
+                            <h4>Best offers</h4>
+                            <p>Check our new best offers</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right popular-arrow"></i>
+                    </div>
+                    
+                    <div class="popular-item">
+                        <div class="popular-icon" style="background: rgba(139, 92, 246, 0.1); color: var(--neon-purple);"><i class="fa-solid fa-file-lines"></i></div>
+                        <div class="popular-text">
+                            <h4>Invoices</h4>
+                            <p>Whole documentation</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right popular-arrow"></i>
+                    </div>
+                    
+                    <div class="popular-item">
+                        <div class="popular-icon" style="background: rgba(236, 72, 153, 0.1); color: var(--neon-pink);"><i class="fa-solid fa-headset"></i></div>
+                        <div class="popular-text">
+                            <h4>Support requests</h4>
+                            <p>All requests from your clients</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right popular-arrow"></i>
+                    </div>
+                </div>
+
+                <!-- PROMO CARD -->
+                <div class="promo-card">
+                    <h3>Check our new book about sales!</h3>
+                    <button class="promo-btn">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                    <div class="promo-book"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Jednoduchý skript pro animaci grafů při načtení
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animace progress baru v týmu
+            const progressBars = document.querySelectorAll('.progress-bar-fill');
+            progressBars.forEach(bar => {
+                const targetWidth = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.transition = 'width 1s ease-out';
+                    bar.style.width = targetWidth;
+                }, 100);
+            });
+
+            // Animace bar chartu
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach(bar => {
+                const targetHeight = bar.style.height;
+                bar.style.height = '0%';
+                setTimeout(() => {
+                    bar.style.height = targetHeight;
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>

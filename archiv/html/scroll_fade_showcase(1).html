@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONOLITH — 3D Black & White Scroll Showcase</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & 3D Text Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FontLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/TextGeometry.js"></script>
+    <!-- Google Fonts: Inter & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Monochrome Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffffff;
+        }
+
+        /* ==========================================
+           SCROLL FADE IN / OUT ANIMATION CLASSES
+           ========================================== */
+        
+        /* Base state (Hidden / Faded Out) */
+        .scroll-fade {
+            --py: 0px;
+            opacity: 0;
+            transform: translate3d(0, calc(48px + var(--py)), 0) scale(0.96);
+            filter: blur(8px);
+            transition: 
+                opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform, filter;
+        }
+
+        /* Active state (Visible / Faded In + Live Up/Down Parallax Offset) */
+        .scroll-fade.is-visible {
+            opacity: 1;
+            transform: translate3d(0, var(--py), 0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Continuous Parallax Layer Wrapper (Hardware-Accelerated) */
+        .parallax-layer {
+            --py: 0px;
+            transform: translate3d(0, var(--py), 0);
+            will-change: transform;
+        }
+
+        /* Cinematic Film Letterbox Bars */
+        .cinema-letterbox-top,
+        .cinema-letterbox-bottom {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 18px;
+            background: #000000;
+            z-index: 45;
+            pointer-events: none;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .cinema-letterbox-top {
+            top: 0;
+            border-bottom-width: 1px;
+        }
+        .cinema-letterbox-bottom {
+            bottom: 0;
+            border-top-width: 1px;
+        }
+
+        /* Staggered transition delays */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
+
+        /* Pure Monochrome Subtle Radial Vignette */
+        .ambient-bw-glow {
+            background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0) 65%);
+        }
+
+        /* Subtle Architectural Grid Background */
+        .bw-grid-bg {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        }
+
+        /* Three.js Canvas Styling */
+        #three-hero-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        #three-hero-canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans antialiased selection:bg-white selection:text-black overflow-x-hidden">
+
+    <!-- Cinematic Widescreen Letterbox Bars -->
+    <div class="cinema-letterbox-top"></div>
+    <div class="cinema-letterbox-bottom"></div>
+
+    <!-- Top Reading Progress Bar (Pure White) -->
+    <div id="progress-bar" class="fixed top-[18px] left-0 h-[2px] bg-white z-50 transition-all duration-150" style="width: 0%;"></div>
+
+    <!-- Sticky Monochrome Navigation -->
+    <header class="fixed top-[18px] w-full z-40 bg-black/80 backdrop-blur-md border-b border-neutral-800 transition-all">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-black text-sm tracking-tighter group-hover:scale-105 transition-transform">
+                    M
+                </div>
+                <span class="font-bold text-lg tracking-widest uppercase text-white">Monolith</span>
+            </a>
+
+            <!-- Desktop Links -->
+            <nav class="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-widest text-neutral-400">
+                <a href="#hero" class="hover:text-white transition-colors">01. 3D Type</a>
+                <a href="#features" class="hover:text-white transition-colors">02. Mechanics</a>
+                <a href="#philosophy" class="hover:text-white transition-colors">03. System</a>
+                <a href="#showcase" class="hover:text-white transition-colors">04. Gallery</a>
+                <a href="#contact" class="hover:text-white transition-colors">05. Index</a>
+            </nav>
+
+            <!-- Animation Mode Toggle (Fade In/Out vs Fade In Once) -->
+            <div class="flex items-center gap-3">
+                <button id="toggle-mode-btn" class="text-xs font-mono px-3.5 py-2 rounded-full bg-neutral-950 border border-neutral-700 hover:border-white text-neutral-300 hover:text-white transition-all flex items-center gap-2">
+                    <span id="mode-dot" class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span id="mode-label">Fade In & Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+
+        <!-- SECTION 1: HERO WITH 3D THREE.JS HIGHLIGHTED FONT -->
+        <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center pt-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <!-- Deep Background Parallax Grid & Glow -->
+            <div data-parallax="-0.28" class="parallax-layer bw-grid-bg absolute -inset-24 pointer-events-none"></div>
+            <div data-parallax="-0.15" class="parallax-layer ambient-bw-glow absolute inset-0 pointer-events-none"></div>
+            
+            <div class="max-w-6xl mx-auto w-full flex flex-col items-center text-center relative z-10">
+                <!-- Eyebrow Badge -->
+                <div data-parallax="0.12" class="scroll-fade inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-700 text-neutral-300 text-xs font-mono uppercase tracking-widest mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    <span>Cinematic 3D Parallax • Scroll Up & Down</span>
+                </div>
+
+                <!-- 3D Three.js Highlighted Font Container -->
+                <div id="three-canvas-wrapper" data-parallax="-0.08" class="scroll-fade delay-100 relative w-full h-[240px] sm:h-[320px] md:h-[380px] my-2 rounded-2xl overflow-hidden">
+                    <canvas id="three-hero-canvas"></canvas>
+                    <!-- Subtle corner markers for architectural framing -->
+                    <div class="pointer-events-none absolute top-3 left-3 w-3 h-3 border-t border-l border-neutral-600"></div>
+                    <div class="pointer-events-none absolute top-3 right-3 w-3 h-3 border-t border-r border-neutral-600"></div>
+                    <div class="pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b border-l border-neutral-600"></div>
+                    <div class="pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b border-r border-neutral-600"></div>
+                </div>
+                
+                <p data-parallax="0.16" class="scroll-fade delay-200 text-sm sm:text-lg text-neutral-400 max-w-2xl mx-auto mb-8 leading-relaxed font-light">
+                    High-contrast monochrome architecture paired with real-time extruded Three.js typography and cinematic up/down parallax depth.
+                </p>
+                
+                <div data-parallax="0.22" class="scroll-fade delay-300 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+                    <a href="#features" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-sm tracking-wide transition-all shadow-lg shadow-white/10">
+                        Explore Sections
+                    </a>
+                    <a href="#philosophy" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-black hover:bg-neutral-900 border border-neutral-700 hover:border-white text-white font-medium text-sm tracking-wide transition-all">
+                        Inspect 3D & Scroll Code
+                    </a>
+                </div>
+            </div>
+
+            <!-- Scroll Down Indicator -->
+            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-neutral-500 animate-bounce">
+                <span class="text-[10px] font-mono uppercase tracking-widest">Scroll</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- SECTION 2: FEATURES GRID -->
+        <section id="features" class="relative min-h-screen flex items-center py-28 px-4 sm:px-6 lg:px-8 border-t border-neutral-900 overflow-hidden">
+            <div class="max-w-6xl mx-auto w-full">
+                <div data-parallax="-0.1" class="text-center max-w-2xl mx-auto mb-16">
+                    <span class="scroll-fade text-xs font-mono uppercase tracking-widest text-neutral-500 block mb-2">02 / Architecture</span>
+                    <h2 class="scroll-fade delay-100 text-3xl sm:text-5xl font-bold text-white tracking-tight mb-4">Stark Contrast Motion</h2>
+                    <p class="scroll-fade delay-200 text-neutral-400 text-base sm:text-lg font-light">
+                        Every card travels along a distinct vertical parallax plane while fading in and out smoothly across screen boundaries.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                    <!-- Feature Card 1 (Upward Parallax Plane) -->
+                    <div data-parallax="-0.14" class="scroll-fade delay-100 p-8 rounded-2xl bg-neutral-950 border border-neutral-800 hover:border-white transition-colors group">
+                        <div class="w-12 h-12 rounded-xl bg-white text-black flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Extruded 3D Type</h3>
+                        <p class="text-neutral-400 leading-relaxed text-sm sm:text-base font-light">
+                            Real-time Three.js TextGeometry rendered with bevelled metallic monochrome shading, dynamic rim lighting, and wireframe accents.
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 2 (Center Anchor Plane) -->
+                    <div data-parallax="0.06" class="scroll-fade delay-200 p-8 rounded-2xl bg-neutral-950 border border-neutral-800 hover:border-white transition-colors group">
+                        <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center mb-6 group-hover:bg-white group-hover:text-black transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Bi-Directional Fades</h3>
+                        <p class="text-neutral-400 leading-relaxed text-sm sm:text-base font-light">
+                            Elements smoothly materialize when entering the frame and dissolve back into darkness as you scroll past in either direction.
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 3 (Downward Counter-Parallax Plane) -->
+                    <div data-parallax="0.22" class="scroll-fade delay-300 p-8 rounded-2xl bg-neutral-950 border border-neutral-800 hover:border-white transition-colors group">
+                        <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center mb-6 group-hover:bg-white group-hover:text-black transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Adaptive Viewport</h3>
+                        <p class="text-neutral-400 leading-relaxed text-sm sm:text-base font-light">
+                            Both the 3D WebGL stage and IntersectionObserver thresholds automatically recalculate on resize and touch interactions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: SPLIT CONTENT / PHILOSOPHY -->
+        <section id="philosophy" class="relative min-h-screen flex items-center py-28 px-4 sm:px-6 lg:px-8 border-t border-neutral-900 bg-neutral-950/50 overflow-hidden">
+            <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <!-- Left Visual Code Card (Counter-drifts vertically) -->
+                <div data-parallax="-0.18" class="scroll-fade order-2 lg:order-1">
+                    <div class="relative rounded-3xl overflow-hidden bg-black border border-neutral-800 p-8 sm:p-10 shadow-2xl">
+                        <div class="flex items-center justify-between mb-8 pb-4 border-b border-neutral-900">
+                            <div class="flex gap-2">
+                                <span class="w-3 h-3 rounded-full bg-white"></span>
+                                <span class="w-3 h-3 rounded-full bg-neutral-600"></span>
+                                <span class="w-3 h-3 rounded-full bg-neutral-800"></span>
+                            </div>
+                            <span class="text-xs font-mono text-neutral-500">three-text.scene.js</span>
+                        </div>
+                        <pre class="text-xs sm:text-sm font-mono text-neutral-300 overflow-x-auto leading-relaxed"><code>const textGeo = new THREE.TextGeometry(
+  'MONOLITH',
+  {
+    font: loadedFont,
+    size: 1.4,
+    height: 0.45,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.03
+  }
+);</code></pre>
+                    </div>
+                </div>
+
+                <!-- Right Text Content (Drifts opposite to code card) -->
+                <div data-parallax="0.14" class="order-1 lg:order-2">
+                    <span class="scroll-fade text-neutral-400 font-mono text-xs tracking-widest uppercase mb-3 block">03 / Monochrome Precision</span>
+                    <h2 class="scroll-fade delay-100 text-3xl sm:text-5xl font-bold text-white mb-6 leading-tight tracking-tight">
+                        Zero color noise. Pure form and shadow.
+                    </h2>
+                    <p class="scroll-fade delay-200 text-neutral-400 text-base sm:text-lg mb-6 leading-relaxed font-light">
+                        Stripping away chromatic distraction puts complete emphasis on typography, spatial depth, and kinetic timing. Interactive rim lights sweep across the 3D letterforms as you move your cursor or touch the screen.
+                    </p>
+                    <ul class="scroll-fade delay-300 space-y-3.5 text-neutral-300 text-sm sm:text-base">
+                        <li class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded-full bg-white text-black font-bold flex items-center justify-center text-xs">✓</span>
+                            Interactive 3D mouse & touch orbit with smooth inertia
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded-full bg-white text-black font-bold flex items-center justify-center text-xs">✓</span>
+                            Dual-layer solid + wireframe Three.js typography highlight
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded-full bg-white text-black font-bold flex items-center justify-center text-xs">✓</span>
+                            Instant toggle between bi-directional and single fade modes
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: VISUAL SHOWCASE (MONOCHROME GRAYSCALE) -->
+        <section id="showcase" class="relative min-h-screen flex items-center py-28 px-4 sm:px-6 lg:px-8 border-t border-neutral-900 overflow-hidden">
+            <div class="max-w-6xl mx-auto w-full">
+                <div data-parallax="-0.08" class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+                    <div>
+                        <span class="scroll-fade text-xs font-mono uppercase tracking-widest text-neutral-500 block mb-2">04 / Gallery</span>
+                        <h2 class="scroll-fade delay-100 text-3xl sm:text-5xl font-bold text-white mb-3 tracking-tight">Architectural Rhythm</h2>
+                        <p class="scroll-fade delay-200 text-neutral-400 text-base sm:text-lg max-w-xl font-light">
+                            Opposing vertical parallax speeds and staggered fade transitions create cinematic editorial depth.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Showcase Item 1 (Rises faster on scroll down) -->
+                    <div data-parallax="-0.16" class="scroll-fade delay-100 group relative rounded-2xl overflow-hidden border border-neutral-800 hover:border-white transition-colors bg-neutral-950">
+                        <div class="aspect-video overflow-hidden bg-neutral-900 overflow-hidden">
+                            <img 
+                                data-parallax="0.12"
+                                src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80" 
+                                alt="Monochrome minimal architecture" 
+                                onerror="this.src='https://placehold.co/900x500/111111/ffffff?text=LIGHT+%26+SHADOW'"
+                                class="parallax-layer w-full h-[115%] -mt-[7%] object-cover grayscale contrast-125 group-hover:scale-105 transition-transform duration-700"
+                            />
+                        </div>
+                        <div class="p-6 border-t border-neutral-900">
+                            <span class="text-xs font-mono text-neutral-500 uppercase tracking-widest">01 / Contrast</span>
+                            <h3 class="text-xl font-bold text-white mt-1">Light & Shadow</h3>
+                            <p class="text-neutral-400 text-sm mt-2 font-light">High-contrast tonal separation emphasizes silhouette and depth.</p>
+                        </div>
+                    </div>
+
+                    <!-- Showcase Item 2 (Trails softly on scroll down) -->
+                    <div data-parallax="0.16" class="scroll-fade delay-200 group relative rounded-2xl overflow-hidden border border-neutral-800 hover:border-white transition-colors bg-neutral-950">
+                        <div class="aspect-video overflow-hidden bg-neutral-900">
+                            <img 
+                                data-parallax="-0.12"
+                                src="https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=900&q=80" 
+                                alt="Brutalist black and white structure" 
+                                onerror="this.src='https://placehold.co/900x500/111111/ffffff?text=BRUTALIST+FORM'"
+                                class="parallax-layer w-full h-[115%] -mt-[7%] object-cover grayscale contrast-125 group-hover:scale-105 transition-transform duration-700"
+                            />
+                        </div>
+                        <div class="p-6 border-t border-neutral-900">
+                            <span class="text-xs font-mono text-neutral-500 uppercase tracking-widest">02 / Geometry</span>
+                            <h3 class="text-xl font-bold text-white mt-1">Structural Grid</h3>
+                            <p class="text-neutral-400 text-sm mt-2 font-light">Disciplined spacing gives every fading element room to breathe.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: CALL TO ACTION / CONTACT -->
+        <section id="contact" class="min-h-[85vh] flex items-center justify-center py-28 px-4 sm:px-6 lg:px-8 border-t border-neutral-900 relative overflow-hidden">
+            <div data-parallax="-0.22" class="parallax-layer bw-grid-bg absolute -inset-24 pointer-events-none"></div>
+            <div data-parallax="-0.12" class="parallax-layer ambient-bw-glow absolute inset-0 pointer-events-none"></div>
+
+            <div data-parallax="-0.1" class="scroll-fade max-w-3xl w-full rounded-3xl bg-black/90 backdrop-blur-md border border-neutral-800 p-8 sm:p-14 text-center relative z-10 shadow-2xl">
+                <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block mb-3">05 / Connect</span>
+                <h2 class="text-3xl sm:text-5xl font-bold text-white mb-4 tracking-tight">Ready to launch?</h2>
+                <p class="text-neutral-400 text-base sm:text-lg max-w-xl mx-auto mb-8 font-light">
+                    Scroll back to the top to watch sections dissolve out and the 3D typography re-enter the viewport, or join the monochrome dispatch below.
+                </p>
+
+                <form id="demo-form" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                    <input 
+                        type="email" 
+                        id="email-input"
+                        required
+                        placeholder="Enter your email..." 
+                        class="flex-1 px-4 py-3.5 rounded-xl bg-neutral-950 border border-neutral-800 text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors"
+                    />
+                    <button 
+                        type="submit" 
+                        class="px-6 py-3.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold transition-all whitespace-nowrap"
+                    >
+                        Subscribe
+                    </button>
+                </form>
+
+                <!-- Inline Toast / Confirmation Message -->
+                <div id="form-feedback" class="hidden mt-4 text-xs font-mono uppercase tracking-wider text-white bg-neutral-900 border border-neutral-700 rounded-xl py-3 px-4 max-w-md mx-auto">
+                    Confirmed. You are on the list.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-neutral-900 pt-8 pb-12 px-4 sm:px-6 lg:px-8 text-center text-neutral-500 text-xs font-mono">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 MONOLITH. 3D THREE.JS & SCROLL FADE ARCHITECTURE.</p>
+            <a href="#hero" class="text-neutral-400 hover:text-white transition-colors uppercase tracking-widest">Back to top ↑</a>
+        </div>
+    </footer>
+
+    <!-- Interactive Script: Three.js 3D Highlighted Font + Scroll Fade Observer -->
+    <script>
+        // ==========================================
+        // 1. THREE.JS 3D HIGHLIGHTED FONT HERO SCENE
+        // ==========================================
+        function initThreeHero() {
+            const wrapper = document.getElementById('three-canvas-wrapper');
+            const canvas = document.getElementById('three-hero-canvas');
+            if (!wrapper || !canvas || typeof THREE === 'undefined') return;
+
+            // Scene & Camera Setup
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(
+                40,
+                wrapper.clientWidth / wrapper.clientHeight,
+                0.1,
+                100
+            );
+            camera.position.set(0, 0, 10.5);
+
+            // Renderer with Alpha Transparency & Anti-aliasing
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                alpha: true,
+                antialias: true,
+                powerPreference: 'high-performance'
+            });
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Group to hold our 3D Typography & Wireframe Highlight
+            const textGroup = new THREE.Group();
+            scene.add(textGroup);
+
+            // Dramatic Black & White Studio Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+            scene.add(ambientLight);
+
+            // Key Light (Crisp White)
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+            keyLight.position.set(5, 6, 8);
+            scene.add(keyLight);
+
+            // Rim / Highlight Light (Moves dynamically with cursor for specular sheen)
+            const highlightLight = new THREE.PointLight(0xffffff, 2.2, 25);
+            highlightLight.position.set(0, 2, 5);
+            scene.add(highlightLight);
+
+            // Back Edge Rim Light for stark silhouette separation
+            const backRimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            backRimLight.position.set(-6, -4, -5);
+            scene.add(backRimLight);
+
+            // Load Helvetiker Bold Font from Three.js CDN for Extruded 3D Text
+            const fontLoader = new THREE.FontLoader();
+            fontLoader.load(
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/fonts/helvetiker_bold.typeface.json',
+                (font) => {
+                    const textGeometry = new THREE.TextGeometry('MONOLITH', {
+                        font: font,
+                        size: 1.45,
+                        height: 0.48,
+                        curveSegments: 16,
+                        bevelEnabled: true,
+                        bevelThickness: 0.045,
+                        bevelSize: 0.035,
+                        bevelOffset: 0,
+                        bevelSegments: 5
+                    });
+
+                    // Center geometry around origin
+                    textGeometry.computeBoundingBox();
+                    const centerOffsetX = -0.5 * (textGeometry.boundingBox.max.x - textGeometry.boundingBox.min.x);
+                    const centerOffsetY = -0.5 * (textGeometry.boundingBox.max.y - textGeometry.boundingBox.min.y);
+                    const centerOffsetZ = -0.5 * (textGeometry.boundingBox.max.z - textGeometry.boundingBox.min.z);
+                    textGeometry.translate(centerOffsetX, centerOffsetY, centerOffsetZ);
+
+                    // Primary High-Contrast Metallic Monochrome Material
+                    const solidMaterial = new THREE.MeshStandardMaterial({
+                        color: 0xffffff,
+                        metalness: 0.75,
+                        roughness: 0.22,
+                    });
+
+                    const textMesh = new THREE.Mesh(textGeometry, solidMaterial);
+                    textGroup.add(textMesh);
+
+                    // Secondary Highlighted Wireframe Cage slightly offset for crisp architectural edges
+                    const edgesGeo = new THREE.EdgesGeometry(textGeometry, 25);
+                    const edgesMat = new THREE.LineBasicMaterial({
+                        color: 0xffffff,
+                        transparent: true,
+                        opacity: 0.35
+                    });
+                    const wireframeHighlight = new THREE.LineSegments(edgesGeo, edgesMat);
+                    wireframeHighlight.scale.set(1.004, 1.004, 1.004);
+                    textGroup.add(wireframeHighlight);
+
+                    // Subtle Floating Monochrome Particles around the 3D font
+                    const particleCount = 70;
+                    const particleGeo = new THREE.BufferGeometry();
+                    const positions = new Float32Array(particleCount * 3);
+                    for (let i = 0; i < particleCount * 3; i += 3) {
+                        positions[i] = (Math.random() - 0.5) * 14;
+                        positions[i + 1] = (Math.random() - 0.5) * 6;
+                        positions[i + 2] = (Math.random() - 0.5) * 6;
+                    }
+                    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                    const particleMat = new THREE.PointsMaterial({
+                        color: 0xffffff,
+                        size: 0.04,
+                        transparent: true,
+                        opacity: 0.5
+                    });
+                    const particles = new THREE.Points(particleGeo, particleMat);
+                    scene.add(particles);
+
+                    // Adjust camera distance so text fits cleanly on mobile & desktop
+                    fitCameraToText();
+                },
+                undefined,
+                () => {
+                    // Fallback 3D Geometric Monolith if font CDN fails offline
+                    const fallbackGeo = new THREE.BoxGeometry(5, 1.4, 0.8);
+                    const fallbackMat = new THREE.MeshStandardMaterial({ color: 0xffffff, wireframe: true });
+                    textGroup.add(new THREE.Mesh(fallbackGeo, fallbackMat));
+                }
+            );
+
+            // Responsive Camera Distance Helper
+            function fitCameraToText() {
+                const aspect = wrapper.clientWidth / wrapper.clientHeight;
+                camera.aspect = aspect;
+                // Pull camera back on narrow mobile viewports so full word stays framed
+                camera.position.z = aspect < 1.3 ? 16.5 / aspect : 9.8;
+                camera.updateProjectionMatrix();
+            }
+
+            // Mouse & Touch Orbit Interaction State
+            let isDragging = false;
+            let prevPointer = { x: 0, y: 0 };
+            let targetRotation = { x: 0.06, y: 0 };
+            let currentRotation = { x: 0.06, y: 0 };
+
+            // Pointer Hover for Dynamic Specular Light Sweep
+            wrapper.addEventListener('pointermove', (e) => {
+                const rect = wrapper.getBoundingClientRect();
+                const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const normY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                // Sweep the highlight light across the 3D letters
+                highlightLight.position.x = normX * 6;
+                highlightLight.position.y = normY * 3.5;
+
+                if (isDragging) {
+                    const deltaX = e.clientX - prevPointer.x;
+                    const deltaY = e.clientY - prevPointer.y;
+                    targetRotation.y += deltaX * 0.008;
+                    targetRotation.x = Math.max(-0.6, Math.min(0.6, targetRotation.x + deltaY * 0.008));
+                    prevPointer = { x: e.clientX, y: e.clientY };
+                } else {
+                    // Gentle parallax tilt on hover
+                    targetRotation.y = normX * 0.28;
+                    targetRotation.x = -normY * 0.16;
+                }
+            });
+
+            wrapper.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('pointerup', () => {
+                isDragging = false;
+            });
+
+            // Handle Window Resize
+            window.addEventListener('resize', () => {
+                if (!wrapper) return;
+                renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+                fitCameraToText();
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+
+                // Subtle idle breathing float + smooth damping toward target rotation
+                if (!isDragging) {
+                    targetRotation.y += Math.sin(elapsed * 0.8) * 0.0015;
+                }
+
+                // Cinematic 3D Scroll Parallax Pitch & Elevation linked to page scroll
+                const scrollNorm = Math.min(1.5, window.scrollY / Math.max(1, window.innerHeight));
+                const scrollTiltX = scrollNorm * 0.45;
+                const scrollDropY = -scrollNorm * 1.1;
+
+                currentRotation.x += ((targetRotation.x + scrollTiltX) - currentRotation.x) * 0.08;
+                currentRotation.y += (targetRotation.y - currentRotation.y) * 0.08;
+
+                textGroup.rotation.x = currentRotation.x;
+                textGroup.rotation.y = currentRotation.y;
+                textGroup.position.y = Math.sin(elapsed * 1.4) * 0.08 + scrollDropY;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // ==========================================
+        // 2. CINEMATIC UP/DOWN PARALLAX ENGINE
+        // ==========================================
+        function initCinematicParallax() {
+            const parallaxNodes = Array.from(document.querySelectorAll('[data-parallax]')).map((el) => ({
+                el,
+                speed: parseFloat(el.getAttribute('data-parallax')) || 0,
+                currentY: 0
+            }));
+
+            function updateParallax() {
+                const viewportCenter = window.innerHeight * 0.5;
+
+                for (let i = 0; i < parallaxNodes.length; i++) {
+                    const item = parallaxNodes[i];
+                    const rect = item.el.getBoundingClientRect();
+
+                    // Calculate distance from center of viewport (-1 to +1 range)
+                    const elementCenter = rect.top + rect.height * 0.5;
+                    const distanceFromCenter = elementCenter - viewportCenter;
+
+                    // Target vertical parallax shift (clamped for smooth cinematic framing)
+                    const rawOffset = distanceFromCenter * item.speed;
+                    const targetY = Math.max(-140, Math.min(140, rawOffset));
+
+                    // Smooth inertial lerp so up/down scrolling feels weighted & cinematic
+                    item.currentY += (targetY - item.currentY) * 0.12;
+                    item.el.style.setProperty('--py', `${item.currentY.toFixed(2)}px`);
+                }
+
+                requestAnimationFrame(updateParallax);
+            }
+
+            requestAnimationFrame(updateParallax);
+        }
+
+        // ==========================================
+        // 3. SCROLL FADE IN / OUT & UI CONTROLS
+        // ==========================================
+        window.addEventListener('load', () => {
+            // Initialize Three.js 3D Typography Hero
+            initThreeHero();
+            // Initialize Cinematic Up/Down Parallax Engine
+            initCinematicParallax();
+
+            // State: true = elements fade out when leaving viewport; false = elements stay visible once revealed
+            let fadeOutOnExit = true;
+
+            const fadeElements = document.querySelectorAll('.scroll-fade');
+            const toggleBtn = document.getElementById('toggle-mode-btn');
+            const modeLabel = document.getElementById('mode-label');
+            const modeDot = document.getElementById('mode-dot');
+            const progressBar = document.getElementById('progress-bar');
+
+            // Configure Intersection Observer
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px 0px -10% 0px',
+                threshold: 0.15
+            };
+
+            const scrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    } else if (fadeOutOnExit) {
+                        entry.target.classList.remove('is-visible');
+                    }
+                });
+            }, observerOptions);
+
+            fadeElements.forEach((el) => scrollObserver.observe(el));
+
+            // Toggle button between "Fade In & Out" and "Fade In Only"
+            toggleBtn.addEventListener('click', () => {
+                fadeOutOnExit = !fadeOutOnExit;
+
+                if (fadeOutOnExit) {
+                    modeLabel.textContent = 'Fade In & Out';
+                    modeDot.classList.remove('bg-neutral-500');
+                    modeDot.classList.add('bg-white', 'animate-pulse');
+
+                    fadeElements.forEach((el) => {
+                        const rect = el.getBoundingClientRect();
+                        const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > 0;
+                        if (!inView) {
+                            el.classList.remove('is-visible');
+                        }
+                    });
+                } else {
+                    modeLabel.textContent = 'Fade In Only';
+                    modeDot.classList.remove('bg-white', 'animate-pulse');
+                    modeDot.classList.add('bg-neutral-500');
+                }
+            });
+
+            // Update Top Scroll Progress Bar
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                progressBar.style.width = `${scrollPercent}%`;
+            }, { passive: true });
+
+            // Handle Contact Form Submission without alert()
+            const demoForm = document.getElementById('demo-form');
+            const emailInput = document.getElementById('email-input');
+            const formFeedback = document.getElementById('form-feedback');
+
+            demoForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (emailInput.value.trim()) {
+                    formFeedback.textContent = `CONFIRMED — ${emailInput.value.trim().toUpperCase()} REGISTERED.`;
+                    formFeedback.classList.remove('hidden');
+                    emailInput.value = '';
+                    
+                    setTimeout(() => {
+                        formFeedback.classList.add('hidden');
+                    }, 4000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

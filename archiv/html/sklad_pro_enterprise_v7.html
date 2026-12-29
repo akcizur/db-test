@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#050608" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Sklad PRO Enterprise</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --bg:#050608;
+  --bg-2:#0b0d11;
+  --panel:#0e1116;
+  --panel-2:#10151c;
+  --border:rgba(255,255,255,.06);
+  --border-2:rgba(255,255,255,.1);
+  --text:#f5f7fb;
+  --muted:#8b93a7;
+  --accent:#b8d43a;
+  --accent-2:#e6ff5f;
+  --danger:#ff5468;
+  --warning:#f4b73d;
+  --info:#66a7ff;
+  --shadow:0 20px 60px rgba(0,0,0,.42);
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  height:100%;
+}
+
+body{
+  margin:0;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(184,212,58,.08) 0%, transparent 28%),
+    radial-gradient(circle at 80% 10%, rgba(102,167,255,.06) 0%, transparent 26%),
+    linear-gradient(180deg, #050608 0%, #07090d 45%, #040506 100%);
+  color:var(--text);
+  overflow:hidden;
+}
+
+button,input,select,textarea{
+  font:inherit;
+}
+
+::selection{
+  background:rgba(184,212,58,.25);
+}
+
+.font-mono{
+  font-family:'JetBrains Mono',monospace;
+}
+
+.no-scrollbar::-webkit-scrollbar{
+  width:0;
+  height:0;
+}
+.no-scrollbar{
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+
+.glass{
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+
+.glass-strong{
+  background:rgba(8,10,14,.92);
+  border:1px solid var(--border-2);
+  backdrop-filter:blur(26px) saturate(180%);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:var(--shadow);
+}
+
+.soft-border{
+  border:1px solid var(--border);
+}
+
+.nav-btn{
+  transition:.18s ease;
+  color:#9ca3af;
+}
+
+.nav-btn:hover{
+  background:rgba(255,255,255,.04);
+  color:#fff;
+}
+
+.nav-btn.active{
+  background:linear-gradient(180deg, rgba(184,212,58,.16), rgba(184,212,58,.08));
+  color:var(--accent);
+  border-color:rgba(184,212,58,.18);
+  box-shadow:0 0 0 1px rgba(184,212,58,.1) inset;
+}
+
+.kpi{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+  border:1px solid var(--border);
+}
+
+.kpi .label{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  color:#778094;
+  font-weight:900;
+}
+
+.kpi .value{
+  font-weight:900;
+  letter-spacing:-.04em;
+}
+
+.surface{
+  background:rgba(11,13,17,.78);
+  border:1px solid var(--border);
+}
+
+.surface-2{
+  background:rgba(15,18,23,.92);
+  border:1px solid rgba(255,255,255,.07);
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:24px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid transparent;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+.badge-ok{
+  color:var(--accent);
+  background:rgba(184,212,58,.12);
+  border-color:rgba(184,212,58,.18);
+}
+.badge-low{
+  color:var(--warning);
+  background:rgba(244,183,61,.12);
+  border-color:rgba(244,183,61,.18);
+}
+.badge-exp{
+  color:var(--danger);
+  background:rgba(255,84,104,.12);
+  border-color:rgba(255,84,104,.18);
+}
+.badge-info{
+  color:var(--info);
+  background:rgba(102,167,255,.12);
+  border-color:rgba(102,167,255,.18);
+}
+.badge-neutral{
+  color:#d7dae2;
+  background:rgba(255,255,255,.05);
+  border-color:rgba(255,255,255,.08);
+}
+
+.row-btn{
+  transition:transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.row-btn:hover{
+  background:rgba(255,255,255,.04);
+}
+.row-btn:active{
+  transform:scale(.995);
+}
+
+.section-hidden{
+  display:none;
+}
+
+.hint{
+  color:var(--muted);
+}
+
+.input{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);
+  color:#fff;
+  outline:none;
+  border-radius:16px;
+  padding:14px 16px;
+  transition:.16s ease;
+}
+.input:focus{
+  border-color:rgba(184,212,58,.28);
+  box-shadow:0 0 0 3px rgba(184,212,58,.08);
+}
+.input::placeholder,
+textarea::placeholder{
+  color:rgba(255,255,255,.32);
+}
+
+.scroll-area{
+  overflow:auto;
+  scrollbar-width:none;
+}
+.scroll-area::-webkit-scrollbar{
+  width:0;
+  height:0;
+}
+
+.sidebar-shadow{
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.04);
+}
+
+.topbar-shadow{
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.04);
+}
+
+.command-open{
+  overflow:hidden;
+}
+
+.virtual-viewport{
+  position:relative;
+  overflow:auto;
+  height:100%;
+  min-height:0;
+}
+
+.virtual-spacer{
+  width:100%;
+  position:relative;
+}
+
+.virtual-row{
+  display:grid;
+  grid-template-columns: 140px 1.3fr 110px 92px 120px 86px 92px 110px;
+  gap:0;
+  align-items:center;
+  min-height:54px;
+}
+
+@media (max-width: 1280px){
+  .virtual-row{
+    grid-template-columns: 126px 1.2fr 96px 84px 110px 78px 82px 100px;
+  }
+}
+
+@media (max-width: 1024px){
+  .desktop-only{
+    display:none !important;
+  }
+}
+
+.mobile-only{
+  display:none;
+}
+@media (max-width: 1024px){
+  .mobile-only{
+    display:block;
+  }
+}
+
+.panel-title{
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  font-weight:900;
+  color:#aab2c3;
+}
+
+.command-item{
+  transition:.14s ease;
+}
+.command-item:hover{
+  background:rgba(255,255,255,.04);
+}
+
+.map-zone{
+  transition:.18s ease;
+}
+.map-zone.drag-over{
+  outline:2px solid rgba(184,212,58,.4);
+  background:rgba(184,212,58,.08);
+}
+
+.timeline-dot{
+  width:10px;
+  height:10px;
+  border-radius:999px;
+  background:var(--accent);
+  box-shadow:0 0 0 6px rgba(184,212,58,.08);
+}
+
+.sticky-action{
+  position:sticky;
+  bottom:0;
+  z-index:25;
+  background:linear-gradient(180deg, rgba(5,6,8,0), rgba(5,6,8,.82) 16%, rgba(5,6,8,.98));
+  backdrop-filter:blur(10px);
+}
+
+.small-scroll::-webkit-scrollbar{
+  width:6px;
+  height:6px;
+}
+.small-scroll::-webkit-scrollbar-thumb{
+  background:rgba(184,212,58,.35);
+  border-radius:999px;
+}
+.small-scroll::-webkit-scrollbar-track{
+  background:transparent;
+}
+
+.drawer{
+  transform:translateX(100%);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.drawer.open{
+  transform:translateX(0);
+}
+
+.overlay{
+  opacity:0;
+  pointer-events:none;
+  transition:.18s ease;
+}
+.overlay.open{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.grid-mesh{
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.zone-card{
+  min-height:160px;
+}
+
+.card-hover{
+  transition:.16s ease;
+}
+.card-hover:hover{
+  transform:translateY(-2px);
+  border-color:rgba(184,212,58,.18);
+}
+
+.btn{
+  border-radius:16px;
+  min-height:44px;
+  padding:0 16px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  font-size:11px;
+  transition:.16s ease;
+}
+.btn:active{
+  transform:scale(.98);
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="h-full flex">
+
+  <!-- Sidebar desktop -->
+  <aside class="hidden lg:flex w-72 xl:w-80 shrink-0 flex-col glass-strong sidebar-shadow">
+    <div class="h-20 px-5 flex items-center gap-3 border-b border-white/5">
+      <div class="w-11 h-11 rounded-2xl bg-white text-black flex items-center justify-center shadow-lg">
+        <i data-lucide="boxes" class="w-5 h-5"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="text-lg xl:text-xl font-black tracking-tight leading-none">Sklad<span class="text-[#b8d43a]">PRO</span></div>
+        <div class="text-[10px] uppercase tracking-[.26em] text-zinc-500 font-bold mt-1">Enterprise Industrial UI</div>
+      </div>
+    </div>
+
+    <nav class="p-3 space-y-1 overflow-auto small-scroll">
+      <button class="nav-btn active w-full h-12 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="dashboard">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Přehled</span>
+      </button>
+      <button class="nav-btn w-full h-12 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="inventory">
+        <i data-lucide="package-search" class="w-4 h-4"></i><span>Sklad</span>
+      </button>
+      <button class="nav-btn w-full h-12 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="actions">
+        <i data-lucide="zap" class="w-4 h-4"></i><span>Akce</span>
+      </button>
+      <button class="nav-btn w-full h-12 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="warehouse">
+        <i data-lucide="map" class="w-4 h-4"></i><span>Warehouse map</span>
+      </button>
+      <button class="nav-btn w-full h-12 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="history">
+        <i data-lucide="history" class="w-4 h-4"></i><span>Historie</span>
+      </button>
+      <button class="nav-btn w-full h-12 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="settings">
+        <i data-lucide="settings-2" class="w-4 h-4"></i><span>Nastavení</span>
+      </button>
+    </nav>
+
+    <div class="mt-auto p-4 border-t border-white/5">
+      <div class="glass rounded-3xl p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="panel-title">Systém</div>
+            <div id="systemStatusText" class="font-black text-[#b8d43a] mt-2">ONLINE</div>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-[#b8d43a]/10 text-[#b8d43a] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="text-[11px] text-zinc-500 mt-3">poslední sync <span id="lastSync">09:47</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+
+    <!-- Topbar -->
+    <header class="h-16 lg:h-18 px-3 md:px-5 flex items-center justify-between border-b border-white/5 topbar-shadow glass-strong">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobileMenuBtn" class="lg:hidden w-11 h-11 rounded-2xl glass flex items-center justify-center shrink-0">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <div id="pageTitle" class="text-lg md:text-2xl font-black tracking-tight truncate">Přehled</div>
+          <div id="pageSubtitle" class="text-[11px] md:text-sm text-zinc-500 truncate">Real-time řízení skladu · compact ERP view</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 md:gap-3 shrink-0">
+        <button id="scannerToggle" class="btn glass flex items-center gap-2">
+          <i data-lucide="scan-line" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Scanner</span>
+        </button>
+        <button id="commandToggle" class="btn glass flex items-center gap-2">
+          <i data-lucide="command" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Command</span>
+        </button>
+        <button class="btn glass flex items-center gap-2">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span class="hidden md:inline">3</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="flex-1 min-h-0 overflow-auto scroll-area p-3 md:p-4 xl:p-5 space-y-4">
+
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view space-y-4">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          <div class="kpi rounded-3xl p-4 xl:p-5">
+            <div class="label">Celková hmotnost</div>
+            <div class="value text-2xl xl:text-4xl mt-2 font-mono" id="kpiWeight">0.0 <span class="text-sm text-zinc-500">t</span></div>
+            <div class="text-[11px] text-zinc-500 mt-2">rolling 24h trend</div>
+          </div>
+          <div class="kpi rounded-3xl p-4 xl:p-5">
+            <div class="label">Aktivní balení</div>
+            <div class="value text-2xl xl:text-4xl mt-2 font-mono text-[#b8d43a]" id="kpiPacks">0</div>
+            <div class="text-[11px] text-zinc-500 mt-2">v provozu</div>
+          </div>
+          <div class="kpi rounded-3xl p-4 xl:p-5">
+            <div class="label">Nízký stav</div>
+            <div class="value text-2xl xl:text-4xl mt-2 font-mono text-amber-400" id="kpiLow">0</div>
+            <div class="text-[11px] text-zinc-500 mt-2">vyžaduje doplnění</div>
+          </div>
+          <div class="kpi rounded-3xl p-4 xl:p-5">
+            <div class="label">Lokace</div>
+            <div class="value text-2xl xl:text-4xl mt-2 font-mono" id="kpiZones">0</div>
+            <div class="text-[11px] text-zinc-500 mt-2">aktivní skladové zóny</div>
+          </div>
+        </div>
+
+        <div class="grid xl:grid-cols-3 gap-4">
+          <div class="surface rounded-[28px] p-4 xl:p-5 xl:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="panel-title">Realtime graf</div>
+                <div class="text-lg font-black mt-2">Pohyby zásob</div>
+              </div>
+              <div class="badge badge-neutral">LIVE</div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="glass rounded-3xl p-4">
+                <div class="text-xs text-zinc-500 uppercase tracking-[.18em] font-bold">Objem toku</div>
+                <div class="text-3xl font-black font-mono mt-3">+18.4%</div>
+                <div class="h-24 mt-3" id="chartFlow"></div>
+              </div>
+              <div class="glass rounded-3xl p-4">
+                <div class="text-xs text-zinc-500 uppercase tracking-[.18em] font-bold">Nízké stavy</div>
+                <div class="text-3xl font-black font-mono mt-3 text-amber-400" id="chartLowLabel">0</div>
+                <div class="h-24 mt-3" id="chartLow"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="panel-title">Rychlé akce</div>
+                <div class="text-lg font-black mt-2">Sticky panel</div>
+              </div>
+              <i data-lucide="cpu" class="w-5 h-5 text-[#b8d43a]"></i>
+            </div>
+            <div class="space-y-2">
+              <button class="btn w-full bg-[#b8d43a] text-black" data-open-action="IN">Příjem</button>
+              <button class="btn w-full bg-white text-black" data-open-action="OUT">Výdej</button>
+              <button class="btn w-full bg-zinc-800 text-white" data-open-action="MOVE">Přesun</button>
+              <button class="btn w-full bg-zinc-900 text-white" data-open-action="CORRECT">Korekce</button>
+            </div>
+            <div class="mt-4 glass rounded-3xl p-4">
+              <div class="panel-title">Command hint</div>
+              <div class="text-sm text-zinc-300 mt-2">Ctrl/⌘ + K pro rychlé hledání a akce</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid xl:grid-cols-3 gap-4">
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="panel-title">Kritické položky</div>
+                <div class="text-lg font-black mt-2">Low stock</div>
+              </div>
+              <span class="badge badge-low">Alert</span>
+            </div>
+            <div id="lowList" class="space-y-2"></div>
+          </div>
+
+          <div class="surface rounded-[28px] p-4 xl:p-5 xl:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="panel-title">Poslední operace</div>
+                <div class="text-lg font-black mt-2">Audit trail</div>
+              </div>
+              <button class="btn glass" data-view-switch="history">Historie</button>
+            </div>
+            <div id="recentTimeline" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory -->
+      <section id="view-inventory" class="view section-hidden space-y-4">
+        <div class="surface rounded-[28px] p-3 xl:p-4 sticky top-0 z-20">
+          <div class="flex flex-col xl:flex-row gap-3 xl:items-center">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"></i>
+              <input id="inventorySearch" class="input pl-11" placeholder="Hledat pack, surovinu, box, lokaci, EXP..." />
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <select id="inventoryCategory" class="input h-[50px]">
+                <option value="all">Vše</option>
+              </select>
+              <select id="inventoryStatus" class="input h-[50px]">
+                <option value="all">Status</option>
+                <option value="OK">OK</option>
+                <option value="LOW">LOW</option>
+                <option value="EXP">EXP</option>
+              </select>
+              <button class="btn bg-[#b8d43a] text-black" data-open-action="IN">+ IN</button>
+              <button class="btn bg-white text-black" id="openScannerFromInventory">Scanner</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface rounded-[28px] overflow-hidden">
+          <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
+            <div class="panel-title">Virtualized table</div>
+            <div class="text-[11px] text-zinc-500 font-bold"><span id="inventoryCount">0</span> řádků</div>
+          </div>
+
+          <div id="inventoryViewport" class="virtual-viewport no-scrollbar" style="height: 62vh;">
+            <div id="inventorySpacer" class="virtual-spacer">
+              <div id="inventoryRows" style="position:absolute; left:0; right:0; top:0;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-only space-y-3" id="mobileInventoryCards"></div>
+      </section>
+
+      <!-- Actions -->
+      <section id="view-actions" class="view section-hidden space-y-4">
+        <div class="grid xl:grid-cols-3 gap-4">
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="panel-title">Akční panel</div>
+            <div class="text-lg font-black mt-2">Operace</div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button class="btn bg-[#b8d43a] text-black" data-open-action="IN">Příjem</button>
+              <button class="btn bg-white text-black" data-open-action="OUT">Výdej</button>
+              <button class="btn bg-zinc-800 text-white" data-open-action="MOVE">Přesun</button>
+              <button class="btn bg-zinc-900 text-white" data-open-action="CORRECT">Korekce</button>
+            </div>
+          </div>
+
+          <div class="surface rounded-[28px] p-4 xl:p-5 xl:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="panel-title">Kanban sklad</div>
+                <div class="text-lg font-black mt-2">Drag & drop zóny</div>
+              </div>
+              <span class="badge badge-info">Drop packs here</span>
+            </div>
+
+            <div id="kanbanBoard" class="grid md:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <div class="surface rounded-[28px] p-4 xl:p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="panel-title">Formuláře</div>
+              <div class="text-lg font-black mt-2">Rychlá operace</div>
+            </div>
+            <div class="badge badge-neutral">compact</div>
+          </div>
+          <div id="actionFormHost" class="grid xl:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-4">
+              <div class="text-sm font-black">Vyber akci</div>
+              <div class="text-sm text-zinc-500 mt-2">Použij horní tlačítka nebo command palette.</div>
+            </div>
+            <div class="glass rounded-3xl p-4">
+              <div class="text-sm font-black">Tip</div>
+              <div class="text-sm text-zinc-500 mt-2">Položku lze přetáhnout do zóny v kanbanu nebo na mapě skladu.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Warehouse map -->
+      <section id="view-warehouse" class="view section-hidden space-y-4">
+        <div class="grid xl:grid-cols-[1.4fr_.9fr] gap-4">
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="panel-title">Warehouse map</div>
+                <div class="text-lg font-black mt-2">Zóny a kapacity</div>
+              </div>
+              <div class="badge badge-neutral">interactive</div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="warehouseZones"></div>
+          </div>
+
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="panel-title">Vybraný pack</div>
+            <div id="selectedPackPanel" class="mt-3 glass rounded-3xl p-4">
+              <div class="text-sm text-zinc-500">Žádný výběr</div>
+            </div>
+            <div class="mt-4 glass rounded-3xl p-4">
+              <div class="panel-title">Drag instrukce</div>
+              <div class="text-sm text-zinc-400 mt-2">Přetáhni pack z inventáře nebo kanbanu na cílovou zónu.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section id="view-history" class="view section-hidden space-y-4">
+        <div class="surface rounded-[28px] overflow-hidden">
+          <div class="px-4 py-3 border-b border-white/5 flex items-center justify-between">
+            <div>
+              <div class="panel-title">Auditní historie</div>
+              <div class="text-lg font-black mt-2">Append-only log</div>
+            </div>
+            <button class="btn glass" id="exportCsvBtn">Export CSV</button>
+          </div>
+          <div class="overflow-auto no-scrollbar">
+            <table class="w-full min-w-[1100px]">
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Typ</th>
+                  <th>Pack</th>
+                  <th>Surovina</th>
+                  <th>Změna</th>
+                  <th>Zůstatek</th>
+                  <th>Box</th>
+                  <th>Lokace</th>
+                  <th>Důvod</th>
+                  <th>RequestId</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="view-settings" class="view section-hidden space-y-4">
+        <div class="grid xl:grid-cols-2 gap-4">
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="panel-title">Vzhled</div>
+            <div class="text-lg font-black mt-2">Minimal + industrial</div>
+            <div class="space-y-3 mt-4">
+              <div class="flex items-center justify-between glass rounded-3xl p-4">
+                <div>
+                  <div class="font-black">Tmavý režim</div>
+                  <div class="text-sm text-zinc-500">Optimální pro provoz</div>
+                </div>
+                <div class="badge badge-ok">ON</div>
+              </div>
+              <div class="flex items-center justify-between glass rounded-3xl p-4">
+                <div>
+                  <div class="font-black">Compact layout</div>
+                  <div class="text-sm text-zinc-500">ERP density</div>
+                </div>
+                <div class="badge badge-ok">ON</div>
+              </div>
+              <div class="flex items-center justify-between glass rounded-3xl p-4">
+                <div>
+                  <div class="font-black">PWA ready</div>
+                  <div class="text-sm text-zinc-500">Icon friendly + offline shell</div>
+                </div>
+                <div class="badge badge-info">READY</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface rounded-[28px] p-4 xl:p-5">
+            <div class="panel-title">Systém</div>
+            <div class="text-lg font-black mt-2">Realtime & sync</div>
+            <div class="mt-4 space-y-3">
+              <div class="glass rounded-3xl p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="font-black">Auto sync</div>
+                    <div class="text-sm text-zinc-500">Každých 60 sekund</div>
+                  </div>
+                  <div class="badge badge-ok">ACTIVE</div>
+                </div>
+              </div>
+              <div class="glass rounded-3xl p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="font-black">Command palette</div>
+                    <div class="text-sm text-zinc-500">Rychlé akce bez zdržení</div>
+                  </div>
+                  <div class="badge badge-info">CTRL K</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Sticky action bar -->
+    <div class="sticky-action px-3 md:px-4 pb-3 pt-5">
+      <div class="surface-2 rounded-3xl p-3 md:p-4 flex flex-col md:flex-row md:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="panel-title">Aktivní kontext</div>
+          <div id="stickyContext" class="text-sm md:text-base font-black mt-2 truncate">Vyber pack nebo spusť akci</div>
+        </div>
+        <div class="grid grid-cols-2 md:flex gap-2">
+          <button class="btn bg-[#b8d43a] text-black" data-open-action="IN">IN</button>
+          <button class="btn bg-white text-black" data-open-action="OUT">OUT</button>
+          <button class="btn bg-zinc-800 text-white" data-open-action="MOVE">MOVE</button>
+          <button class="btn bg-zinc-900 text-white" id="openPaletteBtn">KOMANDY</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div id="mobileOverlay" class="overlay fixed inset-0 bg-black/65 z-40 lg:hidden"></div>
+<aside id="mobileSidebar" class="drawer fixed top-0 left-0 bottom-0 w-[86vw] max-w-[320px] glass-strong z-50 lg:hidden flex flex-col">
+  <div class="h-16 px-4 flex items-center justify-between border-b border-white/5">
+    <div class="font-black tracking-tight">Sklad<span class="text-[#b8d43a]">PRO</span></div>
+    <button id="closeMobileSidebar" class="w-10 h-10 rounded-2xl glass flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+  <div class="p-3 space-y-1">
+    <button class="nav-btn active w-full h-11 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="dashboard"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Přehled</button>
+    <button class="nav-btn w-full h-11 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="inventory"><i data-lucide="package-search" class="w-4 h-4"></i>Sklad</button>
+    <button class="nav-btn w-full h-11 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="actions"><i data-lucide="zap" class="w-4 h-4"></i>Akce</button>
+    <button class="nav-btn w-full h-11 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="warehouse"><i data-lucide="map" class="w-4 h-4"></i>Map</button>
+    <button class="nav-btn w-full h-11 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="history"><i data-lucide="history" class="w-4 h-4"></i>Historie</button>
+    <button class="nav-btn w-full h-11 rounded-2xl px-4 flex items-center gap-3 text-sm font-bold" data-view="settings"><i data-lucide="settings-2" class="w-4 h-4"></i>Nastavení</button>
+  </div>
+</aside>
+
+<!-- Command palette -->
+<div id="commandOverlay" class="overlay fixed inset-0 bg-black/70 z-[60]"></div>
+<div id="commandPalette" class="fixed left-1/2 top-16 md:top-20 -translate-x-1/2 w-[94vw] max-w-2xl z-[70] opacity-0 pointer-events-none transition-all duration-200">
+  <div class="glass-strong rounded-[28px] p-4 md:p-5">
+    <div class="flex items-center gap-3 mb-4">
+      <i data-lucide="command" class="w-5 h-5 text-[#b8d43a]"></i>
+      <input id="commandInput" class="input flex-1" placeholder="Napiš akci, pack, lokaci..." />
+    </div>
+    <div id="commandList" class="space-y-1 max-h-[52vh] overflow-auto no-scrollbar"></div>
+  </div>
+</div>
+
+<!-- Scanner drawer -->
+<div id="scannerOverlay" class="overlay fixed inset-0 bg-black/70 z-[65]"></div>
+<div id="scannerDrawer" class="drawer fixed top-0 right-0 bottom-0 w-full md:w-[440px] glass-strong z-[75] flex flex-col">
+  <div class="h-16 px-4 flex items-center justify-between border-b border-white/5">
+    <div>
+      <div class="font-black">Scanner UI</div>
+      <div class="text-[11px] text-zinc-500 uppercase tracking-[.2em] font-bold mt-1">pack / box / location</div>
+    </div>
+    <button id="closeScanner" class="w-10 h-10 rounded-2xl glass flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+  <div class="p-4 space-y-4">
+    <div class="glass rounded-3xl p-4">
+      <div class="text-xs uppercase tracking-[.18em] text-zinc-500 font-bold">Naskenovaný kód</div>
+      <input id="scanInput" class="input mt-3 font-mono text-lg" placeholder="P-0001" />
+      <div class="flex gap-2 mt-3">
+        <button id="scanApplyBtn" class="btn bg-[#b8d43a] text-black flex-1">Použít</button>
+        <button id="scanDemoBtn" class="btn bg-white text-black">Demo</button>
+      </div>
+    </div>
+    <div id="scanResult" class="glass rounded-3xl p-4">
+      <div class="text-sm text-zinc-500">Čeká na scan...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Action modal -->
+<div id="actionOverlay" class="overlay fixed inset-0 bg-black/75 z-[80]"></div>
+<div id="actionModal" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[94vw] max-w-3xl z-[90] opacity-0 pointer-events-none transition-all duration-200">
+  <div class="glass-strong rounded-[30px] p-4 md:p-5">
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <div id="actionTitle" class="text-2xl md:text-3xl font-black">IN</div>
+        <div id="actionHint" class="text-[11px] uppercase tracking-[.2em] text-zinc-500 font-bold mt-1">Operace</div>
+      </div>
+      <button id="closeActionModal" class="w-10 h-10 rounded-2xl glass flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form id="actionForm" class="space-y-4"></form>
+  </div>
+</div>
+
+<!-- Detail drawer -->
+<div id="detailDrawer" class="drawer fixed top-0 right-0 bottom-0 w-full md:w-[460px] glass-strong z-[95] flex flex-col">
+  <div class="h-16 px-4 flex items-center justify-between border-b border-white/5">
+    <div>
+      <div id="detailId" class="font-mono text-[#b8d43a] font-bold">P-0001</div>
+      <div id="detailName" class="text-xl font-black">—</div>
+    </div>
+    <button id="closeDetail" class="w-10 h-10 rounded-2xl glass flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+  <div class="p-4 space-y-4 overflow-auto no-scrollbar">
+    <div class="glass rounded-3xl p-4">
+      <div class="panel-title">Aktuální stav</div>
+      <div id="detailWeight" class="text-5xl font-black font-mono mt-3">0.0</div>
+      <div class="text-sm text-zinc-500 mt-1">kg</div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="glass rounded-3xl p-4">
+        <div class="panel-title">Šarže</div>
+        <div id="detailLot" class="font-mono font-bold mt-2">—</div>
+      </div>
+      <div class="glass rounded-3xl p-4">
+        <div class="panel-title">Expirace</div>
+        <div id="detailExp" class="font-mono font-bold mt-2">—</div>
+      </div>
+      <div class="glass rounded-3xl p-4">
+        <div class="panel-title">Box</div>
+        <div id="detailBox" class="font-mono font-bold mt-2">—</div>
+      </div>
+      <div class="glass rounded-3xl p-4">
+        <div class="panel-title">Lokace</div>
+        <div id="detailZone" class="font-mono font-bold mt-2">—</div>
+      </div>
+    </div>
+    <div class="glass rounded-3xl p-4">
+      <div class="panel-title">Rychlé kroky</div>
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button class="btn bg-[#b8d43a] text-black" data-open-action="OUT" data-detail-action>OUT</button>
+        <button class="btn bg-white text-black" data-open-action="MOVE" data-detail-action>MOVE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const categories = {
+    A-0042: { name: 'Mouka pšeničná', threshold_g: 5000, category: 'mouka' },
+    A-0089: { name: 'Cukr krystal', threshold_g: 3000, category: 'cukr' },
+    A-0012: { name: 'Sůl mořská', threshold_g: 1000, category: 'sul' },
+    A-0105: { name: 'Olej slunečnicový', threshold_g: 8000, category: 'olej' },
+    A-0210: { name: 'Mouka žitná', threshold_g: 4200, category: 'mouka' },
+    A-0301: { name: 'Cukr moučka', threshold_g: 2500, category: 'cukr' }
+  };
+
+  const zones = [
+    { locationId: 'L-001', name: 'Příjem A', boxes: ['B-001','B-002','B-003'], color: 'bg-zinc-900' },
+    { locationId: 'L-002', name: 'Regál B1', boxes: ['B-004','B-005','B-006'], color: 'bg-[#10151c]' },
+    { locationId: 'L-003', name: 'Regál B2', boxes: ['B-007','B-008','B-009'], color: 'bg-[#0f1319]' },
+    { locationId: 'L-004', name: 'Expedice', boxes: ['B-010','B-011'], color: 'bg-[#0d1116]' },
+    { locationId: 'L-005', name: 'Karanténa', boxes: ['B-012'], color: 'bg-[#131018]' },
+    { locationId: 'L-006', name: 'Výroba', boxes: ['B-013','B-014','B-015'], color: 'bg-[#0b1110]' }
+  ];
+
+  const state = {
+    view: 'dashboard',
+    action: null,
+    search: '',
+    category: 'all',
+    status: 'all',
+    selectedPackId: null,
+    draggingPackId: null,
+    inventoryRowHeight: 54,
+    inventoryViewport: { start: 0, end: 20 },
+    packs: [],
+    history: [],
+    chartSeries: [12, 18, 16, 20, 19, 24, 22, 26, 23, 29, 30, 28],
+    liveTick: 0
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function uid(prefix='H') {
+    return prefix + '-' + String(state.history.length + 1).padStart(prefix === 'H' ? 5 : 4, '0');
+  }
+
+  function requestId() {
+    return (crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}_${Math.random().toString(16).slice(2)}`);
+  }
+
+  function clamp(n, min, max) {
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function esc(str) {
+    return String(str)
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'",'&#39;');
+  }
+
+  function getArticle(articleNo) {
+    return categories[articleNo] || { name: 'Neznámá surovina', threshold_g: 0, category: 'misc' };
+  }
+
+  function getZone(locationId) {
+    return zones.find(z => z.locationId === locationId) || null;
+  }
+
+  function getBox(boxId) {
+    for (const z of zones) {
+      if (z.boxes.includes(boxId)) return { locationId: z.locationId, zone: z };
+    }
+    return null;
+  }
+
+  function seedData() {
+    const articleNos = Object.keys(categories);
+    const boxes = zones.flatMap(z => z.boxes);
+    for (let i = 1; i <= 84; i++) {
+      const articleNo = articleNos[i % articleNos.length];
+      const zone = zones[i % zones.length];
+      const boxId = boxes[i % boxes.length];
+      const weight = 4000 + ((i * 1731) % 30000);
+      const expMonth = String(((i % 12) + 1)).padStart(2, '0');
+      const expYear = 26 + (i % 4);
+      state.packs.push({
+        packId: `P-${String(i).padStart(4, '0')}`,
+        articleNo,
+        currentWeight_g: weight,
+        boxId,
+        locationId: zone.locationId,
+        expirationRaw: `${expMonth}/${String(expYear).slice(-2)}`,
+        lot: `LOT-${2026 + (i % 2)}-${String(i).padStart(3, '0')}`,
+        active: true
+      });
+    }
+
+    state.history = [
+      {
+        id: uid('H'),
+        requestId: requestId(),
+        date: new Date(Date.now() - 1000 * 60 * 14).toISOString(),
+        type: 'OUT',
+        packId: 'P-0007',
+        articleNo: 'A-0042',
+        weightChange_g: -500,
+        remainingWeight_g: 23100,
+        boxId: 'B-002',
+        locationId: 'L-001',
+        reason: 'Výdej do výroby'
+      },
+      {
+        id: uid('H'),
+        requestId: requestId(),
+        date: new Date(Date.now() - 1000 * 60 * 29).toISOString(),
+        type: 'IN',
+        packId: 'P-0085',
+        articleNo: 'A-0105',
+        weightChange_g: 25000,
+        remainingWeight_g: 25000,
+        boxId: 'B-011',
+        locationId: 'L-004',
+        reason: 'Příjem z dodávky'
+      },
+      {
+        id: uid('H'),
+        requestId: requestId(),
+        date: new Date(Date.now() - 1000 * 60 * 41).toISOString(),
+        type: 'MOVE',
+        packId: 'P-0032',
+        articleNo: 'A-0089',
+        weightChange_g: 0,
+        remainingWeight_g: 11800,
+        boxId: 'B-009',
+        locationId: 'L-003',
+        reason: 'Přesun do expedice'
+      }
+    ];
+  }
+
+  function packStatus(pack) {
+    if (!pack.active || pack.currentWeight_g <= 0) return 'EXP';
+    const threshold = getArticle(pack.articleNo).threshold_g;
+    if (pack.currentWeight_g < threshold) return 'LOW';
+    return 'OK';
+  }
+
+  function statusBadge(status) {
+    const cls = status === 'OK' ? 'badge-ok' : status === 'LOW' ? 'badge-low' : status === 'EXP' ? 'badge-exp' : 'badge-neutral';
+    return `<span class="badge ${cls}">${status}</span>`;
+  }
+
+  function sparkline(values, color='var(--accent)') {
+    const w = 260, h = 96, pad = 6;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = Math.max(1, max - min);
+    const stepX = (w - pad * 2) / Math.max(1, values.length - 1);
+    const points = values.map((v, i) => {
+      const x = pad + i * stepX;
+      const y = h - pad - ((v - min) / range) * (h - pad * 2);
+      return [x, y];
+    });
+    const path = points.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const area = `${path} L ${w - pad} ${h - pad} L ${pad} ${h - pad} Z`;
+    return `
+      <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
+        <defs>
+          <linearGradient id="g-${color.replace(/[^a-z0-9]/gi,'')}" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="${color}" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="${area}" fill="url(#g-${color.replace(/[^a-z0-9]/gi,'')})"></path>
+        <path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        ${points.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${color}"></circle>`).join('')}
+      </svg>
+    `;
+  }
+
+  function computeStats() {
+    const active = state.packs.filter(p => p.active);
+    const totalWeightG = active.reduce((sum, p) => sum + p.currentWeight_g, 0);
+    const low = active.filter(p => packStatus(p) === 'LOW').length;
+    const zonesUsed = new Set(active.map(p => p.locationId)).size;
+    const exp = active.filter(p => packStatus(p) === 'EXP').length;
+    return { active, totalWeightG, low, zonesUsed, exp };
+  }
+
+  function renderSidebarActive(view) {
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      const active = btn.dataset.view === view;
+      btn.classList.toggle('active', active);
+    });
+  }
+
+  function setView(view) {
+    state.view = view;
+    const titles = {
+      dashboard: ['Přehled', 'Realtime enterprise dashboard'],
+      inventory: ['Sklad', 'Virtualized table · compact ERP'],
+      actions: ['Akce', 'Operational control center'],
+      warehouse: ['Warehouse map', 'Zones, boxes, drag & drop'],
+      history: ['Historie', 'Append-only audit log'],
+      settings: ['Nastavení', 'System preferences']
+    };
+    const [title, subtitle] = titles[view];
+    $('pageTitle').textContent = title;
+    $('pageSubtitle').textContent = subtitle;
+
+    ['dashboard','inventory','actions','warehouse','history','settings'].forEach(v => {
+      $('view-' + v).classList.toggle('section-hidden', v !== view);
+    });
+
+    renderSidebarActive(view);
+    if (window.innerWidth < 1024) closeMobileSidebar();
+    if (view === 'dashboard') renderDashboard();
+    if (view === 'inventory') renderInventory();
+    if (view === 'actions') renderActions();
+    if (view === 'warehouse') renderWarehouse();
+    if (view === 'history') renderHistory();
+    if (view === 'settings') renderSettings();
+  }
+
+  function renderDashboard() {
+    const stats = computeStats();
+    $('kpiWeight').innerHTML = `${(stats.totalWeightG / 1000).toFixed(1)} <span class="text-sm text-zinc-500">t</span>`;
+    $('kpiPacks').textContent = stats.active.length;
+    $('kpiLow').textContent = stats.low;
+    $('kpiZones').textContent = stats.zonesUsed;
+
+    $('chartFlow').innerHTML = sparkline(state.chartSeries.map((v, i) => v + (i % 2 ? 2 : 0)), 'var(--accent)');
+    $('chartLow').innerHTML = sparkline([2, 2, 3, 3, 4, 5, 4, 5, 6, 6, 7, 7], 'var(--warning)');
+    $('chartLowLabel').textContent = String(stats.low);
+
+    $('lowList').innerHTML = stats.active
+      .filter(p => packStatus(p) !== 'OK')
+      .slice(0, 7)
+      .map(pack => {
+        const a = getArticle(pack.articleNo);
+        const status = packStatus(pack);
+        return `
+          <button class="row-btn w-full text-left glass rounded-3xl p-3 flex items-center justify-between gap-3" data-open-detail="${pack.packId}">
+            <div class="min-w-0">
+              <div class="font-black truncate">${esc(pack.packId)} <span class="text-zinc-500 font-mono text-xs ml-2">${esc(pack.boxId)}</span></div>
+              <div class="text-sm text-zinc-400 truncate mt-1">${esc(a.name)}</div>
+            </div>
+            <div class="shrink-0">${statusBadge(status)}</div>
+          </button>
+        `;
+      }).join('');
+
+    const recent = state.history.slice(0, 5);
+    $('recentTimeline').innerHTML = recent.map(h => `
+      <div class="glass rounded-3xl p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="timeline-dot shrink-0"></div>
+          <div class="min-w-0">
+            <div class="font-black">
+              ${esc(h.type)} <span class="text-zinc-500 font-mono text-xs ml-2">${esc(h.packId)}</span>
+            </div>
+            <div class="text-sm text-zinc-400 truncate mt-1">${esc(getArticle(h.articleNo).name)} · ${esc(h.reason || '—')}</div>
+          </div>
+        </div>
+        <div class="text-[11px] text-zinc-500 font-mono shrink-0">${new Date(h.date).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}</div>
+      </div>
+    `).join('');
+
+    lucide.createIcons();
+  }
+
+  function filteredInventory() {
+    const q = $('inventorySearch').value.trim().toLowerCase();
+    const cat = $('inventoryCategory').value;
+    const status = $('inventoryStatus').value;
+    return state.packs.filter(pack => {
+      const article = getArticle(pack.articleNo);
+      const hay = [
+        pack.packId, pack.articleNo, article.name, pack.boxId, pack.locationId, pack.expirationRaw, pack.lot
+      ].join(' ').toLowerCase();
+      const matchSearch = !q || hay.includes(q);
+      const matchCat = cat === 'all' || article.category === cat;
+      const s = packStatus(pack);
+      const matchStatus = status === 'all' || s === status;
+      return matchSearch && matchCat && matchStatus;
+    });
+  }
+
+  function renderInventory() {
+    const list = filteredInventory();
+    $('inventoryCount').textContent = String(list.length);
+
+    const categoriesUsed = [...new Set(Object.values(categories).map(a => a.category))];
+    $('inventoryCategory').innerHTML = `<option value="all">Vše</option>` + categoriesUsed.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    const viewport = $('inventoryViewport');
+    const spacer = $('inventorySpacer');
+    const rowsHost = $('inventoryRows');
+
+    const rowH = state.inventoryRowHeight;
+    const total = list.length;
+    spacer.style.height = `${total * rowH}px`;
+
+    function renderWindow() {
+      const scrollTop = viewport.scrollTop;
+      const height = viewport.clientHeight;
+      const start = clamp(Math.floor(scrollTop / rowH) - 4, 0, Math.max(0, total - 1));
+      const visibleCount = Math.ceil(height / rowH) + 8;
+      const end = clamp(start + visibleCount, 0, total);
+      state.inventoryViewport = { start, end };
+
+      const slice = list.slice(start, end);
+      rowsHost.style.transform = `translateY(${start * rowH}px)`;
+
+      rowsHost.innerHTML = `
+        <div class="desktop-only">
+          <div class="grid grid-cols-[140px_1.3fr_110px_92px_120px_86px_92px_110px] xl:grid-cols-[150px_1.4fr_120px_98px_130px_92px_98px_120px] text-[10px] uppercase tracking-[.16em] text-zinc-500 font-black px-4 py-3 border-b border-white/5 sticky top-0 bg-[#0a0c12] z-10">
+            <div>Pack</div><div>Surovina</div><div>Hmotnost</div><div>Box</div><div>Lokace</div><div>EXP</div><div>Status</div><div>Akce</div>
+          </div>
+          ${slice.map(pack => {
+            const a = getArticle(pack.articleNo);
+            const zone = getZone(pack.locationId);
+            const status = packStatus(pack);
+            return `
+              <div class="virtual-row px-4 border-b border-white/5 hover:bg-white/[.02] cursor-pointer" draggable="true" data-drag-pack="${pack.packId}">
+                <div class="font-black text-[#b8d43a] font-mono">${esc(pack.packId)}</div>
+                <div class="min-w-0 pr-2">
+                  <div class="font-bold truncate">${esc(a.name)}</div>
+                  <div class="text-[11px] text-zinc-500 mt-1 truncate">${esc(pack.lot)}</div>
+                </div>
+                <div class="font-black font-mono">${pack.currentWeight_g.toLocaleString()} g</div>
+                <div class="font-mono text-sm text-zinc-300">${esc(pack.boxId)}</div>
+                <div class="font-mono text-sm text-zinc-300">${esc(zone?.name || pack.locationId)}</div>
+                <div class="font-mono text-sm">${esc(pack.expirationRaw)}</div>
+                <div>${statusBadge(status)}</div>
+                <div class="flex gap-2 justify-end">
+                  <button class="btn glass text-[10px] px-3 py-0 min-h-[34px]" data-open-detail="${pack.packId}">Detail</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="mobile-only p-3 space-y-3">
+          ${slice.map(pack => {
+            const a = getArticle(pack.articleNo);
+            const zone = getZone(pack.locationId);
+            const status = packStatus(pack);
+            return `
+              <div class="glass rounded-3xl p-4" draggable="true" data-drag-pack="${pack.packId}">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-black text-[#b8d43a] font-mono">${esc(pack.packId)}</div>
+                    <div class="text-sm font-bold truncate mt-1">${esc(a.name)}</div>
+                    <div class="text-[11px] text-zinc-500 uppercase tracking-[.14em] mt-2">
+                      ${esc(pack.boxId)} · ${esc(zone?.name || pack.locationId)}
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-black font-mono">${pack.currentWeight_g.toLocaleString()} g</div>
+                    <div class="mt-2">${statusBadge(status)}</div>
+                  </div>
+                </div>
+                <div class="mt-3 flex gap-2">
+                  <button class="btn glass flex-1" data-open-detail="${pack.packId}">Detail</button>
+                  <button class="btn bg-zinc-800 text-white flex-1" data-open-action="MOVE" data-pack="${pack.packId}">MOVE</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      wireRowEvents();
+      lucide.createIcons();
+    }
+
+    viewport.onscroll = renderWindow;
+    renderWindow();
+    renderMobileCards(list);
+    fillSelectionUi(list);
+  }
+
+  function renderMobileCards(list) {
+    const host = $('mobileInventoryCards');
+    host.innerHTML = ''; // cards already rendered inside virtual table block on mobile
+  }
+
+  function fillSelectionUi(list) {
+    const articleOptions = [...new Set(list.map(p => p.articleNo))].map(no => `<option value="${no}">${esc(getArticle(no).name)} (${no})</option>`).join('');
+    const packOptions = list.slice(0, 500).map(p => `<option value="${p.packId}">${esc(p.packId)} · ${esc(getArticle(p.articleNo).name)} · ${p.currentWeight_g.toLocaleString()} g</option>`).join('');
+    const boxOptions = zones.flatMap(z => z.boxes.map(b => `<option value="${b}">${b} · ${esc(z.name)}</option>`)).join('');
+    const zoneOptions = zones.map(z => `<option value="${z.locationId}">${esc(z.name)}</option>`).join('');
+
+    state._selectData = { articleOptions, packOptions, boxOptions, zoneOptions };
+  }
+
+  function renderHistory() {
+    $('historyTableBody').innerHTML = state.history.map(h => `
+      <tr class="hover:bg-white/[.02]">
+        <td class="px-4 py-3 whitespace-nowrap text-[11px] text-zinc-500 font-bold">${new Date(h.date).toLocaleString('cs-CZ')}</td>
+        <td class="px-4 py-3"><span class="badge ${statusClass(h.type)}">${esc(h.type)}</span></td>
+        <td class="px-4 py-3 font-black font-mono text-[#b8d43a] whitespace-nowrap">${esc(h.packId)}</td>
+        <td class="px-4 py-3 whitespace-nowrap">${esc(getArticle(h.articleNo).name)}</td>
+        <td class="px-4 py-3 whitespace-nowrap font-black">${h.weightChange_g > 0 ? '+' : ''}${h.weightChange_g.toLocaleString()}</td>
+        <td class="px-4 py-3 whitespace-nowrap">${h.remainingWeight_g.toLocaleString()}</td>
+        <td class="px-4 py-3 whitespace-nowrap font-mono">${esc(h.boxId || '—')}</td>
+        <td class="px-4 py-3 whitespace-nowrap font-mono">${esc(h.locationId || '—')}</td>
+        <td class="px-4 py-3 whitespace-nowrap text-zinc-400">${esc(h.reason || '—')}</td>
+        <td class="px-4 py-3 whitespace-nowrap text-[11px] font-mono text-zinc-500">${esc(h.requestId)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderActions() {
+    const host = $('kanbanBoard');
+    const groups = zones.map(zone => {
+      const items = state.packs.filter(p => p.active && p.locationId === zone.locationId).slice(0, 8);
+      return `
+        <div class="surface-2 rounded-[24px] p-3 zone-card flex flex-col"
+             data-drop-zone="${zone.locationId}">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="min-w-0">
+              <div class="font-black truncate">${esc(zone.name)}</div>
+              <div class="text-[11px] text-zinc-500 uppercase tracking-[.16em] font-bold mt-1">${zone.locationId}</div>
+            </div>
+            <span class="badge badge-neutral">${items.length}</span>
+          </div>
+          <div class="space-y-2 min-h-[110px]">
+            ${items.length ? items.map(p => `
+              <button class="glass rounded-2xl p-3 w-full text-left card-hover" draggable="true" data-drag-pack="${p.packId}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-black font-mono text-[#b8d43a]">${esc(p.packId)}</div>
+                    <div class="text-sm font-bold truncate mt-1">${esc(getArticle(p.articleNo).name)}</div>
+                    <div class="text-[11px] text-zinc-500 mt-2 font-mono">${esc(p.boxId)} · ${p.currentWeight_g.toLocaleString()} g</div>
+                  </div>
+                  <div>${statusBadge(packStatus(p))}</div>
+                </div>
+              </button>
+            `).join('') : `<div class="text-sm text-zinc-500 px-1 py-6">Prázdná zóna</div>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+    host.innerHTML = groups;
+    wireRowEvents();
+  }
+
+  function renderWarehouse() {
+    const host = $('warehouseZones');
+    host.innerHTML = zones.map(zone => {
+      const items = state.packs.filter(p => p.active && p.locationId === zone.locationId).length;
+      const capacity = Math.min(100, Math.round((items / Math.max(1, zone.boxes.length * 8)) * 100));
+      return `
+        <div class="surface-2 rounded-[24px] p-4 zone-card card-hover map-zone" data-drop-zone="${zone.locationId}">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="font-black">${esc(zone.name)}</div>
+              <div class="text-[11px] text-zinc-500 uppercase tracking-[.16em] font-bold mt-1">${zone.locationId}</div>
+            </div>
+            <span class="badge badge-neutral">${items} / ${zone.boxes.length * 8}</span>
+          </div>
+          <div class="mt-4 h-2 rounded-full bg-white/5 overflow-hidden">
+            <div class="h-full bg-[#b8d43a]" style="width:${capacity}%"></div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            ${zone.boxes.map(box => `
+              <div class="glass rounded-2xl p-2 text-xs font-mono text-zinc-300">
+                ${box}
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-4 text-[11px] text-zinc-500">
+            Drop zone pro drag & drop
+          </div>
+        </div>
+      `;
+    }).join('');
+    wireRowEvents();
+    renderSelectedPackPanel();
+  }
+
+  function renderSelectedPackPanel() {
+    const host = $('selectedPackPanel');
+    if (!state.selectedPackId) {
+      host.innerHTML = `<div class="text-sm text-zinc-500">Žádný výběr</div>`;
+      return;
+    }
+    const p = state.packs.find(x => x.packId === state.selectedPackId);
+    if (!p) {
+      host.innerHTML = `<div class="text-sm text-zinc-500">Pack nenalezen</div>`;
+      return;
+    }
+    const a = getArticle(p.articleNo);
+    host.innerHTML = `
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-black text-[#b8d43a] font-mono">${esc(p.packId)}</div>
+          <div class="font-bold mt-1 truncate">${esc(a.name)}</div>
+          <div class="text-[11px] text-zinc-500 uppercase tracking-[.14em] mt-2">
+            ${esc(p.boxId)} · ${esc(p.locationId)}
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="font-black font-mono text-2xl">${(p.currentWeight_g / 1000).toFixed(1)}</div>
+          <div class="text-[11px] text-zinc-500 uppercase tracking-[.16em] font-bold">kg</div>
+        </div>
+      </div>
+      <div class="mt-3">${statusBadge(packStatus(p))}</div>
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button class="btn bg-[#b8d43a] text-black" data-open-action="OUT" data-pack="${p.packId}">OUT</button>
+        <button class="btn bg-white text-black" data-open-action="MOVE" data-pack="${p.packId}">MOVE</button>
+      </div>
+    `;
+    lucide.createIcons();
+  }
+
+  function renderSettings() {
+    // static
+  }
+
+  function renderCommandList(query='') {
+    const items = [
+      { label: 'Přehled', hint: 'Otevře dashboard', action: () => setView('dashboard') },
+      { label: 'Sklad', hint: 'Otevře inventář', action: () => setView('inventory') },
+      { label: 'Akce', hint: 'Otevře operace', action: () => setView('actions') },
+      { label: 'Warehouse map', hint: 'Zóny a kapacity', action: () => setView('warehouse') },
+      { label: 'Historie', hint: 'Auditní log', action: () => setView('history') },
+      { label: 'Příjem', hint: 'Nový IN zápis', action: () => openActionModal('IN') },
+      { label: 'Výdej', hint: 'Nový OUT zápis', action: () => openActionModal('OUT') },
+      { label: 'Přesun', hint: 'MOVE operace', action: () => openActionModal('MOVE') },
+      { label: 'Korekce', hint: 'CORRECT operace', action: () => openActionModal('CORRECT') },
+      { label: 'Scanner', hint: 'Otevře scanner UI', action: () => openScanner() }
+    ].filter(x => (x.label + ' ' + x.hint).toLowerCase().includes(query.toLowerCase()));
+
+    $('commandList').innerHTML = items.map((item, idx) => `
+      <button class="command-item w-full text-left glass rounded-2xl p-3 flex items-center justify-between gap-3" data-command-index="${idx}">
+        <div>
+          <div class="font-black">${esc(item.label)}</div>
+          <div class="text-sm text-zinc-500 mt-1">${esc(item.hint)}</div>
+        </div>
+        <i data-lucide="arrow-right" class="w-4 h-4 text-zinc-500"></i>
+      </button>
+    `).join('');
+
+    $('commandList')._items = items;
+    lucide.createIcons();
+  }
+
+  function openCommandPalette() {
+    document.body.classList.add('command-open');
+    $('commandOverlay').classList.add('open');
+    $('commandPalette').classList.add('opacity-100', 'pointer-events-auto');
+    $('commandInput').value = '';
+    renderCommandList('');
+    setTimeout(() => $('commandInput').focus(), 0);
+  }
+
+  function closeCommandPalette() {
+    document.body.classList.remove('command-open');
+    $('commandOverlay').classList.remove('open');
+    $('commandPalette').classList.remove('opacity-100', 'pointer-events-auto');
+  }
+
+  function openScanner() {
+    $('scannerOverlay').classList.add('open');
+    $('scannerDrawer').classList.add('open');
+    setTimeout(() => $('scanInput').focus(), 0);
+  }
+
+  function closeScanner() {
+    $('scannerOverlay').classList.remove('open');
+    $('scannerDrawer').classList.remove('open');
+  }
+
+  function openMobileSidebar() {
+    $('mobileOverlay').classList.add('open');
+    $('mobileSidebar').classList.add('open');
+  }
+  function closeMobileSidebar() {
+    $('mobileOverlay').classList.remove('open');
+    $('mobileSidebar').classList.remove('open');
+  }
+
+  function openDetail(packId) {
+    const p = state.packs.find(x => x.packId === packId);
+    if (!p) return;
+    state.selectedPackId = packId;
+    $('stickyContext').textContent = `${p.packId} · ${getArticle(p.articleNo).name}`;
+    $('detailId').textContent = p.packId;
+    $('detailName').textContent = getArticle(p.articleNo).name;
+    $('detailWeight').textContent = (p.currentWeight_g / 1000).toFixed(1);
+    $('detailLot').textContent = p.lot;
+    $('detailExp').textContent = p.expirationRaw;
+    $('detailBox').textContent = p.boxId;
+    $('detailZone').textContent = getZone(p.locationId)?.name || p.locationId;
+    $('detailDrawer').classList.add('open');
+    renderSelectedPackPanel();
+  }
+
+  function closeDetail() {
+    $('detailDrawer').classList.remove('open');
+  }
+
+  function openActionModal(type, packId = null) {
+    state.action = type;
+    $('actionTitle').textContent = type;
+    $('actionHint').textContent = type === 'IN' ? 'Příjem nové jednotky' :
+                                 type === 'OUT' ? 'Výdej ze stavu' :
+                                 type === 'MOVE' ? 'Přesun mezi zónami' :
+                                 'Korekce inventury';
+    $('actionOverlay').classList.add('open');
+    $('actionModal').classList.add('opacity-100', 'pointer-events-auto');
+
+    const selected = packId || state.selectedPackId || state.packs[0]?.packId || '';
+    const defaultPack = state.packs.find(p => p.packId === selected) || state.packs[0];
+    const aopts = Object.entries(categories).map(([no, a]) => `<option value="${no}">${esc(a.name)} (${no})</option>`).join('');
+    const popts = state.packs.slice(0, 700).map(p => `<option value="${p.packId}">${esc(p.packId)} · ${esc(getArticle(p.articleNo).name)}</option>`).join('');
+    const bopts = zones.flatMap(z => z.boxes.map(b => `<option value="${b}">${b} · ${esc(z.name)}</option>`)).join('');
+    const zopts = zones.map(z => `<option value="${z.locationId}">${esc(z.name)}</option>`).join('');
+
+    if (type === 'IN') {
+      $('actionForm').innerHTML = `
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Surovina</label>
+            <select id="formArticle" class="input">${aopts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Hmotnost (g)</label>
+            <input id="formWeight" type="number" min="0" step="1" class="input" placeholder="25000" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Box</label>
+            <select id="formBox" class="input">${bopts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Lokace</label>
+            <select id="formZone" class="input">${zopts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Expirace MM/YY</label>
+            <input id="formExp" class="input font-mono" placeholder="02/28" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Důvod</label>
+            <input id="formReason" class="input" placeholder="Příjem z dodávky..." />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn glass" id="cancelAction">Zavřít</button>
+          <button type="submit" class="btn bg-[#b8d43a] text-black">Potvrdit</button>
+        </div>
+      `;
+    }
+
+    if (type === 'OUT') {
+      $('actionForm').innerHTML = `
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Pack</label>
+            <select id="formPack" class="input">${popts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Odběr (g)</label>
+            <input id="formWeight" type="number" min="1" step="1" class="input" placeholder="500" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Důvod</label>
+            <input id="formReason" class="input" placeholder="Výdej do výroby..." />
+          </div>
+          <div class="glass rounded-3xl p-4">
+            <div class="panel-title">Aktuální pack</div>
+            <div class="font-black mt-2" id="formPackPreview">${defaultPack ? esc(defaultPack.packId) : '—'}</div>
+            <div class="text-sm text-zinc-500 mt-1" id="formPackWeight">${defaultPack ? defaultPack.currentWeight_g.toLocaleString() + ' g' : '—'}</div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn glass" id="cancelAction">Zavřít</button>
+          <button type="submit" class="btn bg-[#b8d43a] text-black">Potvrdit</button>
+        </div>
+      `;
+      setTimeout(() => {
+        const packSel = $('formPack');
+        if (packSel) {
+          packSel.value = defaultPack?.packId || '';
+          packSel.addEventListener('change', () => {
+            const p = state.packs.find(x => x.packId === packSel.value);
+            if (!p) return;
+            $('formPackPreview').textContent = p.packId;
+            $('formPackWeight').textContent = p.currentWeight_g.toLocaleString() + ' g';
+          });
+        }
+      }, 0);
+    }
+
+    if (type === 'MOVE') {
+      $('actionForm').innerHTML = `
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Pack</label>
+            <select id="formPack" class="input">${popts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Nový box</label>
+            <select id="formBox" class="input">${bopts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Nová lokace</label>
+            <select id="formZone" class="input">${zopts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Důvod</label>
+            <input id="formReason" class="input" placeholder="Přesun do zóny..." />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn glass" id="cancelAction">Zavřít</button>
+          <button type="submit" class="btn bg-[#b8d43a] text-black">Potvrdit</button>
+        </div>
+      `;
+    }
+
+    if (type === 'CORRECT') {
+      $('actionForm').innerHTML = `
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Pack</label>
+            <select id="formPack" class="input">${popts}</select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Nová váha (g)</label>
+            <input id="formWeight" type="number" min="0" step="1" class="input" placeholder="23000" value="${defaultPack ? defaultPack.currentWeight_g : ''}" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[.18em] font-black text-[#b8d43a] mb-2">Důvod</label>
+            <input id="formReason" class="input" placeholder="Inventura..." />
+          </div>
+          <div class="glass rounded-3xl p-4">
+            <div class="panel-title">Delta</div>
+            <div class="font-black mt-2 text-2xl" id="deltaPreview">0</div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn glass" id="cancelAction">Zavřít</button>
+          <button type="submit" class="btn bg-[#b8d43a] text-black">Potvrdit</button>
+        </div>
+      `;
+      setTimeout(() => {
+        const packSel = $('formPack');
+        const weightInput = $('formWeight');
+        const updateDelta = () => {
+          const p = state.packs.find(x => x.packId === packSel.value);
+          if (!p) return;
+          $('deltaPreview').textContent = (Number(weightInput.value || 0) - p.currentWeight_g).toLocaleString();
+        };
+        packSel.addEventListener('change', updateDelta);
+        weightInput.addEventListener('input', updateDelta);
+        updateDelta();
+      }, 0);
+    }
+
+    $('actionOverlay').classList.add('open');
+    $('actionModal').classList.add('opacity-100', 'pointer-events-auto');
+    $('actionModal').dataset.action = type;
+    $('actionForm').onsubmit = handleActionSubmit;
+    $('cancelAction')?.addEventListener('click', closeActionModal, { once: true });
+    renderSelectionFromType(type);
+    lucide.createIcons();
+  }
+
+  function renderSelectionFromType(type) {
+    if (type === 'IN') {
+      $('formZone').value = 'L-001';
+      $('formBox').value = 'B-001';
+      $('formBox').addEventListener('change', () => {
+        const b = getBox($('formBox').value);
+        if (b) $('formZone').value = b.locationId;
+      });
+      $('formZone').addEventListener('change', () => {
+        const z = zones.find(x => x.locationId === $('formZone').value);
+        if (z && z.boxes[0]) $('formBox').value = z.boxes[0];
+      });
+    }
+    if (type === 'MOVE') {
+      $('formBox').value = state.selectedPackId ? (state.packs.find(p => p.packId === state.selectedPackId)?.boxId || zones[0].boxes[0]) : zones[0].boxes[0];
+      $('formZone').value = state.selectedPackId ? (state.packs.find(p => p.packId === state.selectedPackId)?.locationId || zones[0].locationId) : zones[0].locationId;
+      $('formBox').addEventListener('change', () => {
+        const b = getBox($('formBox').value);
+        if (b) $('formZone').value = b.locationId;
+      });
+      $('formZone').addEventListener('change', () => {
+        const z = zones.find(x => x.locationId === $('formZone').value);
+        if (z && z.boxes[0]) $('formBox').value = z.boxes[0];
+      });
+    }
+  }
+
+  function closeActionModal() {
+    $('actionOverlay').classList.remove('open');
+    $('actionModal').classList.remove('opacity-100', 'pointer-events-auto');
+  }
+
+  function handleActionSubmit(e) {
+    e.preventDefault();
+    const type = $('actionModal').dataset.action;
+    const reason = $('formReason')?.value?.trim() || '';
+    const now = new Date().toISOString();
+
+    if (type === 'IN') {
+      const articleNo = $('formArticle').value;
+      const weight = Number($('formWeight').value);
+      const boxId = $('formBox').value;
+      const zone = getBox(boxId);
+      const locationId = zone ? zone.locationId : $('formZone').value;
+      const exp = $('formExp').value.trim();
+      if (!weight || weight < 0) return alert('Neplatná hmotnost.');
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) return alert('Expirace musí mít formát MM/YY.');
+      const packId = nextPackId();
+      state.packs.unshift({
+        packId,
+        articleNo,
+        currentWeight_g: weight,
+        boxId,
+        locationId,
+        expirationRaw: exp,
+        lot: `LOT-${new Date().getFullYear()}-${String(Math.floor(Math.random()*900)+100)}`,
+        active: true
+      });
+      pushHistory({
+        type: 'IN',
+        packId,
+        articleNo,
+        weightChange_g: weight,
+        remainingWeight_g: weight,
+        boxId,
+        locationId,
+        reason
+      });
+    }
+
+    if (type === 'OUT') {
+      const packId = $('formPack').value;
+      const weight = Number($('formWeight').value);
+      const pack = state.packs.find(p => p.packId === packId);
+      if (!pack) return alert('Pack nenalezen.');
+      if (!weight || weight < 1) return alert('Zadej odečet v gramech.');
+      if (weight > pack.currentWeight_g) return alert('Odběr nemůže překročit aktuální stav.');
+      pack.currentWeight_g -= weight;
+      if (pack.currentWeight_g <= 0) pack.active = false;
+      pushHistory({
+        type: 'OUT',
+        packId,
+        articleNo: pack.articleNo,
+        weightChange_g: -weight,
+        remainingWeight_g: pack.currentWeight_g,
+        boxId: pack.boxId,
+        locationId: pack.locationId,
+        reason
+      });
+    }
+
+    if (type === 'MOVE') {
+      const packId = $('formPack').value;
+      const boxId = $('formBox').value;
+      const pack = state.packs.find(p => p.packId === packId);
+      const resolved = getBox(boxId);
+      if (!pack) return alert('Pack nenalezen.');
+      if (!resolved) return alert('Box nenalezen.');
+      pack.boxId = boxId;
+      pack.locationId = resolved.locationId;
+      pushHistory({
+        type: 'MOVE',
+        packId,
+        articleNo: pack.articleNo,
+        weightChange_g: 0,
+        remainingWeight_g: pack.currentWeight_g,
+        boxId: pack.boxId,
+        locationId: pack.locationId,
+        reason
+      });
+    }
+
+    if (type === 'CORRECT') {
+      const packId = $('formPack').value;
+      const weight = Number($('formWeight').value);
+      const pack = state.packs.find(p => p.packId === packId);
+      if (!pack) return alert('Pack nenalezen.');
+      if (!Number.isFinite(weight) || weight < 0) return alert('Neplatná nová váha.');
+      const delta = weight - pack.currentWeight_g;
+      pack.currentWeight_g = weight;
+      if (weight === 0) pack.active = false;
+      pushHistory({
+        type: 'CORRECT',
+        packId,
+        articleNo: pack.articleNo,
+        weightChange_g: delta,
+        remainingWeight_g: weight,
+        boxId: pack.boxId,
+        locationId: pack.locationId,
+        reason
+      });
+    }
+
+    $('stickyContext').textContent = 'Vyber pack nebo spusť akci';
+    closeActionModal();
+    renderAll();
+    showToast(`${type} uložen`);
+  }
+
+  function nextPackId() {
+    const used = new Set(state.packs.map(p => p.packId));
+    let i = state.packs.length + 1;
+    let candidate = `P-${String(i).padStart(4, '0')}`;
+    while (used.has(candidate)) {
+      i++;
+      candidate = `P-${String(i).padStart(4, '0')}`;
+    }
+    return candidate;
+  }
+
+  function pushHistory(entry) {
+    state.history.unshift({
+      id: uid('H'),
+      requestId: requestId(),
+      date: new Date().toISOString(),
+      ...entry
+    });
+  }
+
+  function wireRowEvents() {
+    document.querySelectorAll('[data-open-detail]').forEach(btn => {
+      btn.onclick = () => openDetail(btn.dataset.openDetail);
+    });
+    document.querySelectorAll('[data-open-action]').forEach(btn => {
+      btn.onclick = () => {
+        const type = btn.dataset.openAction;
+        const packId = btn.dataset.pack || state.selectedPackId || state.packs[0]?.packId || null;
+        openActionModal(type, packId);
+      };
+    });
+    document.querySelectorAll('[data-drag-pack]').forEach(el => {
+      el.draggable = true;
+      el.ondragstart = (e) => {
+        state.draggingPackId = el.dataset.dragPack;
+        e.dataTransfer.setData('text/plain', state.draggingPackId);
+        e.dataTransfer.effectAllowed = 'move';
+      };
+    });
+    document.querySelectorAll('[data-drop-zone]').forEach(zoneEl => {
+      zoneEl.ondragover = (e) => { e.preventDefault(); zoneEl.classList.add('drag-over'); };
+      zoneEl.ondragleave = () => zoneEl.classList.remove('drag-over');
+      zoneEl.ondrop = (e) => {
+        e.preventDefault();
+        zoneEl.classList.remove('drag-over');
+        const packId = e.dataTransfer.getData('text/plain') || state.draggingPackId;
+        if (!packId) return;
+        movePackToZone(packId, zoneEl.dataset.dropZone);
+      };
+    });
+  }
+
+  function movePackToZone(packId, locationId) {
+    const pack = state.packs.find(p => p.packId === packId);
+    const zone = zones.find(z => z.locationId === locationId);
+    if (!pack || !zone) return;
+    const boxId = zone.boxes[0];
+    pack.locationId = locationId;
+    pack.boxId = boxId;
+    pushHistory({
+      type: 'MOVE',
+      packId: pack.packId,
+      articleNo: pack.articleNo,
+      weightChange_g: 0,
+      remainingWeight_g: pack.currentWeight_g,
+      boxId: pack.boxId,
+      locationId: pack.locationId,
+      reason: 'Drag & drop'
+    });
+    state.selectedPackId = pack.packId;
+    showToast(`${packId} přesunut`);
+    renderAll();
+    renderSelectedPackPanel();
+  }
+
+  function exportHistoryCSV() {
+    const headers = ['id','requestId','date','type','packId','articleNo','weightChange_g','remainingWeight_g','boxId','locationId','reason'];
+    const rows = state.history.map(h => headers.map(k => `"${String(h[k] ?? '').replace(/"/g, '""')}"`).join(','));
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sklad-pro-history-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function showToast(text) {
+    let toast = $('toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'toast';
+      toast.className = 'fixed left-1/2 bottom-24 -translate-x-1/2 z-[120] bg-white text-black px-6 py-3 rounded-full font-black uppercase tracking-[.2em] text-[11px] shadow-2xl opacity-0 transition';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.style.opacity = '1';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderInventory();
+    renderActions();
+    renderWarehouse();
+    renderHistory();
+    lucide.createIcons();
+  }
+
+  function syncStatuses() {
+    const stats = computeStats();
+    $('systemStatusText').textContent = stats.exp ? 'ATTENTION' : 'ONLINE';
+  }
+
+  function openFromScan() {
+    const code = $('scanInput').value.trim().toUpperCase();
+    const pack = state.packs.find(p => p.packId.toUpperCase() === code || p.boxId.toUpperCase() === code || p.locationId.toUpperCase() === code);
+    if (!pack) {
+      $('scanResult').innerHTML = `<div class="text-sm text-zinc-500">Nenalezeno: <span class="font-mono text-white">${esc(code || '—')}</span></div>`;
+      return;
+    }
+    state.selectedPackId = pack.packId;
+    openDetail(pack.packId);
+    $('scanResult').innerHTML = `
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-black text-[#b8d43a] font-mono">${esc(pack.packId)}</div>
+          <div class="font-bold mt-1">${esc(getArticle(pack.articleNo).name)}</div>
+          <div class="text-sm text-zinc-500 mt-2">${esc(pack.boxId)} · ${esc(getZone(pack.locationId)?.name || pack.locationId)}</div>
+        </div>
+        <div>${statusBadge(packStatus(pack))}</div>
+      </div>
+    `;
+    closeScanner();
+    renderAll();
+  }
+
+  // Events
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => setView(btn.dataset.view));
+  });
+
+  document.querySelectorAll('[data-view-switch]').forEach(btn => {
+    btn.addEventListener('click', () => setView(btn.dataset.viewSwitch));
+  });
+
+  $('mobileMenuBtn').onclick = openMobileSidebar;
+  $('closeMobileSidebar').onclick = closeMobileSidebar;
+  $('mobileOverlay').onclick = closeMobileSidebar;
+
+  $('commandToggle').onclick = openCommandPalette;
+  $('openPaletteBtn').onclick = openCommandPalette;
+  $('commandOverlay').onclick = closeCommandPalette;
+  $('commandInput').addEventListener('input', () => renderCommandList($('commandInput').value));
+  $('commandList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-command-index]');
+    if (!btn) return;
+    const item = $('commandList')._items?.[Number(btn.dataset.commandIndex)];
+    if (item) item.action();
+    closeCommandPalette();
+  });
+
+  $('scannerToggle').onclick = openScanner;
+  $('openScannerFromInventory').onclick = openScanner;
+  $('scannerOverlay').onclick = closeScanner;
+  $('closeScanner').onclick = closeScanner;
+  $('scanApplyBtn').onclick = openFromScan;
+  $('scanDemoBtn').onclick = () => {
+    $('scanInput').value = state.packs[0]?.packId || 'P-0001';
+    openFromScan();
+  };
+  $('scanInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      openFromScan();
+    }
+  });
+
+  $('actionOverlay').onclick = closeActionModal;
+  $('closeActionModal').onclick = closeActionModal;
+
+  $('detailOverlay')?.addEventListener('click', closeDetail);
+  $('closeDetail').onclick = closeDetail;
+
+  $('exportCsvBtn').onclick = exportHistoryCSV;
+
+  $('inventorySearch').addEventListener('input', renderInventory);
+  $('inventoryCategory').addEventListener('change', renderInventory);
+  $('inventoryStatus').addEventListener('change', renderInventory);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCommandPalette();
+      closeScanner();
+      closeActionModal();
+      closeDetail();
+      closeMobileSidebar();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openCommandPalette();
+    }
+  });
+
+  document.querySelectorAll('[data-open-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openActionModal(btn.dataset.openAction, btn.dataset.pack || state.selectedPackId);
+    });
+  });
+
+  function updateRealtime() {
+    state.liveTick++;
+    const stats = computeStats();
+    const delta = (state.liveTick % 3 === 0 ? 1 : -1) * (stats.low > 0 ? 1 : 0);
+    state.chartSeries = state.chartSeries.slice(1).concat([clamp(state.chartSeries[state.chartSeries.length - 1] + delta + (Math.random() * 2 - 1), 8, 42)]);
+    const minutes = new Date().getMinutes();
+    $('lastSync').textContent = `${String(new Date().getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`;
+    syncStatuses();
+    if (state.view === 'dashboard') renderDashboard();
+  }
+
+  $('warehouseZones').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-drop-zone]');
+    if (card && state.selectedPackId) {
+      movePackToZone(state.selectedPackId, card.dataset.dropZone);
+    }
+  });
+
+  $('kanbanBoard').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-open-detail]');
+    if (card) openDetail(card.dataset.openDetail);
+  });
+
+  $('historyTableBody').addEventListener?.('click', () => {});
+
+  // Initial data
+  seedData();
+
+  // Init selection options
+  renderAll();
+  setView('dashboard');
+
+  // Inventory initial category options
+  const cats = [...new Set(Object.values(categories).map(a => a.category))];
+  $('inventoryCategory').innerHTML = `<option value="all">Vše</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  // Timed updates
+  setInterval(updateRealtime, 6000);
+
+  // Final initial UI sync
+  setTimeout(() => {
+    renderAll();
+    syncStatuses();
+  }, 0);
+})();
+</script>
+</body>
+</html>

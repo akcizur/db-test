@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VHS://MENU.EXE — 4:3 TERMINAL</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--phosphor:#00FF41;--dim:#0A5A22;--bg:#020702;--bg2:#010301}
+body[data-theme="orange"]{--phosphor:#FFB000;--dim:#6B4400;--bg:#0A0500;--bg2:#050200}
+body[data-theme="white"]{--phosphor:#F2FFF2;--dim:#7A8A7A;--bg:#080808;--bg2:#030303}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:"Courier New",Courier,monospace;display:flex;align-items:center;justify-content:center}
+/* 4:3 STAGE - ONLY 4:3, letterboxed */
+.stage{
+  width:min(100vw, calc(100vh * 4 / 3));
+  height:min(100vh, calc(100vw * 3 / 4));
+  aspect-ratio:4/3;
+  position:relative;
+  background:#000;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.crt{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, var(--bg) 0%, var(--bg2) 68%, #000 100%);display:flex;flex-direction:column;padding:4.5% 5.5% 3.5%;overflow:hidden}
+/* CRT layers */
+.crt::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 1px,transparent 1px 3px)}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:31;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.62) 100%);box-shadow:inset 0 0 90px rgba(0,0,0,.9)}
+.flicker{position:absolute;inset:0;pointer-events:none;z-index:29;background:var(--phosphor);opacity:.02;animation:flick 3.2s infinite}
+@keyframes flick{0%,100%{opacity:.015}8%{opacity:.035}9%{opacity:.01}42%{opacity:.03}43%{opacity:.015}78%{opacity:.04}79%{opacity:.01}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:10;padding-bottom:12px;border-bottom:1px solid var(--phosphor);flex-shrink:0}
+.logo{font-size:clamp(15px,2.2vw,22px);font-weight:900;letter-spacing:1.5px;color:var(--phosphor);text-shadow:0 0 10px var(--phosphor),0 0 22px var(--phosphor);white-space:nowrap}
+.logo span{font-size:0.58em;font-weight:400;opacity:.7;letter-spacing:1px;margin-left:6px}
+.colors{display:flex;gap:5px}
+.colors button{background:transparent;border:1px solid var(--phosphor);color:var(--phosphor);font-family:inherit;font-weight:900;padding:6px 10px;cursor:pointer;font-size:clamp(11px,1.4vw,14px);letter-spacing:1px;text-shadow:0 0 6px var(--phosphor)}
+.colors button.active{background:var(--phosphor);color:#000;text-shadow:none;box-shadow:0 0 14px var(--phosphor)}
+.colors button:hover{filter:brightness(1.15)}
+.status{font-size:clamp(11px,1.3vw,13px);opacity:.85;letter-spacing:1px;white-space:nowrap;text-shadow:0 0 6px var(--phosphor)}
+.screen{flex:1;overflow-y:auto;padding:16px 4px 8px;position:relative;z-index:10;font-size:clamp(16px,2.4vw,24px);line-height:1.38;color:var(--phosphor);text-shadow:0 0 7px var(--phosphor),0 0 18px var(--phosphor);scrollbar-width:thin;scrollbar-color:var(--phosphor) transparent}
+.screen::-webkit-scrollbar{width:5px}
+.screen::-webkit-scrollbar-thumb{background:var(--phosphor)}
+.center{text-align:center}
+.dim{opacity:.7}
+.big{font-size:1.08em;letter-spacing:2px}
+.menu-item{cursor:pointer;padding:3px 12px;white-space:pre-wrap;word-break:break-word;border:1px solid transparent}
+.menu-item.selected{background:var(--phosphor);color:#000;text-shadow:none;box-shadow:0 0 18px var(--phosphor);font-weight:900}
+.menu-item:hover{border-color:var(--phosphor)}
+.log-line{white-space:pre-wrap;word-break:break-word;padding:1px 6px}
+.cmd-row{display:flex;align-items:center;gap:10px;padding:12px 6px 6px;border-top:1px solid var(--phosphor);position:relative;z-index:10;font-size:clamp(16px,2.4vw,24px);color:var(--phosphor);text-shadow:0 0 7px var(--phosphor);background:linear-gradient(to top,rgba(0,0,0,.35),transparent)}
+.prompt{white-space:nowrap;font-weight:900;letter-spacing:.5px}
+#cmdInput{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.mirror{flex:1;white-space:pre-wrap;word-break:break-all;min-width:0;font-weight:900;min-height:1.4em;line-height:1.2}
+.cursor{display:inline-block;background:var(--phosphor);color:var(--phosphor);line-height:1;box-shadow:0 0 12px var(--phosphor),0 0 24px var(--phosphor);animation:blink 1.15s steps(1) infinite}
+@keyframes blink{0%,58%{opacity:1}59%,100%{opacity:.18}}
+.hint{font-size:clamp(10px,1.2vw,12px);opacity:.6;text-align:center;padding:6px 0 0;position:relative;z-index:10;letter-spacing:.8px}
+@media(max-width:640px){.status{display:none}.crt{padding:5% 4% 3%}.top{flex-wrap:wrap}}
+</style>
+</head>
+<body data-theme="green">
+<div class="stage" id="stage">
+<div class="crt" id="crt">
+  <div class="flicker"></div>
+  <div class="top">
+    <div class="logo">&gt; VHS://MENU.EXE <span>4:3 • GUI v1.0</span></div>
+    <div class="colors">
+      <button data-color="green" class="active">ZELENÝ</button>
+      <button data-color="orange">ORANŽOVÝ</button>
+      <button data-color="white">BÍLÝ</button>
+    </div>
+    <div class="status">● ONLINE &nbsp; 640K OK</div>
+  </div>
+  <div class="screen" id="screen"></div>
+  <div class="cmd-row" id="cmdRow">
+    <span class="prompt">C:\VHS&gt;</span>
+    <input id="cmdInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="CMD">
+    <div class="mirror" id="mirror"><span id="mirrorText"></span><span class="cursor">█</span></div>
+  </div>
+  <div class="hint">MYŠ: HOVER + CLICK &nbsp;|&nbsp; KLÁVESNICE: ↑ ↓ + ENTER &nbsp;|&nbsp; CMD: PIŠ + ENTER &nbsp;|&nbsp; HISTORIE: ↑ ↓ &nbsp;|&nbsp; HELP</div>
+</div>
+</div>
+<script>
+const screen=document.getElementById('screen');
+const input=document.getElementById('cmdInput');
+const mirrorText=document.getElementById('mirrorText');
+const menuItems=[
+ {label:'SET UP VCR',cmd:'vcr'},
+ {label:'SET UP FEATURE',cmd:'feature'},
+ {label:'SET CLOCK',cmd:'clock'},
+ {label:'SET UP CHANNEL',cmd:'channel'},
+ {label:'IDIOMA/LANGUE:ENGLISH',cmd:'english'},
+];
+let selected=0, history=[], histIdx=-1, savedCurrent='', lang='ENGLISH';
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function addLine(t,cls=''){const d=document.createElement('div');d.className='log-line '+cls;d.innerHTML=t;screen.appendChild(d);screen.scrollTop=screen.scrollHeight;return d}
+function renderMenu(){
+  const old=document.getElementById('menuBlock'); if(old) old.remove();
+  const w=document.createElement('div'); w.id='menuBlock';
+  w.innerHTML=`<div class="log-line center big">---------- MENU ----------</div>`;
+  menuItems.forEach((it,i)=>{
+    const div=document.createElement('div');
+    div.className='menu-item'+(i===selected?' selected':'');
+    div.textContent=(i===selected?'> ':'  ')+it.label;
+    div.addEventListener('mouseenter',()=>{selected=i;renderMenu();});
+    div.addEventListener('click',()=>{selected=i;renderMenu();executeMenu(i);});
+    w.appendChild(div);
+  });
+  w.innerHTML+=`<div class="log-line center dim" style="margin-top:8px">SELECT: [↑] [↓] KEY &nbsp;|&nbsp; SET: [▶] KEY &nbsp;|&nbsp; END: [ACTION] KEY</div>`;
+  screen.appendChild(w); screen.scrollTop=screen.scrollHeight;
+}
+function boot(){
+  screen.innerHTML='';
+  addLine('&gt; VHS://MENU.EXE');
+  addLine('LOADING VCR.SYS... OK');
+  addLine('MEMORY CHECK: 640K OK');
+  addLine('Napiš HELP pro seznam příkazů.');
+  addLine('');
+  renderMenu();
+}
+function executeMenu(i){const label=menuItems[i].label;addLine('&gt; EXECUTING: '+esc(label)+'... OK');if(label.includes('IDIOMA'))addLine('LANGUAGE: '+lang);}
+function setTheme(n){document.body.dataset.theme=n;document.querySelectorAll('.colors button').forEach(b=>b.classList.toggle('active',b.dataset.color===n));addLine('&gt; COLOR: '+n.toUpperCase()+'... OK');}
+function showHelp(){
+  addLine('--- HELP ---');addLine('MENU / HELP / ? - seznam příkazů');
+  addLine('VCR / FEATURE / CLOCK / CHANNEL / ENGLISH - spustit položku');
+  addLine('COLOR ZELENY / ORANZOVY / BILY - přepnout barvu');
+  addLine('CLEAR / CLS - vyčistit');addLine('PLAY / STOP / EJECT');
+  addLine('EXIT - konec');addLine('Cokoliv jiného se provede jako EXECUTED: ...');
+  addLine('Historie: ↑ ↓ v CMD, Myš: hover + click');
+}
+function runCommand(raw){
+  const cmd=raw.trim(); if(!cmd) return;
+  history.push(cmd); histIdx=history.length;
+  addLine('&gt; '+esc(cmd),'cmd');
+  const low=cmd.toLowerCase();
+  const norm=low.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(norm==='help'||norm==='?'||norm==='pomoc') showHelp();
+  else if(norm==='menu') renderMenu();
+  else if(norm==='clear'||norm==='cls'||norm==='cistit'){screen.innerHTML='';renderMenu();}
+  else if(norm.includes('vcr')||norm==='1'){selected=0;renderMenu();executeMenu(0);}
+  else if(norm.includes('feature')||norm==='2'){selected=1;renderMenu();executeMenu(1);}
+  else if(norm.includes('clock')||norm==='3'){selected=2;renderMenu();executeMenu(2);}
+  else if(norm.includes('channel')||norm==='4'){selected=3;renderMenu();executeMenu(3);}
+  else if(norm.includes('idioma')||norm.includes('langue')||norm.includes('english')||norm==='5'){selected=4;renderMenu();executeMenu(4);}
+  else if(norm.includes('color')&&norm.includes('zelen')) setTheme('green');
+  else if(norm.includes('color')&&norm.includes('oranz')) setTheme('orange');
+  else if(norm.includes('color')&&norm.includes('bil')) setTheme('white');
+  else if(norm==='zeleny'||norm==='zelena'||norm==='green') setTheme('green');
+  else if(norm==='oranzovy'||norm==='oranzova'||norm==='orange') setTheme('orange');
+  else if(norm==='bily'||norm==='bila'||norm==='white') setTheme('white');
+  else if(norm==='play') addLine('PLAY... ▶ 11:35 PM / SP 0:22:37');
+  else if(norm==='stop') addLine('STOP... ■');
+  else if(norm==='eject') addLine('EJECT... ⏏');
+  else if(norm==='exit'||norm==='konec') addLine('PRESS (MENU) TO END');
+  else addLine('EXECUTED: '+esc(cmd));
+  screen.scrollTop=screen.scrollHeight;
+}
+document.querySelectorAll('.colors button').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.color)));
+input.addEventListener('input',()=>{mirrorText.textContent=input.value;});
+input.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter'){const v=input.value;input.value='';mirrorText.textContent='';runCommand(v);}
+  else if(e.key==='ArrowUp'){if(history.length){if(histIdx===history.length)savedCurrent=input.value;histIdx=Math.max(0,histIdx-1);input.value=history[histIdx];mirrorText.textContent=input.value;e.preventDefault();}}
+  else if(e.key==='ArrowDown'){if(history.length){histIdx++;if(histIdx>=history.length){histIdx=history.length;input.value=savedCurrent;}else input.value=history[histIdx];mirrorText.textContent=input.value;e.preventDefault();}}
+});
+document.addEventListener('keydown',(e)=>{
+  if(document.activeElement!==input){
+    if(e.key==='ArrowUp'){selected=(selected+menuItems.length-1)%menuItems.length;renderMenu();e.preventDefault();}
+    else if(e.key==='ArrowDown'){selected=(selected+1)%menuItems.length;renderMenu();e.preventDefault();}
+    else if(e.key==='Enter'){executeMenu(selected);}
+    else if(e.key.length===1){input.focus();}
+  }
+});
+document.getElementById('crt').addEventListener('click',()=>input.focus());
+boot(); input.focus();
+</script>
+</body>
+</html>

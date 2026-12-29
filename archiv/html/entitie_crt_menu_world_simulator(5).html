@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENTITIE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --neon: #38ff68;
+      --neon-dim: rgba(56, 255, 104, 0.45);
+      --bg-void: #010302;
+      --bezel: #0b0d0b;
+    }
+
+    /* Opravený univerzální selektor (původně chybné "- {") */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 50% 45%, #111612 0%, #050705 55%, #010201 100%);
+      color: var(--neon);
+      font-family: 'Press Start 2P', monospace;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Vnější tělo staré rozbité konzole / monitoru */
+    .crt-casing {
+      position: relative;
+      width: min(95vw, 980px);
+      height: min(92dvh, 720px);
+      padding: clamp(12px, 2.8vw, 34px);
+      border-radius: 36px;
+      background:
+        linear-gradient(145deg, #1b1f1b 0%, #0d100d 45%, #070807 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.08),
+        inset 0 -8px 20px rgba(0, 0, 0, 0.9),
+        0 35px 90px rgba(0, 0, 0, 0.95),
+        0 0 80px rgba(56, 255, 104, 0.08);
+      display: flex;
+      align-items: center;
+    /* Vnější tělo roztažené na celý viewport bez rámečku TV */
+    .crt-casing {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      padding: 0;
+      border-radius: 0;
+      background: #010302;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crt-casing::before {
+      display: none;
+    }
+
+    /* Full-screen CRT obrazovka bez zaobleného rámu */
+    .crt-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      overflow: hidden;
+      background: #020804;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: none;
+      filter: grayscale(0.72) contrast(1.06) brightness(0.93) hue-rotate(14deg) saturate(0.42);
+      transition: filter 0.35s ease, opacity 0.35s ease;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      text-rendering: geometricPrecision;
+    }
+
+    .crt-screen.powered-off {
+      filter: brightness(0) contrast(1);
+    }
+
+    /* Gameplay vrstva pod menu (včetně živého canvasu entit a dopravy) */
+    .gameplay-layer {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 50%, #05190c 0%, #020a05 55%, #010302 100%);
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    #world-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* UI menu panel s drop blur stínem nad gameplay vrstvou */
+    .ui-shell {
+      position: relative;
+      z-index: 10;
+      width: min(90%, 560px);
+      max-height: 86%;
+      overflow-y: auto;
+      padding: clamp(1.3rem, 3.5vw, 2.5rem) clamp(1.1rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      background: rgba(14, 17, 16, 0.84);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      border: 4px solid #9aa49e;
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.9),
+        0 0 22px rgba(154, 164, 158, 0.14),
+        inset 0 0 20px rgba(154, 164, 158, 0.08);
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Lehký neonově zelený nádech na rámu a aktivním řádku */
+    .ui-shell {
+      border-color: rgba(132, 214, 152, 0.72);
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.9),
+        0 0 20px rgba(56, 255, 104, 0.12),
+        inset 0 0 18px rgba(56, 255, 104, 0.06);
+    }
+
+    .ui-shell.compact-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: auto;
+      max-width: calc(100% - 32px);
+      padding: 0.75rem 1rem;
+      gap: 0.5rem;
+      transform: none;
+    }
+
+    /* Herní asset rámečky (rohové značky, header lišty, modály a dialogy) */
+    .asset-frame {
+      position: relative;
+      border-radius: 0;
+      border: 2px solid rgba(132, 214, 152, 0.72);
+      background: rgba(12, 16, 14, 0.88);
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.88),
+        inset 0 0 0 1px rgba(154, 164, 158, 0.25);
+    }
+
+    .asset-frame::before,
+    .asset-frame::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(150, 245, 174, 0.9);
+      pointer-events: none;
+    }
+
+    .asset-frame::before {
+      top: -2px;
+      left: -2px;
+      border-top: 3px solid;
+      border-left: 3px solid;
+    }
+
+    .asset-frame::after {
+      bottom: -2px;
+      right: -2px;
+      border-bottom: 3px solid;
+      border-right: 3px solid;
+    }
+
+    .asset-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid rgba(132, 214, 152, 0.28);
+    }
+
+    .asset-tag {
+      padding: 0.25rem 0.45rem;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      color: #050906;
+      background: rgba(136, 232, 160, 0.9);
+      text-transform: uppercase;
+    }
+
+    .hud-grid {
+      position: absolute;
+      inset: 14px;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-top-row,
+    .hud-bottom-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      padding: 0.65rem 0.85rem;
+      background: rgba(12, 16, 14, 0.84);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(132, 214, 152, 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    .hud-bar {
+      width: 110px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(132, 214, 152, 0.5);
+      overflow: hidden;
+    }
+
+    .hud-bar > span {
+      display: block;
+      height: 100%;
+      background: rgba(136, 232, 160, 0.9);
+      transition: width 0.2s steps(6, end);
+    }
+
+    .radar-canvas {
+      width: 96px;
+      height: 72px;
+      display: block;
+      border: 1px solid rgba(132, 214, 152, 0.55);
+      background: rgba(4, 9, 6, 0.92);
+      image-rendering: pixelated;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(1, 3, 2, 0.56);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-box {
+      width: min(92%, 490px);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .title-glow {
+      text-shadow:
+        -2px 0 rgba(255, 45, 85, 0.35),
+        2px 0 rgba(0, 210, 255, 0.35),
+        0 0 14px rgba(56, 255, 104, 0.65);
+      animation: subtleFlicker 4.2s infinite steps(1, end);
+    }
+
+    .menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.82rem 1rem;
+      font-size: clamp(0.68rem, 1.65vw, 0.94rem);
+      line-height: 1.4;
+      text-align: left;
+      text-transform: uppercase;
+      color: #dcffe2;
+      text-shadow:
+        -1px 0 rgba(255, 40, 80, 0.28),
+        1px 0 rgba(0, 220, 255, 0.28),
+        0 0 8px rgba(56, 255, 104, 0.3);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transform: scale(1);
+      transform-origin: center center;
+      transition: transform 0.07s steps(2, end), background-color 0.05s linear, color 0.05s linear;
+    }
+
+    .menu-row-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .menu-row .cursor {
+      display: inline-block;
+      width: 1rem;
+      opacity: 0;
+    }
+
+    .menu-row.active {
+      color: #020803;
+      background: rgba(136, 232, 160, 0.92);
+      text-shadow: none;
+      transform: scale(1.05);
+      box-shadow:
+        0 0 18px rgba(56, 255, 104, 0.28),
+        0 6px 20px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+    }
+
+    .menu-row.active .cursor {
+      opacity: 1;
+      color: #020803;
+      animation: hardBlink 0.68s steps(1, end) infinite;
+    }
+
+    .menu-row.active.glitch-burst {
+      animation: glitchStep 0.16s steps(2, end);
+    }
+
+    .retro-btn {
+      padding: 0.65rem 1rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #020803;
+      background: var(--neon);
+      border: 2px solid var(--neon);
+      cursor: pointer;
+      transition: transform 0.08s steps(2, end), background-color 0.1s linear, color 0.1s linear;
+    }
+
+    .retro-btn:hover {
+      background: #020803;
+      color: var(--neon);
+    }
+
+    .retro-input {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      background: #010402;
+      border: 2px solid var(--neon);
+      color: var(--neon);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      outline: none;
+    }
+
+    @keyframes glitchStep {
+      0% { transform: scale(1.07) translate(-5px, 1px) skewX(-6deg); filter: brightness(1.3); }
+      35% { transform: scale(1.04) translate(5px, -1px) skewX(5deg); filter: hue-rotate(15deg); }
+      70% { transform: scale(1.06) translate(-3px, 0) skewX(-2deg); }
+      100% { transform: scale(1.05) translate(0, 0); }
+    }
+
+    @keyframes hardBlink {
+      0%, 52% { opacity: 1; }
+      53%, 100% { opacity: 0; }
+    }
+
+    @keyframes subtleFlicker {
+      0%, 92%, 95%, 100% { opacity: 1; }
+      93% { opacity: 0.72; }
+      94% { opacity: 0.94; }
+    }
+
+    /* Dynamický digitální šum, tracking pruhy, prachové částice, vadné pixely */
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* RGB fosforová maska + scanlines */
+    .phosphor-mask {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.2) 0px,
+          rgba(0, 0, 0, 0.2) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 1px,
+          rgba(160, 160, 160, 0.015) 1px,
+          rgba(160, 160, 160, 0.015) 2px,
+          rgba(0, 0, 0, 0.04) 2px,
+          rgba(0, 0, 0, 0.04) 3px
+        );
+    }
+
+    .crt-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 18%;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(56, 255, 104, 0.045) 50%,
+        transparent 100%
+      );
+      z-index: 19;
+      pointer-events: none;
+      animation: beamSweep 5.5s linear infinite;
+    }
+
+    /* Přeskok segmentů TV (skokové posuny řádků / bloku) */
+    .tv-jump-slice {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0;
+      z-index: 20;
+      pointer-events: none;
+      background: rgba(56, 255, 104, 0.08);
+      border-top: 2px solid rgba(220, 255, 225, 0.65);
+      border-bottom: 2px solid rgba(255, 45, 85, 0.45);
+      box-shadow: 0 0 12px rgba(56, 255, 104, 0.35);
+      opacity: 0;
+    }
+
+    @keyframes beamSweep {
+      0% { top: -22%; }
+      100% { top: 105%; }
+    }
+
+    .glass-reflection {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+      border-radius: 0;
+      background:
+        radial-gradient(ellipse at 28% 16%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 26%, transparent 52%),
+        radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.45) 88%, rgba(0, 0, 0, 0.82) 100%);
+      box-shadow: none;
+    }
+
+    .glass-scratch {
+      display: none;
+    }
+
+    .power-led {
+      display: none;
+    }
+
+    .glass-scratch {
+      position: absolute;
+      top: 7%;
+      right: 11%;
+      width: 110px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(220, 255, 230, 0.25), transparent);
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 23;
+      opacity: 0.55;
+    }
+
+    .glass-scratch::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 24px;
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(220, 255, 230, 0.18), transparent);
+      transform: rotate(38deg);
+    }
+
+    .power-led {
+      position: absolute;
+      bottom: 11px;
+      right: 36px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff2e2e;
+      box-shadow: 0 0 8px #ff2e2e, 0 0 16px rgba(255, 46, 46, 0.6);
+      animation: ledPulse 2.8s infinite;
+      cursor: pointer;
+    }
+
+    @keyframes ledPulse {
+      0%, 88%, 100% { opacity: 1; }
+      91% { opacity: 0.35; }
+      94% { opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-casing">
+    <div id="crt-screen" class="crt-screen">
+      <div class="gameplay-layer">
+        <canvas id="world-canvas"></canvas>
+      </div>
+
+      <canvas id="fx" class="fx-canvas"></canvas>
+      <div id="phosphor-mask" class="phosphor-mask"></div>
+      <div class="crt-beam"></div>
+      <div id="tv-jump-slice" class="tv-jump-slice"></div>
+      <div class="glass-reflection"></div>
+      <div class="glass-scratch"></div>
+
+      <!-- Hlavní menu -->
+      <main id="main-menu" class="ui-shell asset-frame">
+        <div class="asset-header">
+          <span class="asset-tag">SYS // CRT-09</span>
+          <div class="flex flex-col items-center gap-1">
+            <h1 class="title-glow text-center text-lg sm:text-2xl tracking-widest text-[#88e8a0]">
+              ENTITIE
+            </h1>
+            <div id="seed-badge" class="text-[9px] text-[#88e8a0]/75 tracking-widest">
+              SEED: #0042-A
+            </div>
+          </div>
+          <span id="menu-status-tag" class="asset-tag">READY</span>
+        </div>
+
+        <nav id="menu-list" class="flex flex-col gap-1.5 w-full" aria-label="Hlavní menu">
+          <button type="button" class="menu-row active" data-index="0" data-action="start">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>START WORLD</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="1" data-action="seed">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>LOAD SEED</span></span>
+            <span id="row-seed-val" class="text-[10px] opacity-75">0042-A</span>
+          </button>
+          <button type="button" class="menu-row" data-index="2" data-action="traffic">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>TRAFFIC</span></span>
+            <span id="row-traffic-val" class="text-[10px] opacity-75">MED</span>
+          </button>
+          <button type="button" class="menu-row" data-index="3" data-action="npc">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>LIVING NPC</span></span>
+            <span id="row-npc-val" class="text-[10px] opacity-75">ON</span>
+          </button>
+          <button type="button" class="menu-row" data-index="4" data-action="options">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>OPTIONS</span></span>
+          </button>
+          <button type="button" class="menu-row" data-index="5" data-action="exit">
+            <span class="menu-row-left"><span class="cursor">▶</span><span>EXIT</span></span>
+          </button>
+        </nav>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#84d698]/25 text-[8px] sm:text-[9px] text-[#88e8a0]/75 tracking-wider">
+          <span>▲▼ MOVE &nbsp; ENTER SELECT &nbsp; SWIPE</span>
+          <button type="button" id="btn-open-dialog" class="retro-btn !py-1 !px-2 !text-[8px]">LOG [D]</button>
+        </div>
+      </main>
+
+      <!-- Modální okno: LOAD SEED -->
+      <section id="panel-seed" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="seed-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="seed-title" class="text-xs sm:text-sm tracking-wider">LOAD SEED</h2>
+            <span class="asset-tag">MODAL</span>
+          </div>
+          <div class="flex flex-col gap-3">
+            <label for="seed-input" class="text-[9px] text-[#88e8a0]/80">WORLD SEED CODE</label>
+            <input id="seed-input" type="text" maxlength="16" class="retro-input" value="0042-A" />
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-random-seed" class="retro-btn flex-1">RANDOM</button>
+              <button type="button" id="btn-apply-seed" class="retro-btn flex-1">APPLY</button>
+            </div>
+          </div>
+          <button type="button" class="retro-btn w-full" data-back="true">BACK [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Modální okno: OPTIONS -->
+      <section id="panel-options" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="options-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="options-title" class="text-xs sm:text-sm tracking-wider">OPTIONS</h2>
+            <span class="asset-tag">CFG</span>
+          </div>
+          <div class="flex flex-col gap-2 text-[10px]">
+            <button type="button" id="btn-toggle-audio" class="menu-row active">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>CRT AUDIO</span></span>
+              <span id="opt-audio-val">ON</span>
+            </button>
+            <button type="button" id="btn-toggle-scanlines" class="menu-row">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>SCANLINES</span></span>
+              <span id="opt-scan-val">ON</span>
+            </button>
+            <button type="button" id="btn-toggle-noise" class="menu-row">
+              <span class="menu-row-left"><span class="cursor">▶</span><span>NOISE FX</span></span>
+              <span id="opt-noise-val">ON</span>
+            </button>
+          </div>
+          <button type="button" class="retro-btn w-full" data-back="true">BACK [ESC]</button>
+        </div>
+      </section>
+
+      <!-- Dialogový panel: ENTITY / COMMS LOG -->
+      <section id="panel-dialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="ui-shell dialog-box asset-frame">
+          <div class="asset-header">
+            <h2 id="dialog-title" class="text-xs sm:text-sm tracking-wider">NODE // 09-GRAUB</h2>
+            <span class="asset-tag">DIALOG</span>
+          </div>
+          <p id="dialog-text" class="text-[10px] leading-relaxed text-[#dcffe2]/90">
+            Signal drift detected across sector grid. Traffic lanes and living NPC nodes remain synchronized with active seed.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-dialog-next" class="retro-btn flex-1">NEXT LINE</button>
+            <button type="button" class="retro-btn flex-1" data-back="true">CLOSE [ESC]</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aktivní svět HUD (horní telemetrie + radar + spodní lišta akcí) -->
+      <aside id="world-hud" class="hud-grid hidden" aria-label="Herní HUD">
+        <div class="hud-top-row">
+          <div class="hud-card asset-frame flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-4 text-[9px]">
+              <span>WORLD: <strong id="hud-seed">0042-A</strong></span>
+              <span class="asset-tag">LIVE</span>
+            </div>
+            <div id="hud-stats" class="text-[9px] text-[#88e8a0]/85">VEH: 0 | NPC: 0</div>
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between text-[8px] text-[#88e8a0]/70">
+                <span>SYNC</span>
+                <span id="hud-sync-val">84%</span>
+              </div>
+              <div class="hud-bar"><span id="hud-sync-bar" style="width: 84%;"></span></div>
+            </div>
+          </div>
+
+          <div class="hud-card asset-frame flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[8px] text-[#88e8a0]/80">
+              <span>RADAR</span>
+              <span id="hud-coords">X:00 Y:00</span>
+            </div>
+            <canvas id="radar-canvas" class="radar-canvas" width="96" height="72"></canvas>
+          </div>
+        </div>
+
+        <div class="hud-bottom-row">
+          <div class="hud-card flex flex-wrap gap-2">
+            <button type="button" id="hud-pulse" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">SCAN PULSE</button>
+            <button type="button" id="hud-dialog" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">COMMS [D]</button>
+            <button type="button" id="hud-menu" class="retro-btn !py-1.5 !px-2.5 !text-[9px]">MENU [ESC]</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="power-led" class="power-led" title="POWER"></div>
+  </div>
+
+  <script>
+    /**
+     * Stav aplikace a konfigurace světa
+     */
+    const state = {
+      activeIndex: 0,
+      view: 'menu', // 'menu' | 'seed' | 'options' | 'world' | 'standby'
+      seed: '0042-A',
+      trafficLevel: 1, // 0: OFF, 1: MED, 2: HIGH
+      npcEnabled: true,
+      audioEnabled: true,
+      scanlinesEnabled: true,
+      noiseEnabled: true,
+      pulseWave: 0
+    };
+
+    const TRAFFIC_MODES = [
+      { label: 'OFF', count: 0 },
+      { label: 'MED', count: 7 },
+      { label: 'HIGH', count: 16 }
+    ];
+
+    // Jednoduchý Web Audio syntezátor pro retro pípnutí a glitch
+    let audioCtx = null;
+    function playBlip(freq = 520, duration = 0.05, type = 'square') {
+      if (!state.audioEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {
+        // Ignorovat omezení přehrávání v prohlížeči
+      }
+    }
+
+    // DOM reference
+    const items = Array.from(document.querySelectorAll('#menu-list .menu-row'));
+    const mainMenu = document.getElementById('main-menu');
+    const panelSeed = document.getElementById('panel-seed');
+    const panelOptions = document.getElementById('panel-options');
+    const panelDialog = document.getElementById('panel-dialog');
+    const worldHud = document.getElementById('world-hud');
+    const radarCanvas = document.getElementById('radar-canvas');
+    const rCtx = radarCanvas.getContext('2d');
+    const crtScreen = document.getElementById('crt-screen');
+    const phosphorMask = document.getElementById('phosphor-mask');
+    const fxCanvas = document.getElementById('fx');
+    const worldCanvas = document.getElementById('world-canvas');
+    const tvJumpSlice = document.getElementById('tv-jump-slice');
+    const powerLed = document.getElementById('power-led');
+
+    const DIALOG_LINES = [
+      'Signal drift detected across sector grid. Traffic lanes and living NPC nodes remain synchronized with active seed.',
+      'Phosphor decay nominal. Segment jumps are non-destructive; entity coordinates persist across re-sync.',
+      'Press SCAN PULSE to sweep nearby NPC clusters and refresh telemetry lock.'
+    ];
+    let dialogIndex = 0;
+
+    function syncLabels() {
+      document.getElementById('seed-badge').textContent = `SEED: #${state.seed}`;
+      document.getElementById('row-seed-val').textContent = state.seed;
+      document.getElementById('hud-seed').textContent = state.seed;
+      document.getElementById('row-traffic-val').textContent = TRAFFIC_MODES[state.trafficLevel].label;
+      document.getElementById('row-npc-val').textContent = state.npcEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-audio-val').textContent = state.audioEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-scan-val').textContent = state.scanlinesEnabled ? 'ON' : 'OFF';
+      document.getElementById('opt-noise-val').textContent = state.noiseEnabled ? 'ON' : 'OFF';
+      document.getElementById('menu-status-tag').textContent = state.view === 'world' ? 'LIVE' : 'READY';
+      phosphorMask.style.opacity = state.scanlinesEnabled ? '1' : '0';
+      fxCanvas.style.opacity = state.noiseEnabled ? '1' : '0';
+    }
+
+    function setView(nextView) {
+      state.view = nextView;
+      mainMenu.classList.toggle('hidden', nextView !== 'menu');
+      panelSeed.classList.toggle('hidden', nextView !== 'seed');
+      panelOptions.classList.toggle('hidden', nextView !== 'options');
+      panelDialog.classList.toggle('hidden', nextView !== 'dialog');
+      worldHud.classList.toggle('hidden', nextView !== 'world');
+      crtScreen.classList.toggle('powered-off', nextView === 'standby');
+      syncLabels();
+    }
+
+    function triggerGlitch(el) {
+      if (!el) return;
+      el.classList.remove('glitch-burst');
+      void el.offsetWidth;
+      el.classList.add('glitch-burst');
+    }
+
+    function setActive(index) {
+      state.activeIndex = (index + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('active', i === state.activeIndex));
+      triggerGlitch(items[state.activeIndex]);
+      playBlip(440 + state.activeIndex * 45, 0.04, 'square');
+    }
+
+    function executeMenuAction(action) {
+      playBlip(760, 0.09, 'sawtooth');
+      if (action === 'start') {
+        state.pulseWave = 1;
+        setView('world');
+        rebuildEntities();
+      } else if (action === 'seed') {
+        document.getElementById('seed-input').value = state.seed;
+        setView('seed');
+      } else if (action === 'traffic') {
+        state.trafficLevel = (state.trafficLevel + 1) % TRAFFIC_MODES.length;
+        syncLabels();
+        rebuildEntities();
+      } else if (action === 'npc') {
+        state.npcEnabled = !state.npcEnabled;
+        syncLabels();
+        rebuildEntities();
+      } else if (action === 'options') {
+        setView('options');
+      } else if (action === 'exit') {
+        setView('standby');
+      }
+    }
+
+    items.forEach((el, idx) => {
+      el.addEventListener('mouseenter', () => {
+        if (state.view === 'menu') setActive(idx);
+      });
+      el.addEventListener('click', () => {
+        setActive(idx);
+        executeMenuAction(el.dataset.action);
+      });
+    });
+
+    // Podmenu Seed
+    document.getElementById('btn-random-seed').addEventListener('click', () => {
+      const chars = 'ABCDEF0123456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      code += '-' + (Math.random() > 0.5 ? 'A' : 'X');
+      document.getElementById('seed-input').value = code;
+      playBlip(620, 0.05);
+    });
+
+    document.getElementById('btn-apply-seed').addEventListener('click', () => {
+      const val = document.getElementById('seed-input').value.trim().toUpperCase();
+      state.seed = val || '0042-A';
+      state.pulseWave = 1;
+      rebuildEntities();
+      setView('menu');
+      playBlip(880, 0.08);
+    });
+
+    // Podmenu Options
+    document.getElementById('btn-toggle-audio').addEventListener('click', () => {
+      state.audioEnabled = !state.audioEnabled;
+      syncLabels();
+      playBlip(520, 0.05);
+    });
+    document.getElementById('btn-toggle-scanlines').addEventListener('click', () => {
+      state.scanlinesEnabled = !state.scanlinesEnabled;
+      syncLabels();
+    });
+    document.getElementById('btn-toggle-noise').addEventListener('click', () => {
+      state.noiseEnabled = !state.noiseEnabled;
+      syncLabels();
+    });
+    document.getElementById('hud-dialog').addEventListener('click', () => {
+      setView('dialog');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('btn-open-dialog').addEventListener('click', () => {
+      setView('dialog');
+      playBlip(540, 0.06);
+    });
+    document.getElementById('btn-dialog-next').addEventListener('click', () => {
+      dialogIndex = (dialogIndex + 1) % DIALOG_LINES.length;
+      document.getElementById('dialog-text').textContent = DIALOG_LINES[dialogIndex];
+      playBlip(660, 0.05);
+    });
+    document.getElementById('hud-menu').addEventListener('click', () => {
+      setView('menu');
+      playBlip(330, 0.06);
+    });
+
+    // Zapnutí/vypnutí přes LED
+    powerLed.addEventListener('click', () => {
+      if (state.view === 'standby') {
+        setView('menu');
+        playBlip(660, 0.1);
+      } else {
+        setView('standby');
+        playBlip(140, 0.18, 'sawtooth');
+      }
+    });
+
+    // Klávesnice
+    window.addEventListener('keydown', (e) => {
+      if (state.view === 'standby') {
+        setView('menu');
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setView('menu');
+        return;
+      }
+      if ((e.key === 'd' || e.key === 'D') && (state.view === 'menu' || state.view === 'world')) {
+        e.preventDefault();
+        setView('dialog');
+        playBlip(540, 0.06);
+        return;
+      }
+      if (state.view === 'menu') {
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          setActive(state.activeIndex + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          setActive(state.activeIndex - 1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          executeMenuAction(items[state.activeIndex].dataset.action);
+        }
+      }
+    });
+
+    // Dotyková gesta (swipe nahoru/dolů v menu)
+    let touchStartY = 0;
+    crtScreen.addEventListener('touchstart', (e) => {
+      if (e.touches.length) touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    crtScreen.addEventListener('touchend', (e) => {
+      if (state.view !== 'menu' || !e.changedTouches.length) return;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dy) > 36) {
+        setActive(state.activeIndex + (dy > 0 ? 1 : -1));
+      }
+    }, { passive: true });
+
+    /**
+     * Živý svět pod menu: mřížka, doprava (TRAFFIC) a NPC entity (LIVING NPC)
+     */
+    const wCtx = worldCanvas.getContext('2d');
+    let vehicles = [];
+    let npcs = [];
+    let gridOffset = 0;
+
+    function seededRand(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return () => {
+        h ^= h << 13;
+        h ^= h >>> 17;
+        h ^= h << 5;
+        return ((h >>> 0) % 10000) / 10000;
+      };
+    }
+
+    function rebuildEntities() {
+      const rand = seededRand(state.seed);
+      const vehCount = TRAFFIC_MODES[state.trafficLevel].count;
+      vehicles = Array.from({ length: vehCount }, (_, i) => ({
+        horizontal: i % 2 === 0,
+        pos: rand(),
+        lane: 0.18 + rand() * 0.64,
+        speed: (0.04 + rand() * 0.08) * (rand() > 0.5 ? 1 : -1)
+      }));
+
+      const npcCount = state.npcEnabled ? 9 : 0;
+      npcs = Array.from({ length: npcCount }, () => ({
+        x: 0.1 + rand() * 0.8,
+        y: 0.1 + rand() * 0.8,
+        vx: (rand() - 0.5) * 0.05,
+        vy: (rand() - 0.5) * 0.05,
+        phase: rand() * Math.PI * 2
+      }));
+
+      document.getElementById('hud-stats').textContent =
+        `VEH: ${vehicles.length} | NPC: ${npcs.length}`;
+    }
+
+    function resizeCanvases() {
+      const rect = crtScreen.getBoundingClientRect();
+      const w = Math.max(200, Math.round(rect.width));
+      const h = Math.max(150, Math.round(rect.height));
+
+      // Skutečná pixelizace: vykreslování v nízkém rozlišení (pixel scale 3x)
+      const pixelScale = 3;
+      worldCanvas.width = Math.max(120, Math.round(w / pixelScale));
+      worldCanvas.height = Math.max(90, Math.round(h / pixelScale));
+      wCtx.imageSmoothingEnabled = false;
+
+      fxCanvas.width = Math.max(120, Math.round(w / pixelScale));
+      fxCanvas.height = Math.max(90, Math.round(h / pixelScale));
+      fCtx.imageSmoothingEnabled = false;
+    }
+
+    /**
+     * Bresenhamův / aliased "thug line" (hrubá schodovitá čára bez anti-aliasingu)
+     */
+    function drawAliasedThugLine(ctx, x0, y0, x1, y1, thickness = 2, color = 'rgba(56, 255, 104, 0.72)') {
+      x0 = Math.round(x0);
+      y0 = Math.round(y0);
+      x1 = Math.round(x1);
+      y1 = Math.round(y1);
+      const dx = Math.abs(x1 - x0);
+      const dy = Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1;
+      const sy = y0 < y1 ? 1 : -1;
+      let err = dx - dy;
+      const half = Math.floor(thickness / 2);
+
+      ctx.fillStyle = color;
+      let steps = 0;
+      while (steps++ < 2000) {
+        ctx.fillRect(x0 - half, y0 - half, thickness, thickness);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 > -dy) {
+          err -= dy;
+          x0 += sx;
+        }
+        if (e2 < dx) {
+          err += dx;
+          y0 += sy;
+        }
+      }
+    }
+
+    // Náhodné problikávající "hot/dead" pixely
+    // Náhodné problikávající pixely bez dlouhé statiky (okamžitá rotace pozice i TTL)
+    const blinkPixels = Array.from({ length: 18 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: 1,
+      ttl: 1 + Math.floor(Math.random() * 2),
+      tone: Math.random() > 0.6 ? 215 : 165
+    }));
+
+    let tvSegmentJumpTimer = 0;
+
+    function triggerTvSegmentJump() {
+      const h = crtScreen.clientHeight || 400;
+      const sliceH = Math.max(12, Math.round(h * (0.04 + Math.random() * 0.14)));
+      const topY = Math.round(Math.random() * Math.max(1, h - sliceH));
+      const shiftX = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.round(Math.random() * 34));
+
+      tvJumpSlice.style.top = `${topY}px`;
+      tvJumpSlice.style.height = `${sliceH}px`;
+      tvJumpSlice.style.transform = `translate3d(${shiftX}px, 0, 0)`;
+      tvJumpSlice.style.opacity = '1';
+
+      crtScreen.style.transform = `perspective(900px) translate3d(${Math.round(shiftX * 0.25)}px, ${Math.random() > 0.5 ? 3 : -3}px, 0)`;
+      playBlip(190 + Math.random() * 260, 0.03, 'sawtooth');
+
+      setTimeout(() => {
+        tvJumpSlice.style.opacity = '0';
+        crtScreen.style.transform = 'none';
+      }, 65 + Math.random() * 75);
+    }
+
+    function renderWorld(dt, ts) {
+      const w = worldCanvas.width;
+      const h = worldCanvas.height;
+      wCtx.clearRect(0, 0, w, h);
+
+      // Pixel-snapped retro mřížka (16px v nízkém rozlišení)
+      const step = 16;
+      gridOffset = (gridOffset + dt * 8) % step;
+      const gx = Math.round(gridOffset);
+      const gy = Math.round(gridOffset * 0.75);
+
+      wCtx.fillStyle = 'rgba(154, 164, 158, 0.16)';
+      for (let x = gx; x < w; x += step) {
+        wCtx.fillRect(x, 0, 1, h);
+      }
+      for (let y = gy; y < h; y += step) {
+        wCtx.fillRect(0, y, w, 1);
+      }
+
+      // Aliased "thug lines" spojující sousední NPC / uzly
+      for (let i = 0; i < npcs.length - 1; i++) {
+        const a = npcs[i];
+        const b = npcs[i + 1];
+        if ((i + Math.floor(ts / 450)) % 3 === 0) {
+          drawAliasedThugLine(
+            wCtx,
+            a.x * w,
+            a.y * h,
+            b.x * w,
+            b.y * h,
+            2,
+            'rgba(165, 173, 168, 0.34)'
+          );
+        }
+      }
+
+      // Doprava (zarovnaná na celé pixely)
+      for (const v of vehicles) {
+        v.pos = (v.pos + v.speed * dt + 1) % 1;
+        const vx = Math.round(v.pos * w);
+        const vy = Math.round(v.lane * h);
+        wCtx.fillStyle = 'rgba(195, 202, 197, 0.78)';
+        if (v.horizontal) {
+          wCtx.fillRect(vx, vy, 7, 2);
+          drawAliasedThugLine(wCtx, vx, vy + 1, vx - 6, vy + 1, 1, 'rgba(150, 158, 153, 0.35)');
+        } else {
+          wCtx.fillRect(vx, vy, 2, 7);
+          drawAliasedThugLine(wCtx, vx + 1, vy, vx + 1, vy - 6, 1, 'rgba(150, 158, 153, 0.35)');
+        }
+      }
+
+      // Živé NPC entity (ostré pixelové sprite bloky)
+      for (const n of npcs) {
+        n.phase += dt * 4;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        if (n.x < 0.05 || n.x > 0.95) n.vx *= -1;
+        if (n.y < 0.05 || n.y > 0.95) n.vy *= -1;
+
+        const px = Math.round(n.x * w);
+        const py = Math.round(n.y * h);
+        const pad = 3 + Math.round(Math.sin(n.phase));
+
+        wCtx.fillStyle = 'rgba(210, 216, 212, 0.88)';
+        wCtx.fillRect(px - 1, py - 1, 3, 3);
+        drawAliasedThugLine(wCtx, px - pad, py - pad, px + pad, py - pad, 1, 'rgba(154, 164, 158, 0.45)');
+        drawAliasedThugLine(wCtx, px + pad, py - pad, px + pad, py + pad, 1, 'rgba(154, 164, 158, 0.45)');
+        drawAliasedThugLine(wCtx, px + pad, py + pad, px - pad, py + pad, 1, 'rgba(154, 164, 158, 0.45)');
+        drawAliasedThugLine(wCtx, px - pad, py + pad, px - pad, py - pad, 1, 'rgba(154, 164, 158, 0.45)');
+      }
+      for (let y = gy; y < h; y += step) {
+        wCtx.fillRect(0, y, w, 1);
+      }
+
+      // Aliased "thug lines" spojující sousední NPC / uzly
+      for (let i = 0; i < npcs.length - 1; i++) {
+        const a = npcs[i];
+        const b = npcs[i + 1];
+        if ((i + Math.floor(ts / 450)) % 3 === 0) {
+          drawAliasedThugLine(
+            wCtx,
+            a.x * w,
+            a.y * h,
+            b.x * w,
+            b.y * h,
+            2,
+            'rgba(56, 255, 104, 0.34)'
+          );
+        }
+      }
+
+      // Doprava (zarovnaná na celé pixely)
+      for (const v of vehicles) {
+        v.pos = (v.pos + v.speed * dt + 1) % 1;
+        const vx = Math.round(v.pos * w);
+        const vy = Math.round(v.lane * h);
+        wCtx.fillStyle = 'rgba(56, 255, 104, 0.82)';
+        if (v.horizontal) {
+          wCtx.fillRect(vx, vy, 7, 2);
+          drawAliasedThugLine(wCtx, vx, vy + 1, vx - 6, vy + 1, 1, 'rgba(56, 255, 104, 0.35)');
+        } else {
+          wCtx.fillRect(vx, vy, 2, 7);
+          drawAliasedThugLine(wCtx, vx + 1, vy, vx + 1, vy - 6, 1, 'rgba(56, 255, 104, 0.35)');
+        }
+      }
+
+      // Živé NPC entity (ostré pixelové sprite bloky)
+      for (const n of npcs) {
+        n.phase += dt * 4;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        if (n.x < 0.05 || n.x > 0.95) n.vx *= -1;
+        if (n.y < 0.05 || n.y > 0.95) n.vy *= -1;
+
+        const px = Math.round(n.x * w);
+        const py = Math.round(n.y * h);
+        const pad = 3 + Math.round(Math.sin(n.phase));
+
+        wCtx.fillStyle = 'rgba(180, 255, 195, 0.92)';
+        wCtx.fillRect(px - 1, py - 1, 3, 3);
+        drawAliasedThugLine(wCtx, px - pad, py - pad, px + pad, py - pad, 1, 'rgba(56, 255, 104, 0.45)');
+        drawAliasedThugLine(wCtx, px + pad, py - pad, px + pad, py + pad, 1, 'rgba(56, 255, 104, 0.45)');
+        drawAliasedThugLine(wCtx, px + pad, py + pad, px - pad, py + pad, 1, 'rgba(56, 255, 104, 0.45)');
+        drawAliasedThugLine(wCtx, px - pad, py + pad, px - pad, py - pad, 1, 'rgba(56, 255, 104, 0.45)');
+      }
+
+      // Pixel-stepped scan pulse vlna (aliased)
+      if (state.pulseWave > 0) {
+        state.pulseWave += dt * 1.4;
+        const radius = Math.round(state.pulseWave * Math.max(w, h) * 0.65);
+        const alpha = Math.max(0, 1 - (state.pulseWave - 1) * 0.7);
+        const cx = Math.round(w / 2);
+        const cy = Math.round(h / 2);
+        const segs = 32;
+        for (let s = 0; s < segs; s++) {
+          const a0 = (s / segs) * Math.PI * 2;
+          const a1 = ((s + 1) / segs) * Math.PI * 2;
+          drawAliasedThugLine(
+            wCtx,
+            cx + Math.cos(a0) * radius,
+            cy + Math.sin(a0) * radius,
+            cx + Math.cos(a1) * radius,
+            cy + Math.sin(a1) * radius,
+            1,
+            `rgba(56, 255, 104, ${alpha * 0.65})`
+          );
+        }
+        if (alpha <= 0) state.pulseWave = 0;
+      }
+
+      // Aktualizace mini-radaru v HUD
+      if (state.view === 'world') {
+        const rw = radarCanvas.width;
+        const rh = radarCanvas.height;
+        rCtx.clearRect(0, 0, rw, rh);
+        rCtx.fillStyle = 'rgba(132, 214, 152, 0.16)';
+        rCtx.fillRect(Math.round(rw / 2), 0, 1, rh);
+        rCtx.fillRect(0, Math.round(rh / 2), rw, 1);
+
+        rCtx.fillStyle = 'rgba(195, 202, 197, 0.75)';
+        for (const v of vehicles) {
+          rCtx.fillRect(Math.round(v.pos * rw), Math.round(v.lane * rh), 2, 2);
+        }
+        rCtx.fillStyle = 'rgba(136, 232, 160, 0.95)';
+        for (const n of npcs) {
+          rCtx.fillRect(Math.round(n.x * rw), Math.round(n.y * rh), 2, 2);
+        }
+
+        const firstNpc = npcs[0];
+        const cx = firstNpc ? Math.round(firstNpc.x * 99) : 0;
+        const cy = firstNpc ? Math.round(firstNpc.y * 99) : 0;
+        document.getElementById('hud-coords').textContent = `X:${String(cx).padStart(2, '0')} Y:${String(cy).padStart(2, '0')}`;
+
+        const syncPct = Math.max(62, Math.min(99, 76 + npcs.length * 2 + (state.pulseWave > 0 ? 10 : 0)));
+        document.getElementById('hud-sync-val').textContent = `${syncPct}%`;
+        document.getElementById('hud-sync-bar').style.width = `${syncPct}%`;
+      }
+    }
+
+    /**
+     * CRT šum, tracking pruhy, náhodné probliky pixelů a prachové částice
+     */
+    const fCtx = fxCanvas.getContext('2d');
+    const dustParticles = Array.from({ length: 14 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0005,
+      vy: -0.0002 - Math.random() * 0.0004,
+      size: 1,
+      alpha: 0.05 + Math.random() * 0.1
+    }));
+
+    let lastNoise = 0;
+    let lastFrame = performance.now();
+    let trackingBand = null;
+
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastFrame) / 1000);
+      lastFrame = ts;
+
+      if (state.view !== 'standby') {
+        renderWorld(dt, ts);
+
+        tvSegmentJumpTimer -= dt;
+        if (tvSegmentJumpTimer <= 0) {
+          tvSegmentJumpTimer = 2.4 + Math.random() * 4.8;
+          if (Math.random() < 0.65) {
+            triggerTvSegmentJump();
+          }
+        }
+      }
+
+      if (state.noiseEnabled && state.view !== 'standby' && ts - lastNoise > 85) {
+        lastNoise = ts;
+        const w = fxCanvas.width;
+        const h = fxCanvas.height;
+        fCtx.clearRect(0, 0, w, h);
+        // Žádný pixel nezůstane dlouho statický: každý tik se buď přemístí, nebo dožije
+        for (const bp of blinkPixels) {
+          bp.ttl -= 1;
+          if (bp.ttl <= 0 || Math.random() < 0.6) {
+            bp.x = Math.random();
+            bp.y = Math.random();
+            bp.size = 1;
+            bp.ttl = 1 + Math.floor(Math.random() * 2);
+            bp.tone = Math.random() > 0.65 ? 210 : 155;
+          }
+          const jx = (Math.random() > 0.5 ? 1 : -1) * (Math.random() < 0.3 ? 1 : 0);
+          const jy = (Math.random() > 0.5 ? 1 : -1) * (Math.random() < 0.3 ? 1 : 0);
+          const px = (Math.floor(bp.x * w) + jx + w) % w;
+          const py = (Math.floor(bp.y * h) + jy + h) % h;
+          const isNeonHint = Math.random() < 0.16;
+          fCtx.fillStyle = isNeonHint
+            ? 'rgba(110, 235, 145, 0.34)'
+            : `rgba(${bp.tone}, ${bp.tone}, ${bp.tone}, 0.36)`;
+          fCtx.fillRect(px, py, bp.size, bp.size);
+        }
+
+        for (const p of dustParticles) {
+          p.x = (p.x + p.vx + (Math.random() - 0.5) * 0.02 + 1) % 1;
+          p.y = (p.y + p.vy + (Math.random() - 0.5) * 0.02 + 1) % 1;
+          const shade = 155 + Math.floor(Math.random() * 55);
+          fCtx.fillStyle = `rgba(${shade}, ${shade}, ${shade}, ${p.alpha})`;
+          fCtx.fillRect(Math.floor(p.x * w), Math.floor(p.y * h), p.size, p.size);
+        }
+
+        if (Math.random() < 0.22) {
+          const lines = 1;
+          for (let l = 0; l < lines; l++) {
+            const ly = Math.floor(Math.random() * h);
+            const lx = Math.floor(Math.random() * w * 0.45);
+            const len = Math.floor(w * (0.16 + Math.random() * 0.45));
+            drawAliasedThugLine(
+              fCtx,
+              lx,
+              ly,
+              lx + len,
+              ly + (Math.random() > 0.8 ? (Math.random() > 0.5 ? 1 : -1) : 0),
+              1,
+              'rgba(154, 164, 158, 0.18)'
+            );
+          }
+        }
+
+        if (!trackingBand && Math.random() < 0.02) {
+          trackingBand = {
+            y: Math.floor(Math.random() * h),
+            height: 2 + Math.floor(Math.random() * 5),
+            life: 4 + Math.floor(Math.random() * 5)
+          };
+        }
+
+        if (trackingBand) {
+          fCtx.fillStyle = 'rgba(180, 188, 183, 0.08)';
+          fCtx.fillRect(0, trackingBand.y, w, trackingBand.height);
+          fCtx.fillStyle = 'rgba(154, 164, 158, 0.22)';
+          fCtx.fillRect(0, trackingBand.y + trackingBand.height - 1, w, 1);
+          trackingBand.y += 2;
+          trackingBand.life -= 1;
+          if (trackingBand.life <= 0 || trackingBand.y > h) {
+            trackingBand = null;
+          }
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    setInterval(() => {
+      if (state.view === 'menu' && Math.random() < 0.3) {
+        triggerGlitch(items[state.activeIndex]);
+      }
+    }, 2600);
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    syncLabels();
+    rebuildEntities();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

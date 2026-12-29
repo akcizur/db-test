@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullscreen IPTV Přehrávač</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            margin: 0;
+            overflow: hidden; /* Zamezí posouvání stránky */
+            color: white;
+        }
+
+        /* Přehrávač přes celé okno */
+        .player-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            /* Výchozí stav: Vejde se celé (Fit) */
+            object-fit: contain; 
+            transition: object-fit 0.2s;
+        }
+
+        /* Stav Fill: Vyplní celé okno, ořeže okraje */
+        video.fill-mode {
+            object-fit: cover;
+        }
+
+        /* --- Společné styly pro tlačítka --- */
+        .control-btn {
+            border-radius: 50%;
+            background-color: rgba(40, 40, 40, 0.7);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background-color 0.2s;
+            outline: none;
+            backdrop-filter: blur(5px);
+        }
+
+        .control-btn:hover {
+            background-color: rgba(80, 80, 80, 0.9);
+            transform: scale(1.1);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Aktivní stav pro Fill mód */
+        .control-btn.active {
+            background-color: #e53935; 
+        }
+
+        .control-btn svg {
+            fill: #ffffff;
+        }
+
+        /* --- STŘEDNÍ OVLÁDÁNÍ (Zpět, Play/Pause, Další) --- */
+        .controls-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .controls-center .control-btn {
+            width: 90px;
+            height: 90px;
+        }
+
+        .controls-center .control-btn svg {
+            width: 45px;
+            height: 45px;
+        }
+
+        /* --- SPODNÍ OVLÁDÁNÍ --- */
+        .controls-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            z-index: 10;
+        }
+
+        .controls-bottom .control-btn {
+            width: 55px;
+            height: 55px;
+        }
+
+        .controls-bottom .control-btn svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        /* Info o kanálu */
+        .channel-info {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Responzivita pro menší okna */
+        @media (max-width: 768px) {
+            .controls-center { gap: 15px; }
+            .controls-center .control-btn { width: 70px; height: 70px; }
+            .controls-center .control-btn svg { width: 35px; height: 35px; }
+            .controls-bottom { gap: 10px; padding: 15px; }
+            .controls-bottom .control-btn { width: 45px; height: 45px; }
+            .controls-bottom .control-btn svg { width: 20px; height: 20px; }
+            .channel-info { top: 15px; left: 15px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-wrapper" id="playerWrapper">
+        <video id="videoPlayer" autoplay muted playsinline></video>
+        
+        <div class="channel-info" id="channelName">Načítání...</div>
+
+        <!-- STŘEDNÍ OVLÁDÁNÍ: Zpět, Play/Pause, Další -->
+        <div class="controls-center">
+            <button class="control-btn" id="btn-prev" title="Předchozí / Zpět">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+
+            <button class="control-btn" id="btn-play-pause" title="Přehrát / Pauza">
+                <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+
+            <button class="control-btn" id="btn-next" title="Další kanál">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+        </div>
+
+        <!-- SPODNÍ OVLÁDÁNÍ -->
+        <div class="controls-bottom">
+            <button class="control-btn" id="btn-volume" title="Ztlumit / Zapnout zvuk">
+                <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+
+            <!-- Tlačítko Fill / Fit -->
+            <button class="control-btn" id="btn-fill" title="Vyplnit okno (odstranit černé pruhy)">
+                <svg viewBox="0 0 24 24"><path d="M17 15h2V7c0-1.1-.9-2-2-2H9v2h8v8zM7 17V9H5v8c0 1.1.9 2 2 2h8v-2H7z"/></svg>
+            </button>
+
+            <button class="control-btn" id="btn-fullscreen" title="Celá obrazovka (F11)">
+                <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+
+            <button class="control-btn" id="btn-settings" title="Nastavení">
+                <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const streams = [
+            { name: "ČT1", logo: "", url: "http://88.212.15.47/live/test_ct1_25p/playlist.m3u8" },
+            { name: "ČT2", logo: "", url: "http://88.212.15.50/live/test_ct2_25p/playlist.m3u8" },
+            { name: "Prima", logo: "", url: "http://88.212.15.50/live/prima_avc_25p/playlist.m3u8" }
+        ];
+
+        const video = document.getElementById('videoPlayer');
+        const playerWrapper = document.getElementById('playerWrapper');
+        const channelName = document.getElementById('channelName');
+        
+        const btnPlayPause = document.getElementById('btn-play-pause');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        
+        const btnFill = document.getElementById('btn-fill');
+        let currentIndex = 0;
+
+        // Načtení kanálu
+        function loadChannel(index) {
+            if (index < 0) index = streams.length - 1;
+            if (index >= streams.length) index = 0;
+            
+            currentIndex = index;
+            const stream = streams[currentIndex];
+            
+            channelName.textContent = stream.name;
+            video.src = stream.url;
+            video.load();
+            video.play().catch(e => console.log("Autoplay zablokován:", e));
+        }
+
+        // Aktualizace ikony Play/Pause
+        function updatePlayPauseIcon() {
+            if (video.paused) {
+                iconPlay.style.display = 'block';
+                iconPause.style.display = 'none';
+            } else {
+                iconPlay.style.display = 'none';
+                iconPause.style.display = 'block';
+            }
+        }
+
+        video.addEventListener('play', updatePlayPauseIcon);
+        video.addEventListener('pause', updatePlayPauseIcon);
+
+        // Ovládání
+        document.getElementById('btn-prev').addEventListener('click', () => loadChannel(currentIndex - 1));
+        document.getElementById('btn-next').addEventListener('click', () => loadChannel(currentIndex + 1));
+        
+        btnPlayPause.addEventListener('click', () => {
+            if (video.paused) video.play();
+            else video.pause();
+        });
+
+        document.getElementById('btn-volume').addEventListener('click', () => { 
+            video.muted = !video.muted; 
+        });
+        
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                if (playerWrapper.requestFullscreen) playerWrapper.requestFullscreen();
+                else if (playerWrapper.webkitRequestFullscreen) playerWrapper.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        });
+
+        document.getElementById('btn-settings').addEventListener('click', () => {
+            alert("Menu nastavení...");
+        });
+
+        // Logika pro Fill / Fit (Ořez černých pruhů)
+        btnFill.addEventListener('click', () => {
+            video.classList.toggle('fill-mode');
+            btnFill.classList.toggle('active');
+        });
+
+        // Dvojklik kamkoliv na video spustí fullscreen
+        playerWrapper.addEventListener('dblclick', () => {
+            if (!document.fullscreenElement) {
+                if (playerWrapper.requestFullscreen) playerWrapper.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        });
+
+        // Inicializace
+        loadChannel(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Marvie OS - Bottom Sheet</title>
+    
+    <meta name="theme-color" content="#12161a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #0f1316;
+            --bg-sidebar: #161c21;
+            --bg-main: #1e262b;
+            --bg-card: #29343a;
+            --bg-window: #202b30;
+            --bg-window-header: #1a2327;
+            --bg-hover: #34434a;
+            
+            --primary: #2dd494;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffc048;
+            --accent-blue: #1e90ff;
+            
+            --text-main: #ffffff;
+            --text-muted: #8a9ba6;
+            --border-color: rgba(255, 255, 255, 0.08);
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-window: 0 15px 35px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base); color: var(--text-main);
+            height: 100vh; overflow: hidden; display: flex; user-select: none;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4a5b63; border-radius: 10px; }
+
+        .app-layout { display: flex; width: 100%; height: 100%; position: relative; overflow: hidden; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px; background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex; flex-direction: column; padding: 24px 16px;
+            flex-shrink: 0; z-index: 10;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; margin-bottom: 40px; padding-left: 8px; }
+        .logo-area i { color: var(--primary); font-size: 24px; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+            border-radius: var(--radius-md); color: var(--text-muted);
+            font-size: 15px; font-weight: 500; cursor: pointer; transition: 0.2s;
+            border: none; background: transparent; width: 100%; text-align: left;
+        }
+        .nav-item:hover { background-color: var(--bg-main); color: var(--text-main); }
+        .nav-item.active { background-color: var(--primary); color: #fff; }
+        .nav-item i { width: 20px; text-align: center; font-size: 16px; }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; display: flex; flex-direction: column; background-color: var(--bg-main); min-width: 0; position: relative; }
+
+        .top-bar { padding: 24px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .search-container { display: flex; align-items: center; background-color: var(--bg-card); border-radius: var(--radius-lg); padding: 12px 20px; width: 100%; max-width: 400px; }
+        .search-container i { color: var(--text-muted); margin-right: 12px; }
+        .search-container input { background: transparent; border: none; color: var(--text-main); font-size: 15px; width: 100%; outline: none; }
+
+        .content-scroll { flex: 1; overflow-y: auto; padding: 32px; }
+        .category-title { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+
+        /* GRID */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card {
+            background-color: var(--bg-card); border-radius: var(--radius-lg); padding: 24px;
+            cursor: pointer; transition: 0.2s; border: 2px solid transparent;
+            position: relative; display: flex; flex-direction: column;
+        }
+        .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .card-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+        .card-desc { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+        .tag { background: rgba(45, 212, 148, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+        /* TREE */
+        .tree-container { background: var(--bg-card); border-radius: var(--radius-lg); padding: 16px 8px; border: 1px solid var(--border-color); }
+        .tree-item { display: flex; align-items: center; padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer; transition: 0.2s; color: var(--text-main); font-weight: 500; }
+        .tree-item:hover { background: var(--bg-hover); }
+        .tree-toggle { width: 24px; height: 24px; display: flex; justify-content: center; align-items: center; margin-right: 8px; color: var(--text-muted); transition: transform 0.2s; cursor: pointer; }
+        .tree-toggle.expanded { transform: rotate(90deg); }
+        .tree-toggle.hidden { visibility: hidden; }
+        .tree-icon { margin-right: 12px; color: var(--accent-yellow); font-size: 16px; }
+        .tree-children { display: none; padding-left: 24px; border-left: 1px dashed #4a5b63; margin-left: 20px; }
+        .tree-children.open { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* =========================================
+           OVERLAY & BOTTOM SHEET
+           ========================================= */
+        .sheet-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.7);
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 150;
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        }
+        .sheet-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .bottom-sheet {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(180deg, var(--bg-window-header) 0%, var(--bg-window) 100%);
+            border-radius: 28px 28px 0 0;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+            z-index: 160;
+            max-height: 90vh;
+            display: flex; flex-direction: column;
+            box-shadow: 0 -20px 60px rgba(0,0,0,0.6);
+            border: 1px solid var(--border-color); border-bottom: none;
+            will-change: transform;
+        }
+        .bottom-sheet.active { transform: translateY(0); }
+        .bottom-sheet.dragging { transition: none; }
+
+        /* Drag handle */
+        .sheet-drag-area {
+            padding: 12px 0 8px; display: flex; justify-content: center;
+            cursor: grab; flex-shrink: 0;
+            touch-action: none; /* Zamezí scrollu při tažení madla */
+        }
+        .sheet-drag-area:active { cursor: grabbing; }
+        .sheet-handle {
+            width: 44px; height: 5px; background: #4a5b63; border-radius: 3px;
+            transition: 0.2s;
+        }
+        .bottom-sheet.dragging .sheet-handle { background: var(--primary); width: 60px; }
+
+        /* Header */
+        .sheet-header {
+            padding: 4px 24px 20px;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 16px; border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        .sheet-header-left { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 0; }
+        .sheet-icon {
+            width: 46px; height: 46px;
+            background: rgba(45, 212, 148, 0.15); color: var(--primary);
+            border-radius: 14px; display: flex; justify-content: center; align-items: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .sheet-title-wrap { min-width: 0; flex: 1; }
+        .sheet-title { font-size: 19px; font-weight: 700; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sheet-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .sheet-meta .meta-dot { width: 3px; height: 3px; background: var(--text-muted); border-radius: 50%; }
+        
+        .sheet-close {
+            width: 38px; height: 38px; background: var(--bg-main); border: none;
+            border-radius: 12px; color: var(--text-muted); cursor: pointer;
+            flex-shrink: 0; transition: 0.2s; display: flex; justify-content: center; align-items: center;
+        }
+        .sheet-close:hover { background: var(--accent-red); color: white; }
+
+        /* Body */
+        .sheet-body {
+            padding: 20px 24px; overflow-y: auto; flex: 1;
+            font-size: 15px; line-height: 1.7; color: #d1d8dc;
+            overscroll-behavior: contain;
+            animation: sheetContentFade 0.3s ease;
+        }
+        @keyframes sheetContentFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Breadcrumbs */
+        .breadcrumb {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            font-size: 12px; color: var(--text-muted); margin-bottom: 16px;
+            padding: 8px 12px; background: var(--bg-base); border-radius: 10px;
+        }
+        .breadcrumb .crumb { color: var(--primary); cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .breadcrumb .crumb:hover { text-decoration: underline; }
+        .breadcrumb i { font-size: 9px; opacity: 0.5; }
+
+        /* Tag row v panelu */
+        .panel-tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .panel-tag { background: var(--bg-base); color: var(--text-muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid var(--border-color); }
+
+        /* Prompt editor style */
+        .prompt-editor {
+            background: var(--bg-base); border-radius: var(--radius-md);
+            border: 1px solid var(--border-color); overflow: hidden;
+        }
+        .prompt-editor-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 16px; background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px; color: var(--text-muted); font-weight: 600;
+        }
+        .prompt-editor-header i { color: var(--primary); margin-right: 6px; }
+        .code-block {
+            padding: 16px; font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 13px; line-height: 1.6; color: #a8e6cf; white-space: pre-wrap;
+            word-break: break-word; max-height: 300px; overflow-y: auto;
+        }
+
+        /* Text content */
+        .note-content { font-size: 15px; line-height: 1.8; color: #d1d8dc; margin-bottom: 20px; }
+
+        /* Sub-notes section */
+        .subnotes-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+        .section-title {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 600; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;
+        }
+        .section-title i { color: var(--accent-yellow); }
+        .count-badge {
+            background: var(--primary); color: #fff; font-size: 11px;
+            padding: 2px 8px; border-radius: 10px; font-weight: 700;
+        }
+        .subnote-card {
+            display: flex; align-items: center; gap: 14px; padding: 14px;
+            background: var(--bg-card); border-radius: var(--radius-md);
+            margin-bottom: 10px; cursor: pointer; transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .subnote-card:hover { border-color: var(--primary); background: var(--bg-hover); transform: translateX(4px); }
+        .subnote-icon {
+            width: 38px; height: 38px; background: rgba(45, 212, 148, 0.1);
+            color: var(--primary); border-radius: 10px;
+            display: flex; justify-content: center; align-items: center; flex-shrink: 0;
+        }
+        .subnote-info { flex: 1; min-width: 0; }
+        .subnote-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+        .subnote-desc { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .subnote-arrow { color: var(--text-muted); font-size: 12px; }
+
+        /* Bookmark card */
+        .bookmark-card {
+            background: var(--bg-card); border-radius: var(--radius-md);
+            padding: 16px; display: flex; gap: 14px; align-items: flex-start;
+        }
+        .bookmark-favicon {
+            width: 42px; height: 42px; background: var(--accent-blue);
+            border-radius: 10px; display: flex; justify-content: center; align-items: center;
+            color: #fff; font-size: 18px; flex-shrink: 0;
+        }
+        .bookmark-url-text { font-size: 13px; color: var(--accent-blue); word-break: break-all; margin-top: 4px; }
+
+        /* Document card */
+        .doc-card {
+            background: var(--bg-card); border-radius: var(--radius-md);
+            padding: 20px; display: flex; gap: 16px; align-items: center;
+            margin-bottom: 16px;
+        }
+        .doc-icon {
+            width: 56px; height: 56px; background: var(--accent-red);
+            border-radius: 14px; display: flex; justify-content: center; align-items: center;
+            color: #fff; font-size: 24px; flex-shrink: 0;
+        }
+        .doc-info { flex: 1; }
+        .doc-name { font-weight: 600; margin-bottom: 4px; }
+        .doc-size { font-size: 12px; color: var(--text-muted); }
+
+        /* Table preview */
+        .table-preview {
+            background: var(--bg-base); border-radius: var(--radius-md);
+            overflow: hidden; border: 1px solid var(--border-color);
+        }
+        .table-preview pre { padding: 16px; font-family: monospace; font-size: 12px; color: var(--primary); white-space: pre; overflow-x: auto; }
+
+        /* Gallery preview */
+        .gallery-preview {
+            border-radius: var(--radius-md); overflow: hidden;
+            width: 100%; aspect-ratio: 1/1; background: var(--bg-base);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .gallery-preview svg { width: 100%; height: 100%; }
+
+        /* Footer (sticky) */
+        .sheet-footer {
+            padding: 16px 24px 24px; border-top: 1px solid var(--border-color);
+            display: flex; gap: 10px; background: var(--bg-window);
+            flex-shrink: 0;
+            padding-bottom: max(24px, env(safe-area-inset-bottom));
+        }
+        .sheet-btn {
+            flex: 1; padding: 15px 16px; border: none; border-radius: var(--radius-md);
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            transition: 0.2s;
+        }
+        .sheet-btn:active { transform: scale(0.97); }
+        .sheet-btn-primary { background: var(--primary); color: #fff; }
+        .sheet-btn-primary:hover { background: #24b87e; }
+        .sheet-btn-secondary { background: var(--bg-main); color: var(--text-main); flex: 0 0 auto; padding: 15px 20px; }
+        .sheet-btn-secondary:hover { background: var(--bg-hover); }
+        .sheet-btn.copied { background: #1c8f5c; }
+
+        /* WINDOW MANAGER */
+        #window-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 100; }
+        .floating-window {
+            position: absolute; background-color: var(--bg-window); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-window); display: flex; flex-direction: column;
+            min-width: 320px; max-width: 90vw; pointer-events: auto; overflow: hidden;
+            animation: windowOpen 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes windowOpen { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .window-header {
+            background-color: var(--bg-window-header); padding: 16px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: grab; border-bottom: 1px solid var(--border-color);
+        }
+        .window-header:active { cursor: grabbing; }
+        .window-title { font-weight: 600; font-size: 15px; pointer-events: none; }
+        
+        .window-controls { display: flex; gap: 8px; }
+        .win-btn {
+            background: var(--bg-main); border: none; color: var(--text-muted);
+            width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; transition: 0.2s; font-size: 12px;
+        }
+        .win-btn:hover { color: var(--text-main); background: #3a4b53; }
+        .win-btn.close:hover { background: var(--accent-red); color: white; }
+        .win-btn.minimize:hover { background: var(--accent-yellow); color: #000; }
+
+        .window-content { padding: 24px; overflow-y: auto; max-height: 70vh; font-size: 14px; line-height: 1.6; color: #d1d8dc; }
+        .window-content pre { background: var(--bg-base); padding: 16px; border-radius: var(--radius-sm); overflow-x: auto; font-family: monospace; color: var(--primary); }
+
+        /* TASKBAR */
+        .taskbar {
+            position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: rgba(26, 35, 39, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            padding: 10px 16px; border-radius: 24px; display: flex; gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+            z-index: 200; transition: 0.3s;
+        }
+        .taskbar:empty { display: none; }
+        .taskbar-item {
+            width: 44px; height: 44px; background: var(--bg-card); border-radius: 12px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; color: var(--text-main); font-size: 18px; transition: 0.2s; position: relative;
+        }
+        .taskbar-item:hover { transform: translateY(-4px); background: var(--bg-hover); }
+        .taskbar-item::after { content: ''; position: absolute; bottom: -6px; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 24px 8px; }
+            .logo-area span, .nav-item span { display: none; }
+            .logo-area, .nav-item { justify-content: center; padding: 16px 0; }
+            .top-bar { padding: 16px; }
+            .content-scroll { padding: 16px; }
+            .floating-window { min-width: 90vw; top: 10vh !important; left: 5vw !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Marvie OS</span>
+            </div>
+            <div class="nav-menu" id="sidebar-menu"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Hledat napříč hierarchií...">
+                </div>
+            </div>
+            <div class="content-scroll">
+                <h1 class="category-title" id="current-category-title">Vše</h1>
+                <div id="content-area"></div>
+            </div>
+        </main>
+
+        <!-- OVERLAY & BOTTOM SHEET -->
+        <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
+        <div class="bottom-sheet" id="bottom-sheet">
+            <div class="sheet-drag-area" id="sheet-drag-area">
+                <div class="sheet-handle"></div>
+            </div>
+            <div class="sheet-header">
+                <div class="sheet-header-left">
+                    <div class="sheet-icon" id="sheet-icon"><i class="fa-solid fa-file"></i></div>
+                    <div class="sheet-title-wrap">
+                        <div class="sheet-title" id="sheet-title">Název</div>
+                        <div class="sheet-meta" id="sheet-meta"></div>
+                    </div>
+                </div>
+                <button class="sheet-close" onclick="closeSheet()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sheet-body" id="sheet-body"></div>
+            <div class="sheet-footer" id="sheet-footer"></div>
+        </div>
+
+        <div id="window-layer"></div>
+        <div class="taskbar" id="taskbar"></div>
+    </div>
+
+    <script>
+        // --- 1. DATABÁZE ---
+        const categories = [
+            { id: 'all', name: 'Vše', icon: 'fa-border-all' },
+            { id: 'prompty', name: 'Prompty', icon: 'fa-terminal' },
+            { id: 'poznamky', name: 'Poznámky', icon: 'fa-pen-to-square' },
+            { id: 'dokumenty', name: 'Dokumenty', icon: 'fa-file-lines' },
+            { id: 'tabulky', name: 'Tabulky', icon: 'fa-table' },
+            { id: 'bookmarks', name: 'Bookmarks', icon: 'fa-bookmark' },
+            { id: 'skills', name: 'Skills', icon: 'fa-bolt' },
+            { id: 'galerie', name: 'Galerie', icon: 'fa-image' }
+        ];
+
+        const iconMap = {
+            prompty: 'fa-terminal',
+            poznamky: 'fa-pen-to-square',
+            dokumenty: 'fa-file-lines',
+            tabulky: 'fa-table',
+            bookmarks: 'fa-bookmark',
+            skills: 'fa-bolt',
+            galerie: 'fa-image'
+        };
+
+        const generateSVG = (id) => {
+            const colors = [['#ff4757', '#ffa502'], ['#2ed573', '#1e90ff']];
+            const c = colors[id % colors.length];
+            return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c[0]}"/><stop offset="100%" stop-color="${c[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g${id})"/><circle cx="50" cy="50" r="20" fill="rgba(255,255,255,0.2)"/></svg>`;
+        };
+
+        const db = [
+            { id: 1, cat: 'prompty', title: 'SEO Článek', desc: 'Napiš poutavý článek optimalizovaný pro vyhledávače...', tags: ['marketing', 'text'], content: 'Napiš poutavý článek optimalizovaný pro vyhledávače na téma [TÉMA].\n\nStruktura:\n1. Úvod (zaujmi čtenáře)\n2. H2 nadpisy s hlavními body\n3. Závěr s Call to Action\n\nPoužij klíčová slova: [KLÍČOVÁ SLOVA].' },
+            { id: 2, cat: 'prompty', title: 'Python Refactoring', desc: 'Zrefaktoruj kód podle PEP8...', tags: ['kod', 'python'], content: 'Zde je můj kód: [KÓD].\n\nZrefaktoruj ho tak, aby dodržoval PEP8, byl efektivnější a přidej komentáře vysvětlující složitější logiku.' },
+            
+            { id: 10, cat: 'poznamky', parentId: null, title: 'Projekt Marvie', desc: 'Hlavní rozcestník pro vývoj aplikace.', tags: ['projekt', 'vyvoj'], content: 'Zde jsou shromážděny všechny poznámky k vývoji aplikace Marvie.\n\nAplikace je postavena na Vanilla JS s využitím PWA. Cílem je vytvořit modulární, rychlý a offline-first nástroj pro správu znalostí.' },
+            { id: 11, cat: 'poznamky', parentId: 10, title: 'Design Systém', desc: 'Barvy, typografie a komponenty.', tags: ['design', 'ui'], content: 'Primární barva: #2dd494 (zelená).\nPozadí: #12161a (tmavá).\nFont: Inter.\n\nVšechny komponenty mají radius 12-16px.' },
+            { id: 12, cat: 'poznamky', parentId: 11, title: 'Tlačítka', desc: 'Pravidla pro tlačítka.', tags: ['ui'], content: 'Zaoblení 12px, primární barva, bílý text, hover efekt se ztmavením.' },
+            { id: 13, cat: 'poznamky', parentId: 10, title: 'Nápady na funkce', desc: 'Seznam vylepšení.', tags: ['napady'], content: '1. AI chatbot\n2. Offline režim\n3. Export do PDF\n4. Sdílení' },
+            { id: 15, cat: 'poznamky', parentId: null, title: 'Osobní deník', desc: 'Můj deník.', tags: ['osobni'], content: 'Dnes byl produktivní den. Dokončil jsem hlavní část aplikace.' },
+
+            { id: 3, cat: 'dokumenty', title: 'Smlouva.pdf', desc: 'PDF dokument • 2.4 MB', tags: ['pravo', 'firma'], content: 'PDF dokument Smlouva o dílo. Velikost 2.4 MB. Podepsáno dne 15. 3. 2024.' },
+            { id: 4, cat: 'tabulky', title: 'Finance', desc: 'Přehled výdajů Q1', tags: ['finance'], content: 'Měsíc,Příjmy,Výdaje\nLeden,50000,30000\nÚnor,55000,32000\nBřezen,60000,35000' },
+            { id: 5, cat: 'bookmarks', title: 'GitHub', desc: 'Vývojářská platforma.', tags: ['dev'], url: 'https://github.com', content: 'https://github.com' },
+            { id: 6, cat: 'skills', title: 'JavaScript', desc: 'ES6+, DOM, Async/Await', tags: ['frontend', 'dev'], content: 'Vanilla JS (ES6+), DOM manipulace, Async/Await, Fetch API, OOP, moduly.' },
+            { id: 7, cat: 'galerie', title: 'Abstrakce', desc: 'Obrázek', tags: ['art'], content: generateSVG(1) },
+            { id: 8, cat: 'galerie', title: 'Krajina', desc: 'Obrázek', tags: ['art'], content: generateSVG(2) }
+        ];
+
+        // --- 2. STAV ---
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let activeWindows = {};
+        let windowCount = 0;
+        let topZIndex = 100;
+        let expandedNotes = new Set();
+        let currentSheetItemId = null;
+
+        // --- 3. INICIALIZACE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSidebar();
+            renderContent();
+            initSheetDrag();
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderContent();
+            });
+        });
+
+        // --- 4. SIDEBAR ---
+        function renderSidebar() {
+            document.getElementById('sidebar-menu').innerHTML = categories.map(cat => `
+                <button class="nav-item ${cat.id === currentCategory ? 'active' : ''}" onclick="changeCategory('${cat.id}', '${cat.name}')">
+                    <i class="fa-solid ${cat.icon}"></i><span>${cat.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function changeCategory(id, name) {
+            currentCategory = id;
+            document.getElementById('current-category-title').innerText = name;
+            renderSidebar();
+            renderContent();
+            closeSheet();
+        }
+
+        // --- 5. RENDEROVÁNÍ OBSAHU ---
+        function renderContent() {
+            const area = document.getElementById('content-area');
+            
+            let filtered = db.filter(item => {
+                const matchCat = currentCategory === 'all' || item.cat === currentCategory;
+                const matchSearch = item.title.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                area.innerHTML = `<p style="color:var(--text-muted)">Nic nenalezeno.</p>`;
+                return;
+            }
+
+            if (currentCategory === 'poznamky') {
+                const allNotes = db.filter(i => i.cat === 'poznamky');
+                if (searchQuery) {
+                    const matchedIds = new Set(filtered.map(i => i.id));
+                    const parentsToAdd = new Set();
+                    filtered.forEach(match => {
+                        let current = match;
+                        while (current.parentId) {
+                            parentsToAdd.add(current.parentId);
+                            current = allNotes.find(n => n.id === current.parentId);
+                        }
+                    });
+                    parentsToAdd.forEach(id => {
+                        if (!matchedIds.has(id)) filtered.push(allNotes.find(n => n.id === id));
+                    });
+                    filtered.forEach(f => expandedNotes.add(f.id));
+                }
+
+                area.innerHTML = `<div class="tree-container" id="notes-tree"></div>`;
+                const treeContainer = document.getElementById('notes-tree');
+                const rootNotes = filtered.filter(note => !note.parentId || !filtered.some(n => n.id === note.parentId));
+                rootNotes.forEach(root => treeContainer.appendChild(buildTreeDOM(root, allNotes)));
+                return;
+            }
+
+            area.innerHTML = `<div class="grid-container">
+                ${filtered.map(item => `
+                    <div class="card" onclick="openSheet(${item.id})">
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-desc">${item.desc}</div>
+                        <div class="tags">${item.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+                    </div>
+                `).join('')}
+            </div>`;
+        }
+
+        // --- 6. STROM ---
+        function buildTreeDOM(note, allNotes) {
+            const hasChildren = allNotes.some(n => n.parentId === note.id);
+            const isExpanded = expandedNotes.has(note.id);
+            
+            const wrapper = document.createElement('div');
+            const itemRow = document.createElement('div');
+            itemRow.className = 'tree-item';
+            itemRow.onclick = () => openSheet(note.id);
+            
+            const toggle = document.createElement('div');
+            toggle.className = `tree-toggle ${hasChildren ? '' : 'hidden'} ${isExpanded ? 'expanded' : ''}`;
+            toggle.innerHTML = `<i class="fa-solid fa-chevron-right"></i>`;
+            toggle.onclick = (e) => {
+                e.stopPropagation();
+                toggleTree(note.id);
+            };
+            
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-file-lines tree-icon';
+            const title = document.createElement('span');
+            title.innerText = note.title;
+
+            itemRow.appendChild(toggle);
+            itemRow.appendChild(icon);
+            itemRow.appendChild(title);
+            wrapper.appendChild(itemRow);
+
+            if (hasChildren) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = `tree-children ${isExpanded ? 'open' : ''}`;
+                allNotes.filter(n => n.parentId === note.id).forEach(child => {
+                    childrenContainer.appendChild(buildTreeDOM(child, allNotes));
+                });
+                wrapper.appendChild(childrenContainer);
+            }
+            return wrapper;
+        }
+
+        function toggleTree(id) {
+            if (expandedNotes.has(id)) expandedNotes.delete(id);
+            else expandedNotes.add(id);
+            renderContent();
+        }
+
+        // --- 7. BOTTOM SHEET LOGIKA ---
+        function openSheet(itemId) {
+            const item = db.find(i => i.id === itemId);
+            if (!item) return;
+            currentSheetItemId = itemId;
+
+            // Breadcrumb pro poznámky
+            let breadcrumbHTML = '';
+            if (item.cat === 'poznamky' && item.parentId) {
+                const path = [];
+                let current = item;
+                while (current.parentId) {
+                    const parent = db.find(i => i.id === current.parentId);
+                    if (parent) {
+                        path.unshift(`<span class="crumb" onclick="openSheet(${parent.id})">${parent.title}</span>`);
+                        current = parent;
+                    } else break;
+                }
+                if (path.length > 0) {
+                    breadcrumbHTML = `<div class="breadcrumb">${path.join('<i class="fa-solid fa-chevron-right"></i>')}<i class="fa-solid fa-chevron-right"></i><span>${item.title}</span></div>`;
+                }
+            }
+
+            // Header update
+            document.getElementById('sheet-icon').innerHTML = `<i class="fa-solid ${iconMap[item.cat] || 'fa-file'}"></i>`;
+            document.getElementById('sheet-title').innerText = item.title;
+            document.getElementById('sheet-meta').innerHTML = `
+                <span>${categories.find(c => c.id === item.cat)?.name || item.cat}</span>
+                <span class="meta-dot"></span>
+                <span>${item.tags.length} štítků</span>
+            `;
+
+            // Body content per type
+            let bodyHTML = '';
+            let footerHTML = '';
+
+            const tagsHTML = item.tags.length ? `<div class="panel-tag-row">${item.tags.map(t => `<span class="panel-tag">#${t}</span>`).join('')}</div>` : '';
+
+            if (item.cat === 'prompty') {
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="prompt-editor">
+                        <div class="prompt-editor-header">
+                            <span><i class="fa-solid fa-code"></i> PROMPT</span>
+                            <span>${item.content.split('\n').length} řádků</span>
+                        </div>
+                        <div class="code-block">${escapeHTML(item.content)}</div>
+                    </div>
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-secondary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Okno
+                    </button>
+                    <button class="sheet-btn sheet-btn-primary" id="copy-btn" onclick="copyFromDb(${itemId}, event)">
+                        <i class="fa-regular fa-copy"></i> Kopírovat
+                    </button>
+                `;
+            } else if (item.cat === 'poznamky') {
+                const children = db.filter(i => i.parentId === itemId);
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="note-content">${escapeHTML(item.content).replace(/\n/g, '<br>')}</div>
+                    ${children.length ? `
+                        <div class="subnotes-section">
+                            <div class="section-title">
+                                <i class="fa-solid fa-sitemap"></i>
+                                <span>Pod-poznámky</span>
+                                <span class="count-badge">${children.length}</span>
+                            </div>
+                            ${children.map(c => `
+                                <div class="subnote-card" onclick="openSheet(${c.id})">
+                                    <div class="subnote-icon"><i class="fa-solid fa-file-lines"></i></div>
+                                    <div class="subnote-info">
+                                        <div class="subnote-title">${escapeHTML(c.title)}</div>
+                                        <div class="subnote-desc">${escapeHTML(c.desc)}</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right subnote-arrow"></i>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-primary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Otevřít v okně
+                    </button>
+                `;
+            } else if (item.cat === 'bookmarks') {
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="bookmark-card">
+                        <div class="bookmark-favicon"><i class="fa-solid fa-globe"></i></div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-weight:600; margin-bottom:2px;">${escapeHTML(item.title)}</div>
+                            <div class="bookmark-url-text">${escapeHTML(item.url)}</div>
+                        </div>
+                    </div>
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-secondary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i>
+                    </button>
+                    <button class="sheet-btn sheet-btn-primary" onclick="window.open('${item.url}', '_blank')">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Otevřít odkaz
+                    </button>
+                `;
+            } else if (item.cat === 'dokumenty') {
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="doc-card">
+                        <div class="doc-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="doc-info">
+                            <div class="doc-name">${escapeHTML(item.title)}</div>
+                            <div class="doc-size">${escapeHTML(item.desc)}</div>
+                        </div>
+                    </div>
+                    <p style="color:var(--text-muted); font-size:14px;">${escapeHTML(item.content)}</p>
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-primary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Otevřít v okně
+                    </button>
+                `;
+            } else if (item.cat === 'tabulky') {
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="table-preview"><pre>${escapeHTML(item.content)}</pre></div>
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-primary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Otevřít v okně
+                    </button>
+                `;
+            } else if (item.cat === 'galerie') {
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="gallery-preview">${item.content}</div>
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-primary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Otevřít v okně
+                    </button>
+                `;
+            } else {
+                bodyHTML = `
+                    ${breadcrumbHTML}
+                    ${tagsHTML}
+                    <div class="note-content">${escapeHTML(item.content).replace(/\n/g, '<br>')}</div>
+                `;
+                footerHTML = `
+                    <button class="sheet-btn sheet-btn-primary" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Otevřít v okně
+                    </button>
+                `;
+            }
+
+            // Animace obsahu při změně
+            const bodyEl = document.getElementById('sheet-body');
+            bodyEl.style.animation = 'none';
+            bodyEl.innerHTML = bodyHTML;
+            void bodyEl.offsetWidth; // force reflow
+            bodyEl.style.animation = 'sheetContentFade 0.3s ease';
+            bodyEl.scrollTop = 0;
+
+            document.getElementById('sheet-footer').innerHTML = footerHTML;
+
+            // Open
+            document.getElementById('bottom-sheet').classList.add('active');
+            document.getElementById('sheet-overlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSheet() {
+            const sheet = document.getElementById('bottom-sheet');
+            sheet.style.transform = '';
+            sheet.classList.remove('active', 'dragging');
+            document.getElementById('sheet-overlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentSheetItemId = null;
+        }
+
+        function copyFromDb(id, event) {
+            const item = db.find(i => i.id === id);
+            if (!item) return;
+            navigator.clipboard.writeText(item.content).then(() => {
+                const btn = document.getElementById('copy-btn') || event.currentTarget;
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Zkopírováno!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerHTML = original;
+                    btn.classList.remove('copied');
+                }, 1800);
+            });
+        }
+
+        // --- 8. DRAG TO DISMISS ---
+        function initSheetDrag() {
+            const dragArea = document.getElementById('sheet-drag-area');
+            const sheet = document.getElementById('bottom-sheet');
+            let startY = 0;
+            let currentY = 0;
+            let dragging = false;
+
+            dragArea.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                startY = e.clientY;
+                currentY = 0;
+                sheet.classList.add('dragging');
+                dragArea.setPointerCapture(e.pointerId);
+            });
+
+            dragArea.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                currentY = Math.max(0, e.clientY - startY);
+                sheet.style.transform = `translateY(${currentY}px)`;
+            });
+
+            dragArea.addEventListener('pointerup', (e) => {
+                if (!dragging) return;
+                dragging = false;
+                sheet.classList.remove('dragging');
+                if (currentY > 120) {
+                    closeSheet();
+                } else {
+                    sheet.style.transform = '';
+                }
+                currentY = 0;
+            });
+        }
+
+        // --- 9. PLOVOUCÍ OKNA ---
+        function openFloatingWindow(itemId) {
+            if (activeWindows[itemId]) {
+                restoreWindow(itemId);
+                return;
+            }
+
+            const item = db.find(i => i.id === itemId);
+            const windowLayer = document.getElementById('window-layer');
+            
+            const offset = (windowCount % 5) * 30;
+            const startX = 100 + offset;
+            const startY = 100 + offset;
+            windowCount++;
+            topZIndex++;
+
+            const win = document.createElement('div');
+            win.className = 'floating-window';
+            win.id = `window-${itemId}`;
+            win.style.top = `${startY}px`;
+            win.style.left = `${startX}px`;
+            win.style.zIndex = topZIndex;
+            
+            if(window.innerWidth < 768) {
+                win.style.top = `10vh`;
+                win.style.left = `5vw`;
+            }
+
+            let contentHTML = `<div>${escapeHTML(item.content).replace(/\n/g, '<br>')}</div>`;
+            if (item.cat === 'bookmarks') {
+                contentHTML = `<p>${escapeHTML(item.desc)}</p><a href="${item.url}" target="_blank" class="sheet-btn sheet-btn-primary" style="text-decoration:none; margin-top:16px;">Otevřít odkaz</a>`;
+            } else if (item.cat === 'galerie') {
+                contentHTML = `<div style="border-radius:12px; overflow:hidden; width:100%; aspect-ratio:1/1;">${item.content}</div>`;
+            }
+
+            win.innerHTML = `
+                <div class="window-header" onmousedown="startDrag(event, this)">
+                    <span class="window-title">${escapeHTML(item.title)}</span>
+                    <div class="window-controls">
+                        <button class="win-btn minimize" onclick="minimizeWindow(${itemId}, event)"><i class="fa-solid fa-minus"></i></button>
+                        <button class="win-btn close" onclick="closeWindow(${itemId}, event)"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="window-content">${contentHTML}</div>
+            `;
+
+            win.addEventListener('mousedown', () => bringToFront(win));
+            windowLayer.appendChild(win);
+            activeWindows[itemId] = win;
+        }
+
+        function closeWindow(id, event) {
+            if (event) event.stopPropagation();
+            const win = activeWindows[id];
+            if (win) {
+                win.style.animation = 'windowOpen 0.15s reverse';
+                setTimeout(() => {
+                    win.remove();
+                    delete activeWindows[id];
+                    removeTaskbarItem(id);
+                }, 150);
+            }
+        }
+
+        function minimizeWindow(id, event) {
+            if (event) event.stopPropagation();
+            const win = activeWindows[id];
+            if (win) {
+                win.style.display = 'none';
+                addTaskbarItem(id, win.querySelector('.window-title').innerText);
+            }
+        }
+
+        function restoreWindow(id) {
+            const win = activeWindows[id];
+            if (win) {
+                win.style.display = 'flex';
+                bringToFront(win);
+                removeTaskbarItem(id);
+            }
+        }
+
+        function bringToFront(winElement) {
+            topZIndex++;
+            winElement.style.zIndex = topZIndex;
+        }
+
+        // --- 10. TASKBAR ---
+        function addTaskbarItem(id, title) {
+            const taskbar = document.getElementById('taskbar');
+            if (document.getElementById(`task-${id}`)) return;
+            const item = document.createElement('div');
+            item.className = 'taskbar-item';
+            item.id = `task-${id}`;
+            item.title = title;
+            item.innerHTML = `<i class="fa-solid fa-window-maximize"></i>`;
+            item.onclick = () => restoreWindow(id);
+            taskbar.appendChild(item);
+        }
+
+        function removeTaskbarItem(id) {
+            const item = document.getElementById(`task-${id}`);
+            if (item) item.remove();
+        }
+
+        // --- 11. DRAG & DROP OKEN ---
+        let dragState = { isDragging: false, startX: 0, startY: 0, winX: 0, winY: 0, window: null };
+
+        function startDrag(e, headerElement) {
+            if (e.target.closest('.win-btn')) return;
+            const win = headerElement.closest('.floating-window');
+            bringToFront(win);
+            
+            dragState.window = win;
+            dragState.isDragging = true;
+            
+            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            
+            dragState.startX = clientX;
+            dragState.startY = clientY;
+            
+            const rect = win.getBoundingClientRect();
+            dragState.winX = rect.left;
+            dragState.winY = rect.top;
+
+            win.style.left = `${rect.left}px`;
+            win.style.top = `${rect.top}px`;
+            win.style.margin = '0';
+            
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchmove', onDrag, { passive: false });
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!dragState.isDragging) return;
+            if (e.type === 'touchmove') e.preventDefault();
+
+            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+
+            const dx = clientX - dragState.startX;
+            const dy = clientY - dragState.startY;
+
+            dragState.window.style.left = `${dragState.winX + dx}px`;
+            dragState.window.style.top = `${dragState.winY + dy}px`;
+        }
+
+        function stopDrag() {
+            dragState.isDragging = false;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchmove', onDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        // --- 12. POMOCNÉ ---
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+    </script>
+</body>
+</html>

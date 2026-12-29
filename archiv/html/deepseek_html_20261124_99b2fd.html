@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Marvie OS - Bottom Sheet & Windows</title>
+    
+    <meta name="theme-color" content="#12161a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #0f1316;
+            --bg-sidebar: #161c21;
+            --bg-main: #1e262b;
+            --bg-card: #29343a;
+            --bg-window: #202b30;
+            --bg-window-header: #1a2327;
+            --bg-hover: #34434a;
+            
+            --primary: #2dd494;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffc048;
+            --accent-blue: #1e90ff;
+            
+            --text-main: #ffffff;
+            --text-muted: #8a9ba6;
+            --border-color: rgba(255, 255, 255, 0.08);
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-window: 0 15px 35px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base); color: var(--text-main);
+            height: 100vh; overflow: hidden; display: flex; user-select: none;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4a5b63; border-radius: 10px; }
+
+        .app-layout { display: flex; width: 100%; height: 100%; position: relative; overflow: hidden; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px; background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex; flex-direction: column; padding: 24px 16px;
+            flex-shrink: 0; z-index: 10;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; margin-bottom: 40px; padding-left: 8px; }
+        .logo-area i { color: var(--primary); font-size: 24px; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+            border-radius: var(--radius-md); color: var(--text-muted);
+            font-size: 15px; font-weight: 500; cursor: pointer; transition: 0.2s;
+            border: none; background: transparent; width: 100%; text-align: left;
+        }
+        .nav-item:hover { background-color: var(--bg-main); color: var(--text-main); }
+        .nav-item.active { background-color: var(--primary); color: #fff; }
+        .nav-item i { width: 20px; text-align: center; font-size: 16px; }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; display: flex; flex-direction: column; background-color: var(--bg-main); min-width: 0; position: relative; }
+
+        .top-bar { padding: 24px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .search-container { display: flex; align-items: center; background-color: var(--bg-card); border-radius: var(--radius-lg); padding: 12px 20px; width: 100%; max-width: 400px; }
+        .search-container i { color: var(--text-muted); margin-right: 12px; }
+        .search-container input { background: transparent; border: none; color: var(--text-main); font-size: 15px; width: 100%; outline: none; }
+
+        .content-scroll { flex: 1; overflow-y: auto; padding: 32px; }
+        .category-title { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+
+        /* GRID PRO VŠE OSTATNÍ */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card {
+            background-color: var(--bg-card); border-radius: var(--radius-lg); padding: 24px;
+            cursor: pointer; transition: 0.2s; border: 2px solid transparent;
+            position: relative; display: flex; flex-direction: column;
+        }
+        .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .card-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+        .card-desc { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+        .tag { background: rgba(45, 212, 148, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+        /* SPECIÁLNÍ STYL PRO STROM POZNÁMEK */
+        .tree-container { background: var(--bg-card); border-radius: var(--radius-lg); padding: 16px 8px; border: 1px solid var(--border-color); }
+        .tree-item { display: flex; align-items: center; padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer; transition: 0.2s; color: var(--text-main); font-weight: 500; }
+        .tree-item:hover { background: var(--bg-hover); }
+        .tree-toggle { width: 24px; height: 24px; display: flex; justify-content: center; align-items: center; margin-right: 8px; color: var(--text-muted); transition: transform 0.2s; cursor: pointer; }
+        .tree-toggle.expanded { transform: rotate(90deg); }
+        .tree-toggle.hidden { visibility: hidden; }
+        .tree-icon { margin-right: 12px; color: var(--accent-yellow); font-size: 16px; }
+        .tree-children { display: none; padding-left: 24px; border-left: 1px dashed #4a5b63; margin-left: 20px; }
+        .tree-children.open { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- BOTTOM SHEET (Vysouvací panel) --- */
+        .sheet-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.6);
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 150;
+            backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+        }
+        .sheet-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .bottom-sheet {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: var(--bg-window); border-radius: 24px 24px 0 0;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 160; max-height: 85vh; display: flex; flex-direction: column;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-bottom: none;
+        }
+        .bottom-sheet.active { transform: translateY(0); }
+        
+        .sheet-handle {
+            width: 40px; height: 4px; background: #4a5b63; border-radius: 2px;
+            margin: 12px auto; flex-shrink: 0; cursor: pointer;
+        }
+        .sheet-header {
+            padding: 0 24px 16px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sheet-title { font-size: 20px; font-weight: 700; }
+        .sheet-content {
+            padding: 24px; overflow-y: auto; flex: 1;
+            font-size: 15px; line-height: 1.6; color: #d1d8dc;
+        }
+
+        /* --- WINDOW MANAGER (Plovoucí okna) --- */
+        #window-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 100; }
+        .floating-window {
+            position: absolute; background-color: var(--bg-window); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-window); display: flex; flex-direction: column;
+            min-width: 320px; max-width: 90vw; pointer-events: auto; overflow: hidden;
+            animation: windowOpen 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes windowOpen { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .window-header {
+            background-color: var(--bg-window-header); padding: 16px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: grab; border-bottom: 1px solid var(--border-color);
+        }
+        .window-header:active { cursor: grabbing; }
+        .window-title { font-weight: 600; font-size: 15px; pointer-events: none; }
+        
+        .window-controls { display: flex; gap: 8px; }
+        .win-btn {
+            background: var(--bg-main); border: none; color: var(--text-muted);
+            width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; transition: 0.2s; font-size: 12px;
+        }
+        .win-btn:hover { color: var(--text-main); background: #3a4b53; }
+        .win-btn.close:hover { background: var(--accent-red); color: white; }
+        .win-btn.minimize:hover { background: var(--accent-yellow); color: #000; }
+
+        .window-content { padding: 24px; overflow-y: auto; max-height: 70vh; font-size: 14px; line-height: 1.6; color: #d1d8dc; }
+        .window-content pre { background: var(--bg-base); padding: 16px; border-radius: var(--radius-sm); overflow-x: auto; font-family: monospace; color: var(--primary); }
+        
+        .win-btn-primary {
+            background: var(--primary); color: white; border: none; padding: 14px; 
+            border-radius: var(--radius-md); width: 100%; font-weight: 600; cursor: pointer;
+            margin-top: 16px; display: flex; justify-content: center; gap: 8px;
+            transition: 0.2s; font-size: 15px;
+        }
+        .win-btn-primary:hover { opacity: 0.9; }
+
+        /* SEZNAM POD-POZNÁMEK */
+        .subnotes-list { margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 16px; }
+        .subnotes-list h4 { font-size: 13px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px; }
+        .subnote-link {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            background: var(--bg-card); border-radius: var(--radius-sm); margin-bottom: 8px;
+            cursor: pointer; transition: 0.2s; border: 1px solid transparent;
+        }
+        .subnote-link:hover { border-color: var(--primary); background: var(--bg-hover); }
+        .subnote-link i { color: var(--accent-yellow); }
+
+        /* TASKBAR */
+        .taskbar {
+            position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: rgba(26, 35, 39, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            padding: 10px 16px; border-radius: 24px; display: flex; gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+            z-index: 200; transition: 0.3s;
+        }
+        .taskbar:empty { display: none; }
+        .taskbar-item {
+            width: 44px; height: 44px; background: var(--bg-card); border-radius: 12px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; color: var(--text-main); font-size: 18px; transition: 0.2s; position: relative;
+        }
+        .taskbar-item:hover { transform: translateY(-4px); background: var(--bg-hover); }
+        .taskbar-item::after { content: ''; position: absolute; bottom: -6px; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 24px 8px; }
+            .logo-area span, .nav-item span { display: none; }
+            .logo-area, .nav-item { justify-content: center; padding: 16px 0; }
+            .top-bar { padding: 16px; }
+            .content-scroll { padding: 16px; }
+            .floating-window { min-width: 90vw; top: 10vh !important; left: 5vw !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Marvie OS</span>
+            </div>
+            <div class="nav-menu" id="sidebar-menu"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Hledat napříč hierarchií...">
+                </div>
+            </div>
+            <div class="content-scroll">
+                <h1 class="category-title" id="current-category-title">Vše</h1>
+                <div id="content-area"></div>
+            </div>
+        </main>
+
+        <!-- OVERLAY A SPODNÍ PANEL -->
+        <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
+        <div class="bottom-sheet" id="bottom-sheet">
+            <div class="sheet-handle" onclick="closeSheet()"></div>
+            <div class="sheet-header">
+                <div class="sheet-title" id="sheet-title">Název</div>
+                <button class="win-btn close" onclick="closeSheet()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sheet-content" id="sheet-content">
+                <!-- Dynamický obsah -->
+            </div>
+        </div>
+
+        <!-- PLOVOUCÍ OKNA A TASKBAR -->
+        <div id="window-layer"></div>
+        <div class="taskbar" id="taskbar"></div>
+    </div>
+
+    <script>
+        // --- 1. DATABÁZE ---
+        const categories = [
+            { id: 'all', name: 'Vše', icon: 'fa-border-all' },
+            { id: 'prompty', name: 'Prompty', icon: 'fa-terminal' },
+            { id: 'poznamky', name: 'Poznámky', icon: 'fa-pen-to-square' },
+            { id: 'dokumenty', name: 'Dokumenty', icon: 'fa-file-lines' },
+            { id: 'tabulky', name: 'Tabulky', icon: 'fa-table' },
+            { id: 'bookmarks', name: 'Bookmarks', icon: 'fa-bookmark' },
+            { id: 'skills', name: 'Skills', icon: 'fa-bolt' },
+            { id: 'galerie', name: 'Galerie', icon: 'fa-image' }
+        ];
+
+        const generateSVG = (id) => {
+            const colors = [['#ff4757', '#ffa502'], ['#2ed573', '#1e90ff']];
+            const c = colors[id % colors.length];
+            return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c[0]}"/><stop offset="100%" stop-color="${c[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g${id})"/><circle cx="50" cy="50" r="20" fill="rgba(255,255,255,0.2)"/></svg>`;
+        };
+
+        const db = [
+            { id: 1, cat: 'prompty', title: 'SEO Článek', desc: 'Napiš poutavý článek optimalizovaný pro vyhledávače...', tags: ['marketing'], content: 'Napiš poutavý článek optimalizovaný pro vyhledávače na téma [TÉMA].' },
+            { id: 2, cat: 'prompty', title: 'Python Refactoring', desc: 'Zrefaktoruj kód podle PEP8...', tags: ['kod'], content: 'Zde je můj kód: [KÓD]. Zrefaktoruj ho.' },
+            
+            // Poznámky s hierarchií
+            { id: 10, cat: 'poznamky', parentId: null, title: 'Projekt Marvie', desc: 'Hlavní rozcestník.', tags: ['projekt'], content: 'Zde jsou shromážděny všechny poznámky k vývoji aplikace Marvie.' },
+            { id: 11, cat: 'poznamky', parentId: 10, title: 'Design Systém', desc: 'Barvy a typografie.', tags: ['design'], content: 'Primární barva: #2dd494.\nPozadí: #12161a.\nFont: Inter.' },
+            { id: 12, cat: 'poznamky', parentId: 11, title: 'Tlačítka', desc: 'Pravidla pro tlačítka.', tags: ['ui'], content: 'Zaoblení 12px, primární barva, bílý text.' },
+            { id: 13, cat: 'poznamky', parentId: 10, title: 'Nápady na funkce', desc: 'Seznam vylepšení.', tags: ['napady'], content: '1. AI chatbot\n2. Offline režim' },
+            { id: 15, cat: 'poznamky', parentId: null, title: 'Osobní deník', desc: 'Můj deník.', tags: ['osobni'], content: 'Dnes byl produktivní den.' },
+
+            { id: 3, cat: 'dokumenty', title: 'Smlouva.pdf', desc: 'PDF dokument', tags: ['pravo'], content: 'Obsah smlouvy...' },
+            { id: 4, cat: 'tabulky', title: 'Finance', desc: 'Přehled výdajů', tags: ['finance'], content: 'Měsíc,Příjmy\nLeden,50000' },
+            { id: 5, cat: 'bookmarks', title: 'GitHub', desc: 'Vývojářská platforma.', tags: ['dev'], url: 'https://github.com', content: 'https://github.com' },
+            { id: 6, cat: 'galerie', title: 'Abstrakce', desc: 'Obrázek', tags: ['art'], content: generateSVG(1) }
+        ];
+
+        // --- 2. STAV ---
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let activeWindows = {};
+        let windowCount = 0;
+        let topZIndex = 100;
+        let expandedNotes = new Set();
+
+        // --- 3. INICIALIZACE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSidebar();
+            renderContent();
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderContent();
+            });
+        });
+
+        // --- 4. RENDER SIDEBARU ---
+        function renderSidebar() {
+            document.getElementById('sidebar-menu').innerHTML = categories.map(cat => `
+                <button class="nav-item ${cat.id === currentCategory ? 'active' : ''}" onclick="changeCategory('${cat.id}', '${cat.name}')">
+                    <i class="fa-solid ${cat.icon}"></i><span>${cat.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function changeCategory(id, name) {
+            currentCategory = id;
+            document.getElementById('current-category-title').innerText = name;
+            renderSidebar();
+            renderContent();
+            closeSheet(); // Zavřít panel při změně kategorie
+        }
+
+        // --- 5. RENDEROVÁNÍ OBSAHU ---
+        function renderContent() {
+            const area = document.getElementById('content-area');
+            
+            let filtered = db.filter(item => {
+                const matchCat = currentCategory === 'all' || item.cat === currentCategory;
+                const matchSearch = item.title.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                area.innerHTML = `<p style="color:var(--text-muted)">Nic nenalezeno.</p>`;
+                return;
+            }
+
+            // Strom pro poznámky
+            if (currentCategory === 'poznamky') {
+                const allNotes = db.filter(i => i.cat === 'poznamky');
+                
+                if (searchQuery) {
+                    const matchedIds = new Set(filtered.map(i => i.id));
+                    const parentsToAdd = new Set();
+                    filtered.forEach(match => {
+                        let current = match;
+                        while (current.parentId) {
+                            parentsToAdd.add(current.parentId);
+                            current = allNotes.find(n => n.id === current.parentId);
+                        }
+                    });
+                    parentsToAdd.forEach(id => {
+                        if (!matchedIds.has(id)) filtered.push(allNotes.find(n => n.id === id));
+                    });
+                    filtered.forEach(f => expandedNotes.add(f.id));
+                }
+
+                area.innerHTML = `<div class="tree-container" id="notes-tree"></div>`;
+                const treeContainer = document.getElementById('notes-tree');
+                const rootNotes = filtered.filter(note => !note.parentId || !filtered.some(n => n.id === note.parentId));
+                
+                rootNotes.forEach(root => {
+                    treeContainer.appendChild(buildTreeDOM(root, allNotes));
+                });
+                return;
+            }
+
+            // Mřížka pro ostatní
+            area.innerHTML = `<div class="grid-container">
+                ${filtered.map(item => `
+                    <div class="card" onclick="openSheet(${item.id})">
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-desc">${item.desc}</div>
+                        <div class="tags">${item.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+                    </div>
+                `).join('')}
+            </div>`;
+        }
+
+        // --- 6. STROM POZNÁMEK ---
+        function buildTreeDOM(note, allNotes) {
+            const hasChildren = allNotes.some(n => n.parentId === note.id);
+            const isExpanded = expandedNotes.has(note.id);
+            
+            const wrapper = document.createElement('div');
+            const itemRow = document.createElement('div');
+            itemRow.className = 'tree-item';
+            itemRow.onclick = () => openSheet(note.id);
+            
+            const toggle = document.createElement('div');
+            toggle.className = `tree-toggle ${hasChildren ? '' : 'hidden'} ${isExpanded ? 'expanded' : ''}`;
+            toggle.innerHTML = `<i class="fa-solid fa-chevron-right"></i>`;
+            toggle.onclick = (e) => {
+                e.stopPropagation();
+                toggleTree(note.id);
+            };
+            
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-file-lines tree-icon';
+            const title = document.createElement('span');
+            title.innerText = note.title;
+
+            itemRow.appendChild(toggle);
+            itemRow.appendChild(icon);
+            itemRow.appendChild(title);
+            wrapper.appendChild(itemRow);
+
+            if (hasChildren) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = `tree-children ${isExpanded ? 'open' : ''}`;
+                const children = allNotes.filter(n => n.parentId === note.id);
+                children.forEach(child => {
+                    childrenContainer.appendChild(buildTreeDOM(child, allNotes));
+                });
+                wrapper.appendChild(childrenContainer);
+            }
+            return wrapper;
+        }
+
+        function toggleTree(id) {
+            if (expandedNotes.has(id)) expandedNotes.delete(id);
+            else expandedNotes.add(id);
+            renderContent();
+        }
+
+        // --- 7. BOTTOM SHEET LOGIKA ---
+        function openSheet(itemId) {
+            const item = db.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('sheet-title').innerText = item.title;
+            
+            // Obsah
+            let contentHTML = '';
+            if (item.cat === 'prompty') {
+                contentHTML = `<div>${item.content}</div>
+                    <button class="win-btn-primary" style="margin-top:16px;" onclick="copyPrompt(event, '${item.content.replace(/'/g, "\\'")}')"><i class="fa-regular fa-copy"></i> Zkopírovat</button>`;
+            } else if (item.cat === 'galerie') {
+                contentHTML = `<div style="border-radius:12px; overflow:hidden; width:100%; max-height:300px; display:flex; justify-content:center; background:var(--bg-card);">${item.content}</div>`;
+            } else if (item.cat === 'bookmarks') {
+                contentHTML = `<p>${item.desc}</p><a href="${item.url}" target="_blank" class="win-btn-primary" style="text-decoration:none;">Otevřít odkaz</a>`;
+            } else {
+                contentHTML = `<div>${item.content.replace(/\n/g, '<br>')}</div>`;
+            }
+
+            // Pod-poznámky
+            const children = db.filter(i => i.parentId === itemId);
+            if (children.length > 0) {
+                contentHTML += `
+                    <div class="subnotes-list">
+                        <h4>Obsahuje pod-poznámky:</h4>
+                        ${children.map(c => `
+                            <div class="subnote-link" onclick="openSheet(${c.id})">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>${c.title}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Tlačítko pro přesun do okna
+            contentHTML += `
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                    <button class="win-btn-primary" style="background:var(--bg-window-header); border: 1px solid var(--primary); color: var(--primary);" onclick="openFloatingWindow(${itemId}); closeSheet();">
+                        <i class="fa-solid fa-window-restore"></i> Otevřít v plovoucím okně
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('sheet-content').innerHTML = contentHTML;
+            document.getElementById('bottom-sheet').classList.add('active');
+            document.getElementById('sheet-overlay').classList.add('active');
+        }
+
+        function closeSheet() {
+            document.getElementById('bottom-sheet').classList.remove('active');
+            document.getElementById('sheet-overlay').classList.remove('active');
+        }
+
+        // --- 8. PLOVOUCÍ OKNA ---
+        function openFloatingWindow(itemId) {
+            if (activeWindows[itemId]) {
+                restoreWindow(itemId);
+                return;
+            }
+
+            const item = db.find(i => i.id === itemId);
+            const windowLayer = document.getElementById('window-layer');
+            
+            const offset = (windowCount % 5) * 30;
+            const startX = 100 + offset;
+            const startY = 100 + offset;
+            windowCount++;
+            topZIndex++;
+
+            const win = document.createElement('div');
+            win.className = 'floating-window';
+            win.id = `window-${itemId}`;
+            win.style.top = `${startY}px`;
+            win.style.left = `${startX}px`;
+            win.style.zIndex = topZIndex;
+            
+            if(window.innerWidth < 768) {
+                win.style.top = `10vh`;
+                win.style.left = `5vw`;
+            }
+
+            // Obsah okna
+            let contentHTML = `<div>${item.content.replace(/\n/g, '<br>')}</div>`;
+            if (item.cat === 'bookmarks') {
+                contentHTML = `<p>${item.desc}</p><a href="${item.url}" target="_blank" class="win-btn-primary" style="text-decoration:none;">Otevřít odkaz</a>`;
+            } else if (item.cat === 'galerie') {
+                contentHTML = `<div style="border-radius:12px; overflow:hidden; width:100%; aspect-ratio:1/1;">${item.content}</div>`;
+            }
+
+            win.innerHTML = `
+                <div class="window-header" onmousedown="startDrag(event, this)">
+                    <span class="window-title">${item.title}</span>
+                    <div class="window-controls">
+                        <button class="win-btn minimize" onclick="minimizeWindow(${itemId}, event)"><i class="fa-solid fa-minus"></i></button>
+                        <button class="win-btn close" onclick="closeWindow(${itemId}, event)"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="window-content">${contentHTML}</div>
+            `;
+
+            win.addEventListener('mousedown', () => bringToFront(win));
+            windowLayer.appendChild(win);
+            activeWindows[itemId] = win;
+        }
+
+        function closeWindow(id, event) {
+            if (event) event.stopPropagation();
+            const win = activeWindows[id];
+            if (win) {
+                win.style.animation = 'windowOpen 0.15s reverse';
+                setTimeout(() => {
+                    win.remove();
+                    delete activeWindows[id];
+                    removeTaskbarItem(id);
+                }, 150);
+            }
+        }
+
+        function minimizeWindow(id, event) {
+            if (event) event.stopPropagation();
+            const win = activeWindows[id];
+            if (win) {
+                win.style.display = 'none';
+                addTaskbarItem(id, win.querySelector('.window-title').innerText);
+            }
+        }
+
+        function restoreWindow(id) {
+            const win = activeWindows[id];
+            if (win) {
+                win.style.display = 'flex';
+                bringToFront(win);
+                removeTaskbarItem(id);
+            }
+        }
+
+        function bringToFront(winElement) {
+            topZIndex++;
+            winElement.style.zIndex = topZIndex;
+        }
+
+        // --- 9. TASKBAR ---
+        function addTaskbarItem(id, title) {
+            const taskbar = document.getElementById('taskbar');
+            if (document.getElementById(`task-${id}`)) return;
+            const item = document.createElement('div');
+            item.className = 'taskbar-item';
+            item.id = `task-${id}`;
+            item.title = title;
+            item.innerHTML = `<i class="fa-solid fa-window-maximize"></i>`;
+            item.onclick = () => restoreWindow(id);
+            taskbar.appendChild(item);
+        }
+
+        function removeTaskbarItem(id) {
+            const item = document.getElementById(`task-${id}`);
+            if (item) item.remove();
+        }
+
+        // --- 10. DRAG & DROP ---
+        let dragState = { isDragging: false, startX: 0, startY: 0, winX: 0, winY: 0, window: null };
+
+        function startDrag(e, headerElement) {
+            if (e.target.closest('.win-btn')) return;
+            const win = headerElement.closest('.floating-window');
+            bringToFront(win);
+            
+            dragState.window = win;
+            dragState.isDragging = true;
+            
+            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            
+            dragState.startX = clientX;
+            dragState.startY = clientY;
+            
+            const rect = win.getBoundingClientRect();
+            dragState.winX = rect.left;
+            dragState.winY = rect.top;
+
+            win.style.left = `${rect.left}px`;
+            win.style.top = `${rect.top}px`;
+            win.style.margin = '0';
+            
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchmove', onDrag, { passive: false });
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!dragState.isDragging) return;
+            if (e.type === 'touchmove') e.preventDefault();
+
+            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+
+            const dx = clientX - dragState.startX;
+            const dy = clientY - dragState.startY;
+
+            dragState.window.style.left = `${dragState.winX + dx}px`;
+            dragState.window.style.top = `${dragState.winY + dy}px`;
+        }
+
+        function stopDrag() {
+            dragState.isDragging = false;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchmove', onDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        // --- 11. KOPÍROVÁNÍ ---
+        function copyPrompt(event, text) {
+            event.stopPropagation();
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.currentTarget;
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Zkopírováno!';
+                setTimeout(() => { btn.innerHTML = originalHTML; }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

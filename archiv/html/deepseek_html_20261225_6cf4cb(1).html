@@ -1,0 +1,2230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090a">
+  <meta name="description" content="INFINITE FINAL — a cinematic study of edge glass, gradient diffusion, 3D typography, motion response and living 35mm grain.">
+  <title>INFINITE FINAL — Cinematic Edge Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #08090a;
+  --bg-soft: #0c0d0f;
+  --fg: #f0f0ed;
+  --muted: #85878a;
+  --muted-2: #55585c;
+  --line: rgba(235, 238, 240, .13);
+  --line-strong: rgba(235, 238, 240, .24);
+  --max: 1320px;
+  --page-gutter: clamp(22px, 5.2vw, 88px);
+  --deck-h: 72px;
+
+  --edge-size: 31vh;
+  --edge-blur-main: 80px;
+  --edge-blur-diffusion: 41px;
+  --edge-energy-top: 0;
+  --edge-energy-bottom: 0;
+  --edge-drift: 0px;
+  --edge-master-opacity: 1;
+
+  --grain-opacity: .028;
+
+  --motion: .58;
+  --edge-depth: .64;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --scroll-vel: 0;
+  --marquee-skew: 0deg;
+
+  --ease: cubic-bezier(.2, .72, .18, 1);
+  font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 40px; background: var(--bg); }
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: clip;
+  background: var(--bg);
+  padding-bottom: calc(var(--deck-h) + 24px);
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 68% 7%, rgba(255,255,255,.055), transparent 34%),
+    radial-gradient(ellipse at 12% 45%, rgba(255,255,255,.025), transparent 32%);
+}
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+button { color: inherit; }
+::selection { color: #08090a; background: #e8e8e4; }
+.skip-link {
+  position: fixed; z-index: 200; left: 16px; top: 12px;
+  padding: 12px 18px; border-radius: 999px;
+  background: #f1f1ed; color: #090a0b;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: translateY(0); }
+.section-wrap { width: min(var(--max), calc(100% - var(--page-gutter) * 2)); margin-inline: auto; }
+
+/* LENIS */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+html.lenis-active { scroll-behavior: auto; scroll-padding-top: 0; }
+
+.eyebrow, .manifesto-label, .hero-footnote, .art-topline, .art-bottomline,
+.hero-side-note, .principle-title span, .preview-head, .preview-top, .preview-bottom span,
+.preview-caption, .spec-index, .spec-key, .site-footer,
+.art-coordinate, .art-caption, .interlude-kicker,
+.marquee__item, .deck-presets .preset, .deck-slider-head, .deck-toggle, .deck-reset {
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.eyebrow { display: flex; align-items: center; gap: 12px; margin: 0; color: #b6b8b8; }
+.eyebrow__line { display: inline-block; width: 28px; height: 1px; background: #c9cbca; opacity: .7; }
+.eyebrow__index { margin-left: 12px; color: var(--muted-2); }
+.title-outline { color: transparent; -webkit-text-stroke: 1px rgba(238, 240, 238, .64); }
+
+.film-grain {
+  position: fixed;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  z-index: 80;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: screen;
+  filter: contrast(1.12) brightness(1.05);
+  will-change: transform;
+  image-rendering: auto;
+}
+
+.edge {
+  position: fixed;
+  inset-inline: 0;
+  height: var(--edge-size);
+  z-index: 55;
+  pointer-events: none;
+  overflow: visible;
+  opacity: var(--edge-master-opacity);
+  transition: opacity .5s var(--ease);
+}
+.edge--top { top: 0; --edge-energy: var(--edge-energy-top); }
+.edge--bottom { bottom: 0; --edge-energy: var(--edge-energy-bottom); }
+
+.edge::before {
+  content: "";
+  position: absolute;
+  inset: -36px -4% -36px;
+  background: rgba(5, 5, 5, .018);
+  -webkit-backdrop-filter: blur(calc(var(--edge-blur-main) + var(--edge-energy) * 64px)) saturate(calc(1.04 + var(--edge-energy) * .10));
+  backdrop-filter: blur(calc(var(--edge-blur-main) + var(--edge-energy) * 64px)) saturate(calc(1.04 + var(--edge-energy) * .10));
+  -webkit-mask-image: linear-gradient(180deg,
+    #000 0%, #000 4%, rgba(0,0,0,.985) 13%, rgba(0,0,0,.95) 27%,
+    rgba(0,0,0,.82) 43%, rgba(0,0,0,.60) 60%, rgba(0,0,0,.35) 74%,
+    rgba(0,0,0,.15) 86%, rgba(0,0,0,.055) 94%, transparent 100%);
+  mask-image: linear-gradient(180deg,
+    #000 0%, #000 4%, rgba(0,0,0,.985) 13%, rgba(0,0,0,.95) 27%,
+    rgba(0,0,0,.82) 43%, rgba(0,0,0,.60) 60%, rgba(0,0,0,.35) 74%,
+    rgba(0,0,0,.15) 86%, rgba(0,0,0,.055) 94%, transparent 100%);
+  transform: translate3d(0, var(--edge-drift, 0px), 0);
+  will-change: transform;
+}
+.edge--bottom::before {
+  -webkit-mask-image: linear-gradient(0deg,
+    #000 0%, #000 4%, rgba(0,0,0,.985) 13%, rgba(0,0,0,.95) 27%,
+    rgba(0,0,0,.82) 43%, rgba(0,0,0,.60) 60%, rgba(0,0,0,.35) 74%,
+    rgba(0,0,0,.15) 86%, rgba(0,0,0,.055) 94%, transparent 100%);
+  mask-image: linear-gradient(0deg,
+    #000 0%, #000 4%, rgba(0,0,0,.985) 13%, rgba(0,0,0,.95) 27%,
+    rgba(0,0,0,.82) 43%, rgba(0,0,0,.60) 60%, rgba(0,0,0,.35) 74%,
+    rgba(0,0,0,.15) 86%, rgba(0,0,0,.055) 94%, transparent 100%);
+}
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: -22px -3% -22px;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.028), transparent 10%, transparent 90%, rgba(255,255,255,.028)),
+    linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.22) 24%, rgba(0,0,0,.10) 52%, transparent 82%);
+  -webkit-backdrop-filter: blur(calc(var(--edge-blur-diffusion) + var(--edge-energy) * 28px));
+  backdrop-filter: blur(calc(var(--edge-blur-diffusion) + var(--edge-energy) * 28px));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 8%, rgba(0,0,0,.92) 28%, rgba(0,0,0,.54) 58%, rgba(0,0,0,.18) 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 8%, rgba(0,0,0,.92) 28%, rgba(0,0,0,.54) 58%, rgba(0,0,0,.18) 84%, transparent 100%);
+  opacity: calc(.68 + var(--edge-energy) * .14);
+  will-change: opacity;
+}
+.edge--bottom::after {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.028), transparent 10%, transparent 90%, rgba(255,255,255,.028)),
+    linear-gradient(0deg, rgba(0,0,0,.42), rgba(0,0,0,.22) 24%, rgba(0,0,0,.10) 52%, transparent 82%);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 8%, rgba(0,0,0,.92) 28%, rgba(0,0,0,.54) 58%, rgba(0,0,0,.18) 84%, transparent 100%);
+  mask-image: linear-gradient(0deg, #000 0%, #000 8%, rgba(0,0,0,.92) 28%, rgba(0,0,0,.54) 58%, rgba(0,0,0,.18) 84%, transparent 100%);
+}
+
+.edge__haze, .edge__mist, .edge__glow, .edge__shine {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.edge__haze {
+  inset: -8% -2%;
+  background: linear-gradient(180deg, rgba(255,255,255,.034), rgba(255,255,255,.012) 34%, transparent 82%);
+  filter: blur(48px);
+  opacity: calc(.46 + var(--edge-energy) * .18);
+}
+.edge--bottom .edge__haze {
+  background: linear-gradient(0deg, rgba(255,255,255,.034), rgba(255,255,255,.012) 34%, transparent 82%);
+}
+.edge__mist {
+  inset: -12% -3%;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.052) 0%, rgba(255,255,255,.018) 30%, transparent 68%),
+    linear-gradient(180deg, rgba(255,255,255,.014), transparent 64%);
+  filter: blur(34px);
+  opacity: calc(.32 + var(--edge-energy) * .18);
+}
+.edge--bottom .edge__mist {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.052) 0%, rgba(255,255,255,.018) 30%, transparent 68%),
+    linear-gradient(0deg, rgba(255,255,255,.014), transparent 64%);
+}
+.edge__glow {
+  width: min(54vw, 760px);
+  height: min(32vw, 460px);
+  border-radius: 999px;
+  background: radial-gradient(circle at center, rgba(255,255,255,.12) 0%, rgba(255,255,255,.045) 34%, rgba(255,255,255,0) 72%);
+  filter: blur(84px);
+  opacity: calc(.25 + var(--edge-energy) * .45);
+}
+.edge--top .edge__glow { top: -54%; left: 6%; }
+.edge--bottom .edge__glow { right: 6%; bottom: -54%; }
+.edge__shine {
+  left: 8%; right: 8%; height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent);
+  filter: blur(1.1px);
+  opacity: calc(.14 + var(--edge-energy) * .32);
+}
+.edge--top .edge__shine { bottom: 17%; }
+.edge--bottom .edge__shine { top: 17%; }
+
+.scroll-progress {
+  position: fixed; z-index: 90; top: 0; right: 0;
+  width: 2px; height: 100vh;
+  background: rgba(255,255,255,.035);
+  pointer-events: none;
+}
+.scroll-progress span {
+  display: block; width: 100%; height: 100%;
+  background: rgba(236,238,238,.6);
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+}
+
+/* ============================================================
+   BOTTOM PARAMETER DECK — fixed narrow bar
+   ============================================================ */
+.control-deck {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 100;
+  background: rgba(8, 9, 10, .74);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+  border-top: 1px solid var(--line-strong);
+  will-change: transform;
+}
+.deck-inner {
+  width: min(var(--max), calc(100% - 24px));
+  margin: 0 auto;
+  height: var(--deck-h);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 8px;
+}
+
+.deck-presets {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.preset {
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: #8c9092;
+  font-size: 8px;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: .2s ease;
+  white-space: nowrap;
+}
+.preset:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+.preset.is-active { border-color: #dedfdb; background: #dedfdb; color: #111213; }
+.preset:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.deck-sliders {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.deck-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.deck-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 8px;
+  letter-spacing: .08em;
+  color: #85898b;
+  line-height: 1;
+  gap: 4px;
+}
+.deck-slider-head output {
+  color: #8c9294;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-toggle-group {
+  display: flex;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.deck-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8px;
+  letter-spacing: .08em;
+  color: #85898b;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s ease;
+  position: relative;
+}
+.deck-toggle:hover { color: #c6c9c7; }
+.deck-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px; height: 1px;
+}
+.deck-toggle-ui {
+  pointer-events: none;
+  position: relative;
+  width: 22px;
+  height: 12px;
+  flex: 0 0 22px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  transition: .2s ease;
+}
+.deck-toggle-ui::after {
+  content: "";
+  position: absolute;
+  width: 8px; height: 8px;
+  left: 2px; top: 1.5px;
+  border-radius: 50%;
+  background: #777c7d;
+  transition: .2s ease;
+}
+.deck-toggle input:checked + .deck-toggle-ui {
+  border-color: #d7d9d5;
+  background: #d7d9d5;
+}
+.deck-toggle input:checked + .deck-toggle-ui::after {
+  left: 11px;
+  background: #111314;
+}
+.deck-toggle input:focus-visible + .deck-toggle-ui {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.deck-reset {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: #8c9293;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+  font-size: 14px;
+  line-height: 1;
+  flex: 0 0 34px;
+}
+.deck-reset:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,.42);
+  background: rgba(255,255,255,.06);
+}
+.deck-reset:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Base range styling (deck uses it) */
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #e0e1dd var(--range-fill, 50%), rgba(255,255,255,.17) var(--range-fill, 50%));
+}
+input[type="range"]::-moz-range-track { height: 2px; background: rgba(255,255,255,.17); }
+input[type="range"]::-moz-range-progress { height: 2px; background: #e0e1dd; }
+input[type="range"]::-webkit-slider-thumb {
+  width: 10px; height: 10px; margin-top: -4px;
+  appearance: none;
+  border: 2px solid #0b0c0d;
+  border-radius: 50%;
+  background: #e4e5e1;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.55);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 8px; height: 8px;
+  border: 2px solid #0b0c0d;
+  border-radius: 50%;
+  background: #e4e5e1;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.55);
+}
+input[type="range"]:focus-visible { outline: 1px solid #eee; outline-offset: 4px; }
+
+/* ============================================================
+   WORDMARK (footer only)
+   ============================================================ */
+.wordmark {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; white-space: nowrap;
+}
+.wordmark__light { color: #777a7b; font-weight: 500; }
+.wordmark__symbol {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  gap: 2px; width: 20px; height: 20px;
+}
+.wordmark__symbol i {
+  display: block; width: 3px; border-radius: 4px; background: #e5e6e3;
+  transform: skewY(-32deg);
+}
+.wordmark__symbol i:nth-child(1) { height: 9px; opacity: .48; }
+.wordmark__symbol i:nth-child(2) { height: 15px; opacity: .76; }
+.wordmark__symbol i:nth-child(3) { height: 20px; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative;
+  min-height: min(880px, 100svh);
+  padding-top: 130px;
+  padding-bottom: 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr);
+  align-items: center;
+  gap: clamp(38px, 7vw, 108px);
+  perspective: 1600px;
+  perspective-origin: 74% 50%;
+}
+.hero-copy { position: relative; z-index: 2; padding-bottom: 32px; }
+.hero h1 {
+  margin: 36px 0 27px;
+  font-size: clamp(70px, 9.2vw, 142px);
+  line-height: .83;
+  letter-spacing: -.105em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.hero-lede { max-width: 470px; margin: 0; color: #999c9d; font-size: clamp(13px, 1.1vw, 15px); line-height: 1.9; }
+.hero-actions { display: flex; align-items: center; gap: 24px; margin-top: 38px; }
+.pill-link {
+  min-height: 46px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 26px;
+  padding: 0 21px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  transition: color .25s ease, background .25s ease, border-color .25s ease, transform .25s ease;
+  will-change: transform;
+}
+.pill-link span { font-size: 16px; line-height: 1; }
+.pill-link--light { background: #eeefeb; color: #111213; border-color: #eeefeb; }
+.pill-link--light:hover { background: #fff; transform: translateY(-2px); }
+.pill-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.text-link { display: inline-flex; align-items: center; gap: 12px; color: #a3a6a6; font-size: 11px; transition: color .2s ease; }
+.text-link span { font-size: 16px; }
+.text-link:hover { color: #fff; }
+.text-link:focus-visible { outline: 1px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.hero-footnote { display: flex; align-items: center; gap: 18px; margin-top: 58px; color: #696d70; font-size: 9px; }
+.footnote-rule { width: 70px; height: 1px; background: var(--line-strong); }
+.hero-cue {
+  margin-top: 30px;
+  width: 1px; height: 46px;
+  background: rgba(255,255,255,.1);
+  position: relative;
+  overflow: hidden;
+}
+.hero-cue span {
+  position: absolute;
+  left: 0; top: -40%;
+  width: 100%; height: 40%;
+  background: linear-gradient(180deg, transparent, #e8e9e5);
+  animation: cueMove 2.4s var(--ease) infinite;
+}
+@keyframes cueMove { 0% { top: -40%; } 100% { top: 100%; } }
+body.is-paused .hero-cue span { animation-play-state: paused; }
+
+.hero-art-wrap {
+  width: min(100%, 520px);
+  margin-left: auto;
+  will-change: transform, opacity;
+}
+.hero-art {
+  position: relative;
+  width: 100%;
+  padding: 14px 0;
+  transform: rotateX(calc(var(--tilt-x) * 0.72 + var(--scroll-vel) * 2deg))
+             rotateY(calc(var(--tilt-y) * 0.72))
+             translateY(calc(var(--scroll-vel) * 6px));
+  will-change: transform;
+}
+.art-topline, .art-bottomline { display: flex; justify-content: space-between; color: #73777a; font-size: 9px; }
+.art-stage {
+  position: relative;
+  aspect-ratio: .94;
+  margin: 13px 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  background: radial-gradient(ellipse at 50% 48%, #242628 0%, #111315 34%, #0a0b0c 72%);
+  isolation: isolate;
+  transform: scale(calc(1 + var(--scroll-vel) * 0.008));
+  will-change: transform;
+}
+.art-stage::before {
+  content: "";
+  position: absolute; inset: 0;
+  opacity: .28;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 47px, rgba(255,255,255,.1) 48px, transparent 49px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(255,255,255,.1) 48px, transparent 49px);
+  -webkit-mask-image: radial-gradient(ellipse, black, transparent 78%);
+  mask-image: radial-gradient(ellipse, black, transparent 78%);
+}
+.art-stage::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.07), transparent 35%, transparent 65%, rgba(0,0,0,.34));
+  pointer-events: none;
+}
+.art-ring {
+  position: absolute;
+  left: 50%; top: 48%;
+  width: 62%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,.16) 80deg, transparent 160deg, rgba(255,255,255,.08) 260deg, transparent 360deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 60%, #000 66%, transparent 68%);
+  mask-image: radial-gradient(circle, transparent 58%, #000 60%, #000 66%, transparent 68%);
+  transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0);
+  animation: ringSpin 26s linear infinite;
+  will-change: transform;
+  opacity: .8;
+}
+@keyframes ringSpin { to { transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0) rotate(360deg); } }
+body.is-paused .art-ring { animation-play-state: paused; }
+
+.art-halo {
+  position: absolute;
+  left: 50%; top: 48%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0);
+}
+.art-halo--outer {
+  width: 80%; aspect-ratio: 1;
+  border: 1px solid rgba(236, 239, 239, .12);
+  box-shadow: 0 0 95px rgba(220, 225, 230, .09), inset 0 0 75px rgba(220, 225, 230, .045);
+}
+.art-halo--inner {
+  width: 57%; aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.23), rgba(190, 195, 198, .065) 32%, transparent 70%);
+  filter: blur(17px);
+}
+.art-disc {
+  position: absolute;
+  width: 43%; aspect-ratio: 1;
+  border-radius: 50%;
+  left: 50%; top: 48%;
+  transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0);
+  border: 1px solid rgba(255,255,255,.35);
+  background: radial-gradient(circle at 35% 27%, #777d80 0, #34393d 20%, #161a1d 56%, #070809 76%);
+  box-shadow: 16px 27px 58px rgba(0,0,0,.75), inset -10px -12px 26px rgba(0,0,0,.8), inset 6px 6px 20px rgba(255,255,255,.16);
+}
+.art-disc::before {
+  content: "";
+  position: absolute; inset: 9%;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50%;
+}
+.art-orbit {
+  position: absolute;
+  left: 50%; top: 48%;
+  border: 1px solid rgba(240, 243, 243, .22);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0) rotate(-28deg);
+}
+.art-orbit--one { width: 94%; height: 37%; }
+.art-orbit--two {
+  width: 72%; height: 25%;
+  transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0) rotate(54deg);
+  border-color: rgba(255,255,255,.13);
+}
+.art-crosshair { position: absolute; background: rgba(255,255,255,.13); }
+.art-crosshair--h { height: 1px; left: 7%; right: 7%; top: 48%; }
+.art-crosshair--v { width: 1px; top: 7%; bottom: 7%; left: 50%; }
+.art-core {
+  position: absolute;
+  left: 50%; top: 48%;
+  width: 18%; aspect-ratio: 1;
+  display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  background: rgba(10, 11, 12, .55);
+  box-shadow: 0 0 28px rgba(255,255,255,.12);
+  transform: translate(-50%, -50%) translate3d(0, var(--par-y, 0px), 0);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.art-core span { font-size: clamp(17px, 2vw, 27px); font-weight: 800; letter-spacing: -.1em; }
+.art-coordinate { position: absolute; color: #85898a; font-size: 8px; }
+.art-coordinate--top { top: 22px; left: 22px; }
+.art-coordinate--bottom { bottom: 22px; left: 22px; }
+.art-caption { position: absolute; right: 22px; bottom: 20px; text-align: right; line-height: 1.75; color: #7d8184; font-size: 8px; }
+.art-caption b { color: #d7d9d7; font-weight: 400; }
+.art-index { font-family: Manrope, sans-serif; font-size: 25px; line-height: .7; }
+.hero-side-note {
+  position: absolute;
+  right: calc(var(--page-gutter) * -0.66);
+  bottom: 155px;
+  writing-mode: vertical-rl;
+  color: #565a5d;
+  font-size: 8px;
+}
+
+/* ============================================================
+   3D TYPOGRAPHY
+   ============================================================ */
+.title-3d {
+  position: relative;
+  perspective: 1000px;
+  perspective-origin: 50% 45%;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+.title-3d-composite {
+  display: block;
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transform: rotateX(calc(-2deg + var(--tilt-x))) rotateY(calc(2.4deg + var(--tilt-y)));
+  transition: transform .22s cubic-bezier(.2, .72, .18, 1);
+  will-change: transform;
+}
+.title-3d-face {
+  position: relative;
+  z-index: 5;
+  display: block;
+  transform: translateZ(12px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.title-3d-depth {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  color: #fff;
+  opacity: var(--da, .08);
+  -webkit-text-stroke: .4px rgba(255,255,255,.5);
+  transform: translateZ(var(--dz, -8px));
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.title-3d-depth .title-outline {
+  color: rgba(255, 255, 255, .35);
+  -webkit-text-stroke: 0;
+}
+
+/* ============================================================
+   MANIFESTO
+   ============================================================ */
+.manifesto {
+  min-height: 290px;
+  display: grid;
+  grid-template-columns: .65fr 1.7fr .8fr;
+  align-items: center;
+  gap: 30px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.manifesto-label { align-self: start; padding-top: 44px; margin: 0; color: #7d8183; }
+.manifesto-copy {
+  margin: 0;
+  font-size: clamp(30px, 4.1vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -.07em;
+  font-weight: 600;
+  transform: skewX(calc(var(--scroll-vel) * -1.2deg))
+             translateX(calc(var(--scroll-vel) * 10px));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.manifesto-copy span { color: #797d80; }
+.manifesto-copy .split-word { display: inline-block; }
+.manifesto-aside { max-width: 230px; justify-self: end; margin: 0; color: #85898c; font-size: 11px; line-height: 1.85; }
+
+/* ============================================================
+   PRINCIPLES
+   ============================================================ */
+.principles { padding-top: 150px; padding-bottom: 150px; position: relative; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 70px; }
+.section-heading h2, .specification h2 {
+  margin: 27px 0 0;
+  font-size: clamp(55px, 7.5vw, 104px);
+  line-height: .89;
+  letter-spacing: -.09em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.section-intro { width: min(310px, 33%); margin: 0 2% 5px 0; color: #929698; font-size: 12px; line-height: 1.9; }
+.principle-list { border-top: 1px solid var(--line-strong); position: relative; }
+.principle-row {
+  position: relative;
+  min-height: 190px;
+  display: grid;
+  grid-template-columns: 58px minmax(175px, .62fr) minmax(260px, 1fr) 150px;
+  align-items: center;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+.principle-row__line {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, #e0e1dd, rgba(224, 225, 221, .18) 70%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.principle-number { align-self: start; padding-top: 30px; font-family: "DM Mono", monospace; color: #73777a; font-size: 10px; font-variant-numeric: tabular-nums; }
+.principle-title h3 { margin: 0; font-size: clamp(26px, 3.2vw, 42px); font-weight: 700; letter-spacing: -.07em; }
+.principle-title span { display: block; margin-top: 9px; color: #707477; font-size: 8px; }
+.principle-description { max-width: 440px; margin: 0; color: #939799; font-size: 12px; line-height: 1.9; }
+.principle-diagram {
+  position: relative;
+  justify-self: end;
+  width: 118px; height: 74px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.11);
+  background: linear-gradient(145deg, #17191b, #0b0c0d);
+  will-change: transform;
+}
+.principle-diagram span, .principle-diagram i, .principle-diagram b { position: absolute; display: block; }
+.diagram-blur span { left: 15px; top: 18px; width: 88px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.4); filter: blur(13px); }
+.diagram-blur i { left: 30px; top: 26px; width: 58px; height: 21px; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; }
+.diagram-blur b { left: 54px; top: 34px; width: 10px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 15px 5px rgba(255,255,255,.3); }
+.diagram-gradient { background: linear-gradient(90deg, #62686b, #17191b 48%, #62686b); }
+.diagram-gradient span { inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.5), transparent 70%); }
+.diagram-gradient i { left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,.52); }
+.diagram-gradient b { left: 50%; top: 50%; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; transform: translate(-50%, -50%); }
+.diagram-fade { background: repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 9px), #101214; }
+.diagram-fade span { inset: 0; background: linear-gradient(90deg, #0b0c0d 0%, rgba(11, 12, 13, .4) 45%, transparent 100%); }
+.diagram-fade i { left: 10px; top: 18px; width: 80px; height: 38px; border: 1px solid rgba(255,255,255,.54); border-radius: 50%; filter: blur(1px); }
+.diagram-fade b { right: 10px; top: 10px; bottom: 10px; width: 1px; background: rgba(255,255,255,.5); }
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  background: linear-gradient(90deg, rgba(255,255,255,.02), transparent 20%, transparent 80%, rgba(255,255,255,.02));
+  will-change: transform, opacity;
+}
+.marquee__inner {
+  transform: skewX(var(--marquee-skew, 0deg));
+  will-change: transform;
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marqueeMove 36s linear infinite;
+  will-change: transform;
+}
+.marquee__item {
+  display: inline-block;
+  padding-right: 48px;
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: #8a8d8f;
+  white-space: nowrap;
+}
+@keyframes marqueeMove { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+body.is-paused .marquee__track { animation-play-state: paused; }
+
+/* ============================================================
+   INTERLUDE
+   ============================================================ */
+.interlude {
+  position: relative;
+  overflow: hidden;
+  min-height: 470px;
+  display: flex; align-items: center;
+  border-block: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 68% 50%, rgba(255,255,255,.075), transparent 43%),
+    linear-gradient(100deg, #0b0c0e, #111315 55%, #090a0b);
+}
+.interlude::before, .interlude::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent);
+}
+.interlude::before { top: 20%; }
+.interlude::after { bottom: 20%; }
+.interlude-inner { position: relative; display: grid; grid-template-columns: .6fr 1.6fr .7fr; align-items: center; }
+.interlude-kicker { color: #888d8f; font-size: 9px; }
+.interlude-big {
+  margin: 0;
+  font-size: clamp(58px, 8.7vw, 120px);
+  font-weight: 700;
+  line-height: .86;
+  letter-spacing: -.1em;
+  will-change: transform, opacity;
+}
+.interlude-big span { color: #74797c; }
+.interlude-mark {
+  justify-self: end;
+  display: flex; align-items: center; gap: 6px;
+  height: 125px;
+  transform: translate3d(0, calc(var(--par-y, 0px) + var(--scroll-vel) * -14px), 0) rotate(30deg);
+}
+.interlude-mark span {
+  width: 1px; height: 100%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.8), transparent);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.interlude-mark span:nth-child(2), .interlude-mark span:nth-child(4) { height: 72%; opacity: .5; }
+.interlude-mark span:nth-child(3) { height: 48%; opacity: .3; }
+
+/* ============================================================
+   STUDIO (preview only, controls live in fixed bottom deck)
+   ============================================================ */
+.studio { padding-top: 150px; padding-bottom: 155px; }
+.studio-heading { margin-bottom: 60px; }
+.studio-layout { position: relative; }
+.studio-preview { min-width: 0; will-change: transform, opacity; width: 100%; }
+
+.preview-head, .preview-caption { display: flex; justify-content: space-between; gap: 15px; color: #808587; font-size: 8px; }
+.preview-head { padding: 2px 0 13px; border-bottom: 1px solid var(--line); }
+.preview-window {
+  position: relative;
+  min-height: 520px;
+  margin-top: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255,255,255,.12);
+  background:
+    radial-gradient(ellipse at 78% 36%, rgba(255,255,255,.15), transparent 30%),
+    linear-gradient(140deg, #25292c, #101214 52%, #08090a);
+}
+.preview-ambient {
+  position: absolute;
+  width: 72%; aspect-ratio: 1;
+  top: -34%; right: -9%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 246, 246, .23), rgba(180, 185, 188, .06) 34%, transparent 67%);
+  filter: blur(12px);
+  transform: translate3d(calc(var(--scroll-vel) * 20px), calc(var(--scroll-vel) * -12px), 0)
+             scale(calc(1 + var(--scroll-vel) * 0.05));
+  will-change: transform;
+}
+.preview-content {
+  position: relative; z-index: 1;
+  min-height: 520px;
+  padding: 34px 38px;
+  display: flex; flex-direction: column;
+}
+.preview-top { display: flex; justify-content: space-between; color: #c2c7c8; font-size: 8px; }
+.preview-display {
+  display: flex; flex-direction: column;
+  margin: auto 0;
+  padding: 34px 0;
+  font-size: clamp(47px, 7.2vw, 88px);
+  line-height: .84;
+  font-weight: 800;
+  letter-spacing: -.1em;
+}
+.preview-display-light { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.62); }
+.preview-rule { width: 100%; height: 1px; background: rgba(255,255,255,.22); }
+.preview-bottom { display: flex; justify-content: space-between; align-items: end; gap: 25px; padding-top: 17px; }
+.preview-bottom p { margin: 0; color: #a7adaf; font-size: 10px; line-height: 1.8; }
+.preview-bottom span { color: #777f82; text-align: right; font-size: 7px; line-height: 1.8; }
+
+.preview-edge {
+  position: absolute;
+  z-index: 3;
+  left: 0; right: 0;
+  height: 27%;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(calc(var(--edge-blur-diffusion) * 0.85));
+  backdrop-filter: blur(calc(var(--edge-blur-diffusion) * 0.85));
+  opacity: var(--edge-master-opacity);
+  transition: opacity .4s var(--ease);
+}
+.preview-edge--top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(5, 6, 7, .62), transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+}
+.preview-edge--bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(5, 6, 7, .62), transparent);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 100%);
+  mask-image: linear-gradient(0deg, #000 0%, transparent 100%);
+}
+.preview-grain {
+  position: absolute; z-index: 4; inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--grain-opacity) * 3.2);
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+}
+.preview-caption { padding-top: 12px; }
+
+/* ============================================================
+   SPECIFICATION
+   ============================================================ */
+.specification { padding-top: 100px; padding-bottom: 130px; border-top: 1px solid var(--line); }
+.spec-top { display: flex; justify-content: space-between; align-items: center; }
+.spec-index { color: #73787a; font-size: 8px; }
+.specification h2 { margin-top: 45px; }
+.spec-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+  margin-top: 80px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-strong);
+}
+.spec-draw {
+  position: absolute;
+  left: 0; top: -1px; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, #e0e1dd, rgba(224, 225, 221, .15) 70%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.spec-item { min-width: 0; }
+.spec-key { display: block; margin-bottom: 26px; color: #767b7d; font-size: 8px; }
+.spec-item b { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.spec-item p { max-width: 230px; margin: 12px 0 0; color: #858b8e; font-size: 10px; line-height: 1.85; }
+
+/* ============================================================
+   CLOSING + FOOTER
+   ============================================================ */
+.closing { min-height: 460px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border-top: 1px solid var(--line); }
+.closing-statement {
+  margin: 35px 0 36px;
+  font-size: clamp(76px, 12.5vw, 175px);
+  font-weight: 800;
+  line-height: .78;
+  letter-spacing: -.115em;
+}
+.closing-statement .title-outline { color: transparent; -webkit-text-stroke: 1px rgba(238, 240, 238, .58); }
+.site-footer {
+  min-height: 85px;
+  display: flex; align-items: center; justify-content: space-between; gap: 25px;
+  border-top: 1px solid var(--line);
+  color: #757a7d;
+  font-size: 8px;
+}
+.site-footer .wordmark { color: #d1d4d3; font-family: Manrope, sans-serif; font-size: 9px; }
+
+[data-parallax] { will-change: transform; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 980px) {
+  :root { --page-gutter: clamp(22px, 4.5vw, 46px); --deck-h: 138px; }
+  .hero { min-height: auto; padding-top: 100px; grid-template-columns: 1fr .8fr; gap: 35px; }
+  .hero h1 { font-size: clamp(65px, 9vw, 100px); }
+  .hero-side-note { display: none; }
+  .manifesto { grid-template-columns: .5fr 1.5fr; padding-block: 45px; }
+  .manifesto-label { padding-top: 5px; }
+  .manifesto-aside { grid-column: 2; justify-self: start; max-width: 400px; }
+  .principle-row { grid-template-columns: 38px minmax(145px, .6fr) minmax(230px, 1fr) 110px; gap: 17px; }
+  .principle-diagram { width: 100px; height: 65px; }
+  .preview-window, .preview-content { min-height: 480px; }
+  .preview-content { padding: 26px; }
+
+  .deck-inner {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 10px;
+    align-content: center;
+  }
+  .deck-sliders {
+    flex-basis: 100%;
+    order: 1;
+    gap: 12px;
+  }
+  .deck-presets { order: 2; }
+  .deck-toggle-group { order: 3; }
+  .deck-reset { order: 4; }
+}
+@media (max-width: 720px) {
+  :root { --page-gutter: 22px; --edge-size: 24vh; }
+  .hero { display: flex; flex-direction: column; align-items: stretch; gap: 32px; padding-top: 100px; padding-bottom: 62px; }
+  .hero-copy { padding-bottom: 0; }
+  .hero h1 { margin-top: 28px; font-size: clamp(68px, 15vw, 108px); }
+  .hero-lede { max-width: 430px; font-size: 13px; }
+  .hero-footnote { margin-top: 40px; }
+  .hero-art-wrap { width: min(100%, 440px); margin: 0 auto; }
+  .art-stage { aspect-ratio: 1.1; }
+  .manifesto { min-height: auto; display: block; padding-block: 36px 42px; }
+  .manifesto-label { padding: 0; margin-bottom: 28px; }
+  .manifesto-copy { font-size: clamp(34px, 8vw, 54px); }
+  .manifesto-aside { margin-top: 23px; }
+  .principles, .studio { padding-block: 90px; }
+  .section-heading { display: block; margin-bottom: 45px; }
+  .section-heading h2, .specification h2 { font-size: clamp(56px, 12vw, 83px); }
+  .section-intro { width: 100%; max-width: 390px; margin: 25px 0 0; }
+  .principle-row { position: relative; min-height: 0; grid-template-columns: 34px 1fr 92px; gap: 12px; padding: 27px 0; }
+  .principle-number { padding-top: 8px; }
+  .principle-title h3 { font-size: 27px; }
+  .principle-title span { font-size: 7px; }
+  .principle-description { grid-column: 2 / 4; grid-row: 2; max-width: none; padding-right: 4px; font-size: 11px; }
+  .principle-diagram { grid-column: 3; grid-row: 1; width: 82px; height: 54px; }
+  .interlude { min-height: 350px; }
+  .interlude-inner { display: block; }
+  .interlude-big { margin-top: 45px; font-size: clamp(58px, 12vw, 90px); }
+  .interlude-mark { position: absolute; right: 4px; top: 10px; opacity: .35; }
+  .preview-window, .preview-content { min-height: 420px; }
+  .preview-display { font-size: clamp(55px, 14vw, 80px); }
+  .preview-content { padding: 25px; }
+  .specification { padding-block: 85px 100px; }
+  .spec-grid { grid-template-columns: repeat(2, 1fr); row-gap: 38px; margin-top: 55px; }
+  .closing { min-height: 360px; }
+  .closing-statement { font-size: clamp(72px, 17vw, 115px); }
+  .site-footer { flex-wrap: wrap; justify-content: flex-start; padding-block: 24px; }
+  .site-footer > span:nth-child(2) { display: none; }
+  .site-footer > span:last-child { margin-left: auto; }
+}
+@media (max-width: 480px) {
+  :root { --deck-h: 190px; }
+  .wordmark { font-size: 9px; gap: 8px; }
+  .hero-actions { flex-wrap: wrap; gap: 16px; }
+  .hero h1 { font-size: 64px; }
+  .art-topline, .art-bottomline { font-size: 8px; }
+  .spec-grid { gap: 30px 18px; }
+  .spec-item b { font-size: 10px; }
+  .spec-item p { font-size: 9px; }
+  .preview-bottom { align-items: start; }
+  .preview-bottom p { font-size: 9px; }
+
+  .deck-inner {
+    padding: 10px;
+    gap: 8px;
+  }
+  .deck-toggle-group { gap: 8px; }
+  .deck-toggle { font-size: 7px; }
+  .deck-reset { width: 30px; height: 30px; flex: 0 0 30px; font-size: 13px; }
+  .preset { padding: 0 9px; font-size: 7px; min-height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .film-grain { display: none !important; }
+  :root { --tilt-x: 0deg !important; --tilt-y: 0deg !important; --scroll-vel: 0 !important; }
+  [data-parallax] { --par-y: 0px !important; }
+  .title-3d-composite { transform: translateZ(8px) !important; }
+  .hero-art { transform: none !important; }
+  .manifesto-copy { transform: none !important; }
+  .edge__glow, .edge__haze, .edge__mist { filter: none !important; }
+  .marquee__track, .art-ring, .hero-cue span { animation: none !important; }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas class="film-grain" id="filmGrain" aria-hidden="true"></canvas>
+
+  <div class="edge edge--top" aria-hidden="true">
+    <span class="edge__haze"></span>
+    <span class="edge__glow"></span>
+    <span class="edge__mist"></span>
+    <span class="edge__shine"></span>
+  </div>
+  <div class="edge edge--bottom" aria-hidden="true">
+    <span class="edge__haze"></span>
+    <span class="edge__glow"></span>
+    <span class="edge__mist"></span>
+    <span class="edge__shine"></span>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+  <main id="main">
+    <section class="hero section-wrap" id="top" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow__line"></span> CINEMATIC EDGE MOTION <span class="eyebrow__index">STUDY Nº 001</span></p>
+        <h1 id="heroTitle" class="title-3d">
+          <span class="title-3d-composite">
+            <span class="title-3d-face">BLUR AT<br><span class="title-outline">THE EDGE.</span></span>
+          </span>
+        </h1>
+        <p class="hero-lede">A living interface boundary. Light bends, focus drifts, and the frame responds to movement — without ever taking the stage away from the content.</p>
+        <div class="hero-actions">
+          <a class="pill-link pill-link--light" href="#studio">Explore the studio <span aria-hidden="true">↘</span></a>
+          <a class="text-link" href="#principles">Discover the system <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-footnote"><span>01 — 03</span><span>SCROLL TO EXPERIENCE</span><span class="footnote-rule"></span></div>
+        <div class="hero-cue" aria-hidden="true"><span></span></div>
+      </div>
+
+      <div class="hero-art-wrap">
+        <div class="hero-art" aria-label="Abstract monochrome optical study">
+          <div class="art-topline"><span>OPTICAL FIELD / A</span><span>FIG. 01</span></div>
+          <div class="art-stage" id="artStage">
+            <div class="art-ring" aria-hidden="true"></div>
+            <div class="art-halo art-halo--outer" data-parallax="-0.04"></div>
+            <div class="art-halo art-halo--inner" data-parallax="0.05"></div>
+            <div class="art-disc" data-parallax="0.09"></div>
+            <div class="art-orbit art-orbit--one" data-parallax="-0.07"></div>
+            <div class="art-orbit art-orbit--two" data-parallax="0.11"></div>
+            <div class="art-crosshair art-crosshair--h" data-parallax="0.03"></div>
+            <div class="art-crosshair art-crosshair--v" data-parallax="0.03"></div>
+            <div class="art-core" data-parallax="0.08"><span>IF</span></div>
+            <div class="art-coordinate art-coordinate--top">51° 30′ 26.4″ N</div>
+            <div class="art-coordinate art-coordinate--bottom">00° 07′ 39.0″ W</div>
+            <div class="art-caption">FIELD STUDY<br><b>EDGE / 001</b></div>
+          </div>
+          <div class="art-bottomline"><span>LIGHT / DEPTH / MOTION</span><span class="art-index">∞</span></div>
+        </div>
+      </div>
+      <div class="hero-side-note" aria-hidden="true">A QUIET KIND OF MOTION — 2026</div>
+    </section>
+
+    <section class="manifesto section-wrap" id="manifesto" aria-label="Project statement">
+      <p class="manifesto-label">THE IDEA</p>
+      <p class="manifesto-copy" id="manifestoCopy">The edge is not a frame.<br>It is <span>an atmosphere.</span></p>
+      <p class="manifesto-aside">A responsive layer that gives the viewport a sense of depth, weight and continuity.</p>
+    </section>
+
+    <section class="principles section-wrap" id="principles" aria-labelledby="principlesTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow__line"></span> THE OPTICAL SYSTEM</p>
+          <h2 id="principlesTitle">THREE WAYS<br>TO <span class="title-outline">FEEL DEPTH.</span></h2>
+        </div>
+        <p class="section-intro">A restrained combination of blur, gradient and fade creates an edge that feels physical — but remains almost invisible.</p>
+      </div>
+      <div class="principle-list" id="principleList">
+        <article class="principle-row" id="blur">
+          <div class="principle-number">01</div>
+          <div class="principle-title"><h3>BLUR</h3><span>FOCUS / DIFFUSION</span></div>
+          <p class="principle-description">A soft optical field refracts the content beneath it. The blur responds to scroll velocity, increasing its presence only when the page begins to move.</p>
+          <div class="principle-diagram diagram-blur" data-parallax="0.05" aria-hidden="true"><span></span><i></i><b></b></div>
+          <span class="principle-row__line" aria-hidden="true"></span>
+        </article>
+        <article class="principle-row" id="gradient">
+          <div class="principle-number">02</div>
+          <div class="principle-title"><h3>GRADIENT</h3><span>LIGHT / FALLOFF</span></div>
+          <p class="principle-description">The optical field is strongest at the viewport boundary and dissolves toward the centre. Top and bottom remain balanced, never forming a hard panel.</p>
+          <div class="principle-diagram diagram-gradient" data-parallax="0.05" aria-hidden="true"><span></span><i></i><b></b></div>
+          <span class="principle-row__line" aria-hidden="true"></span>
+        </article>
+        <article class="principle-row" id="fade">
+          <div class="principle-number">03</div>
+          <div class="principle-title"><h3>FADE</h3><span>MASK / TRANSITION</span></div>
+          <p class="principle-description">Layered masks remove the glass progressively. The result is a continuous transition between the clear content and the atmospheric edge.</p>
+          <div class="principle-diagram diagram-fade" data-parallax="0.05" aria-hidden="true"><span></span><i></i><b></b></div>
+          <span class="principle-row__line" aria-hidden="true"></span>
+        </article>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__inner">
+        <div class="marquee__track">
+          <span class="marquee__item">EDGE GLASS · 24 FPS · LIVING GRAIN · INERTIAL MOTION · EXTRUDED TYPE · </span>
+          <span class="marquee__item">EDGE GLASS · 24 FPS · LIVING GRAIN · INERTIAL MOTION · EXTRUDED TYPE · </span>
+        </div>
+      </div>
+    </div>
+
+    <section class="interlude" id="interlude" aria-label="Motion statement">
+      <div class="interlude-inner section-wrap">
+        <span class="interlude-kicker">MOTION IS A MATERIAL.</span>
+        <p class="interlude-big">Not decoration.<br><span>Perception.</span></p>
+        <div class="interlude-mark" data-parallax="0.06" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section class="studio section-wrap" id="studio" aria-labelledby="studioTitle">
+      <div class="section-heading studio-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow__line"></span> INTERACTIVE ENVIRONMENT</p>
+          <h2 id="studioTitle">THE EDGE<br><span class="title-outline">STUDIO.</span></h2>
+        </div>
+        <p class="section-intro">Tune the atmosphere in real time. Changes are applied to the live viewport, not a static mock-up.</p>
+      </div>
+
+      <div class="studio-layout">
+        <div class="studio-preview">
+          <div class="preview-head"><span>LIVE VIEWPORT / 1440 × AUTO</span><span id="previewState">CINEMA PRESET</span></div>
+          <div class="preview-window" id="previewWindow">
+            <div class="preview-ambient" data-parallax="0.07"></div>
+            <div class="preview-content">
+              <div class="preview-top"><span>FORM / FUNCTION</span><span>№ 004</span></div>
+              <div class="preview-display"><span>SPACE</span><span class="preview-display-light">BETWEEN</span><span>THINGS.</span></div>
+              <div class="preview-rule"></div>
+              <div class="preview-bottom"><p>Clarity is not the absence of atmosphere.<br>It is the control of it.</p><span>SCROLL RESPONSE<br>ENABLED</span></div>
+            </div>
+            <div class="preview-edge preview-edge--top"></div>
+            <div class="preview-edge preview-edge--bottom"></div>
+            <div class="preview-grain" aria-hidden="true"></div>
+          </div>
+          <div class="preview-caption"><span>FIG. 04 — EDGE COMPOSITION</span><span>INTERACTIVE / REAL-TIME</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="specification section-wrap" id="specification" aria-labelledby="specTitle">
+      <div class="spec-top"><p class="eyebrow"><span class="eyebrow__line"></span> UNDER THE SURFACE</p><span class="spec-index">TECHNICAL NOTES / 001</span></div>
+      <h2 id="specTitle">QUIETLY<br><span class="title-outline">ENGINEERED.</span></h2>
+      <div class="spec-grid" id="specGrid">
+        <span class="spec-draw" aria-hidden="true"></span>
+        <div class="spec-item"><span class="spec-key">01 / RENDER</span><b>LAYERED GLASS</b><p>Dual backdrop filters plus haze, glow, mist and shine. No image assets or third-party runtime libraries.</p></div>
+        <div class="spec-item"><span class="spec-key">02 / MOTION</span><b>INERTIAL RESPONSE</b><p>Velocity tracking with damped interpolation. The bottom edge trails the top for a sense of weight.</p></div>
+        <div class="spec-item"><span class="spec-key">03 / TYPE</span><b>EXTRUDED 3D</b><p>Perspective-tilted titles with stacked depth layers. Pointer and scroll move the type in real time.</p></div>
+        <div class="spec-item"><span class="spec-key">04 / ACCESS</span><b>REDUCED MOTION</b><p>Respects system motion preferences and offers a manual pause control at all times.</p></div>
+      </div>
+    </section>
+
+    <section class="closing section-wrap" id="closing">
+      <p class="eyebrow"><span class="eyebrow__line"></span> END OF STUDY / 001</p>
+      <p class="closing-statement title-3d">
+        <span class="title-3d-composite">
+          <span class="title-3d-face">THE FRAME<br>IS <span class="title-outline">ALIVE.</span></span>
+        </span>
+      </p>
+      <a class="pill-link pill-link--light" href="#top">Return to the beginning <span aria-hidden="true">↑</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer section-wrap">
+    <a class="wordmark" href="#top"><span class="wordmark__symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>INFINITE<span class="wordmark__light"> FINAL</span></span></a>
+    <span>CINEMATIC EDGE MOTION · LIVING GRAIN · EXTRUDED TYPE</span>
+    <span>© 2026 / STUDY Nº 001</span>
+  </footer>
+
+  <aside class="control-deck" aria-label="Effect controls">
+    <div class="deck-inner">
+      <div class="deck-presets" role="group" aria-label="Effect presets">
+        <button class="preset is-active" type="button" data-preset="cinema" aria-pressed="true">CINEMA</button>
+        <button class="preset" type="button" data-preset="soft" aria-pressed="false">SOFT</button>
+        <button class="preset" type="button" data-preset="intense" aria-pressed="false">INTENSE</button>
+      </div>
+
+      <div class="deck-sliders">
+        <div class="deck-slider">
+          <div class="deck-slider-head"><label for="blurControl">BLUR</label><output id="blurValue" for="blurControl">72</output></div>
+          <input id="blurControl" type="range" min="0" max="100" value="72">
+        </div>
+        <div class="deck-slider">
+          <div class="deck-slider-head"><label for="grainControl">GRAIN</label><output id="grainValue" for="grainControl">28</output></div>
+          <input id="grainControl" type="range" min="0" max="100" value="28">
+        </div>
+        <div class="deck-slider">
+          <div class="deck-slider-head"><label for="responseControl">RESPONSE</label><output id="responseValue" for="responseControl">58</output></div>
+          <input id="responseControl" type="range" min="0" max="100" value="58">
+        </div>
+        <div class="deck-slider">
+          <div class="deck-slider-head"><label for="edgeControl">DEPTH</label><output id="edgeValue" for="edgeControl">64</output></div>
+          <input id="edgeControl" type="range" min="0" max="100" value="64">
+        </div>
+      </div>
+
+      <div class="deck-toggle-group">
+        <label class="deck-toggle" for="grainToggle">
+          <input id="grainToggle" type="checkbox" checked>
+          <span class="deck-toggle-ui" aria-hidden="true"></span>
+          <span>GRAIN</span>
+        </label>
+        <label class="deck-toggle" for="parallaxToggle">
+          <input id="parallaxToggle" type="checkbox" checked>
+          <span class="deck-toggle-ui" aria-hidden="true"></span>
+          <span>PARALLAX</span>
+        </label>
+        <label class="deck-toggle" for="edgeToggle">
+          <input id="edgeToggle" type="checkbox" checked>
+          <span class="deck-toggle-ui" aria-hidden="true"></span>
+          <span>EDGE</span>
+        </label>
+      </div>
+
+      <button class="deck-reset" id="resetControls" type="button" aria-label="Reset parameters" title="Reset parameters">↺</button>
+    </div>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <script>
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const body = document.body;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+
+  const defaults = Object.freeze({
+    blur: 72, grain: 28, response: 58, edge: 64,
+    grainOn: true, parallaxOn: true, edgeOn: true
+  });
+  const presets = {
+    cinema: { ...defaults },
+    soft: { blur: 40, grain: 14, response: 28, edge: 40, grainOn: true, parallaxOn: true, edgeOn: true },
+    intense: { blur: 92, grain: 52, response: 88, edge: 88, grainOn: true, parallaxOn: true, edgeOn: true }
+  };
+
+  const state = {
+    ...defaults,
+    paused: reducedMotion.matches,
+    lastScrollY: window.scrollY,
+    scrollY: window.scrollY,
+    scrollVelocity: 0,
+    targetEnergy: 0,
+    energyTop: 0,
+    energyBottom: 0,
+    tiltX: 0, tiltY: 0,
+    tiltTargetX: 0, tiltTargetY: 0,
+    motionRaf: 0,
+    grainRaf: 0,
+    lastGrainFrame: 0,
+    grainFrame: 0,
+    textures: [],
+    canvas: null,
+    ctx: null,
+    parallaxEls: [],
+    parallaxFactors: [],
+    scrollQueued: false
+  };
+
+  let hasScrollTo = false;
+  let lenis = null;
+  let lenisRefreshBound = false;
+  let lenisRafFallback = 0;
+  let lenisTickerCallback = null;
+
+  const controls = {
+    blur: $('#blurControl'), grain: $('#grainControl'),
+    response: $('#responseControl'), edge: $('#edgeControl'),
+    grainOn: $('#grainToggle'), parallaxOn: $('#parallaxToggle'), edgeOn: $('#edgeToggle')
+  };
+  const outputs = {
+    blur: $('#blurValue'), grain: $('#grainValue'),
+    response: $('#responseValue'), edge: $('#edgeValue')
+  };
+  const ranges = ['blur', 'grain', 'response', 'edge'];
+
+  /* ------------------------------------------------------------
+     Studio settings
+     ------------------------------------------------------------ */
+  function updateRangeFill(input) {
+    const min = Number(input.min) || 0;
+    const max = Number(input.max) || 100;
+    const value = Number(input.value);
+    input.style.setProperty('--range-fill', `${((value - min) / (max - min)) * 100}%`);
+  }
+
+  function applySettings() {
+    const blurMain = Math.round(20 + state.blur * 0.84);
+    const blurDiff = Math.round(8 + state.blur * 0.46);
+    root.style.setProperty('--edge-blur-main', blurMain + 'px');
+    root.style.setProperty('--edge-blur-diffusion', blurDiff + 'px');
+    root.style.setProperty('--edge-size', Math.round(14 + state.edge * 0.26) + 'vh');
+    root.style.setProperty('--edge-master-opacity', state.edgeOn ? '1' : '0');
+    root.style.setProperty('--grain-opacity', state.grainOn ? (state.grain / 100 * 0.10).toFixed(3) : '0');
+    root.style.setProperty('--motion', (state.response / 100).toFixed(2));
+    root.style.setProperty('--edge-depth', (state.edge / 100).toFixed(2));
+
+    for (const key of ranges) {
+      controls[key].value = String(state[key]);
+      outputs[key].textContent = String(state[key]);
+      outputs[key].value = String(state[key]);
+      updateRangeFill(controls[key]);
+    }
+    for (const key of ['grainOn', 'parallaxOn', 'edgeOn']) {
+      controls[key].checked = Boolean(state[key]);
+    }
+
+    const activePreset = Object.keys(presets).find(name =>
+      Object.keys(presets[name]).every(key => presets[name][key] === state[key])
+    );
+    $$('[data-preset]').forEach(button => {
+      const on = button.dataset.preset === activePreset;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+    $('#previewState').textContent = activePreset
+      ? `${activePreset.toUpperCase()} PRESET`
+      : 'CUSTOM CONFIGURATION';
+
+    if (state.grainOn && !state.paused) startGrain();
+    else stopGrain();
+
+    if (state.parallaxOn) updateParallax();
+    else resetParallax();
+  }
+
+  function setSettings(next) {
+    Object.assign(state, next);
+    applySettings();
+  }
+
+  ranges.forEach(key => {
+    controls[key].addEventListener('input', event => {
+      state[key] = Number(event.currentTarget.value);
+      applySettings();
+    });
+  });
+  ['grainOn', 'parallaxOn', 'edgeOn'].forEach(key => {
+    controls[key].addEventListener('change', event => {
+      state[key] = event.currentTarget.checked;
+      applySettings();
+    });
+  });
+  $$('[data-preset]').forEach(button =>
+    button.addEventListener('click', () => setSettings(presets[button.dataset.preset]))
+  );
+  $('#resetControls').addEventListener('click', () => setSettings(defaults));
+
+  /* ------------------------------------------------------------
+     Pause / resume
+     ------------------------------------------------------------ */
+  function setPaused(paused) {
+    state.paused = paused;
+    body.classList.toggle('is-paused', paused);
+
+    if (paused) {
+      stopGrain();
+      if (state.motionRaf) { cancelAnimationFrame(state.motionRaf); state.motionRaf = 0; }
+      state.targetEnergy = 0;
+      state.energyTop = 0;
+      state.energyBottom = 0;
+      state.scrollVelocity = 0;
+      state.tiltX = state.tiltY = state.tiltTargetX = state.tiltTargetY = 0;
+      root.style.setProperty('--edge-energy-top', '0');
+      root.style.setProperty('--edge-energy-bottom', '0');
+      root.style.setProperty('--edge-drift', '0px');
+      root.style.setProperty('--tilt-x', '0deg');
+      root.style.setProperty('--tilt-y', '0deg');
+      root.style.setProperty('--scroll-vel', '0');
+      root.style.setProperty('--marquee-skew', '0deg');
+      resetParallax();
+    } else {
+      startGrain();
+      ensureMotion();
+      updateParallax();
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Living grain
+     ------------------------------------------------------------ */
+  function sizeGrainCanvas() {
+    const c = state.canvas;
+    if (!c) return;
+    const w = Math.max(220, Math.min(900, Math.ceil(window.innerWidth * 0.5)));
+    const h = Math.max(160, Math.min(560, Math.ceil(window.innerHeight * 0.5)));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  }
+
+  function buildGrainTextures() {
+    const canvas = $('#filmGrain');
+    if (!canvas || !canvas.getContext) return;
+    state.canvas = canvas;
+    state.ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    if (!state.ctx) return;
+
+    sizeGrainCanvas();
+    const w = canvas.width;
+    const h = canvas.height;
+    state.textures = [];
+
+    for (let frame = 0; frame < 6; frame++) {
+      const texture = document.createElement('canvas');
+      texture.width = w;
+      texture.height = h;
+      const context = texture.getContext('2d', { alpha: true });
+      if (!context) continue;
+
+      const image = context.createImageData(w, h);
+      let seed = (frame + 1) * 0x45d9f3b;
+      for (let i = 0; i < image.data.length; i += 4) {
+        seed ^= seed << 13;
+        seed ^= seed >>> 17;
+        seed ^= seed << 5;
+        const n = 70 + ((seed >>> 24) * 0.75);
+        image.data[i] = n;
+        image.data[i + 1] = n;
+        image.data[i + 2] = n;
+        image.data[i + 3] = 30 + ((seed >>> 16) & 63);
+      }
+      context.putImageData(image, 0, 0);
+      state.textures.push(texture);
+    }
+  }
+
+  function startGrain() {
+    if (state.grainRaf) return;
+    if (state.paused || !state.grainOn || !state.textures.length) return;
+    state.lastGrainFrame = 0;
+    state.grainRaf = requestAnimationFrame(animateGrain);
+  }
+
+  function stopGrain() {
+    if (state.grainRaf) {
+      cancelAnimationFrame(state.grainRaf);
+      state.grainRaf = 0;
+    }
+  }
+
+  function animateGrain(timestamp) {
+    if (state.paused || !state.grainOn || document.hidden || !state.ctx || !state.textures.length) {
+      state.grainRaf = 0;
+      return;
+    }
+    if (timestamp - state.lastGrainFrame >= 1000 / 24) {
+      state.lastGrainFrame = timestamp;
+      state.grainFrame = (state.grainFrame + 1) % state.textures.length;
+      const texture = state.textures[state.grainFrame];
+      state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+      state.ctx.drawImage(texture, 0, 0);
+      const jitterX = (state.grainFrame % 3) - 1;
+      const jitterY = ((state.grainFrame + 1) % 3) - 1;
+      const weave = 1 + Math.sin(state.grainFrame * 2.1) * 0.0012;
+      state.canvas.style.transform =
+        `translate3d(${jitterX}px, ${jitterY}px, 0) scale(${weave.toFixed(5)})`;
+    }
+    state.grainRaf = requestAnimationFrame(animateGrain);
+  }
+
+  /* ------------------------------------------------------------
+     3D extruded titles
+     ------------------------------------------------------------ */
+  function init3DTitles() {
+    $$('.title-3d').forEach(rootEl => {
+      if (rootEl.querySelector('.title-3d-depth')) return;
+      const composite = $('.title-3d-composite', rootEl);
+      const face = $('.title-3d-face', rootEl);
+      if (!composite || !face) return;
+
+      const layers = [
+        { dz: -6, da: 0.12 },
+        { dz: -13, da: 0.08 },
+        { dz: -20, da: 0.05 }
+      ];
+      layers.forEach(layer => {
+        const span = document.createElement('span');
+        span.className = 'title-3d-depth';
+        span.setAttribute('aria-hidden', 'true');
+        span.style.setProperty('--dz', layer.dz + 'px');
+        span.style.setProperty('--da', String(layer.da));
+        span.innerHTML = face.innerHTML;
+        composite.insertBefore(span, face);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Motion loop
+     ------------------------------------------------------------ */
+  function ensureMotion() {
+    if (state.paused || state.motionRaf) return;
+    state.motionRaf = requestAnimationFrame(motionFrame);
+  }
+
+  function motionFrame() {
+    state.energyTop += (state.targetEnergy - state.energyTop) * 0.12;
+    state.energyBottom += (state.energyTop - state.energyBottom) * 0.06;
+    state.targetEnergy *= 0.88;
+
+    state.scrollVelocity *= 0.88;
+
+    state.tiltX += (state.tiltTargetX - state.tiltX) * 0.09;
+    state.tiltY += (state.tiltTargetY - state.tiltY) * 0.09;
+
+    root.style.setProperty('--edge-energy-top', state.energyTop.toFixed(3));
+    root.style.setProperty('--edge-energy-bottom', state.energyBottom.toFixed(3));
+    root.style.setProperty('--tilt-x', state.tiltX.toFixed(3) + 'deg');
+    root.style.setProperty('--tilt-y', state.tiltY.toFixed(3) + 'deg');
+    root.style.setProperty('--scroll-vel', state.scrollVelocity.toFixed(3));
+    root.style.setProperty('--edge-drift', (state.scrollVelocity * 10).toFixed(2) + 'px');
+
+    const settled =
+      state.targetEnergy < 0.002 &&
+      state.energyTop < 0.002 &&
+      state.energyBottom < 0.002 &&
+      Math.abs(state.scrollVelocity) < 0.002 &&
+      Math.abs(state.tiltTargetX - state.tiltX) < 0.02 &&
+      Math.abs(state.tiltTargetY - state.tiltY) < 0.02;
+
+    if (settled) {
+      state.targetEnergy = 0;
+      state.energyTop = 0;
+      state.energyBottom = 0;
+      state.scrollVelocity = 0;
+      state.tiltX = state.tiltTargetX;
+      state.tiltY = state.tiltTargetY;
+      root.style.setProperty('--edge-energy-top', '0');
+      root.style.setProperty('--edge-energy-bottom', '0');
+      root.style.setProperty('--edge-drift', '0px');
+      root.style.setProperty('--scroll-vel', '0');
+      state.motionRaf = 0;
+    } else {
+      state.motionRaf = requestAnimationFrame(motionFrame);
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Pointer tilt
+     ------------------------------------------------------------ */
+  function onPointer(event) {
+    if (state.paused) return;
+    if (event.target.closest && event.target.closest('.control-deck')) return;
+    const nx = (event.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (event.clientY / window.innerHeight - 0.5) * 2;
+    state.tiltTargetX = ny * 3.2;
+    state.tiltTargetY = -nx * 4.2;
+    ensureMotion();
+  }
+  document.addEventListener('pointermove', onPointer, { passive: true });
+  document.addEventListener('pointerleave', () => {
+    state.tiltTargetX = 0;
+    state.tiltTargetY = 0;
+    ensureMotion();
+  }, { passive: true });
+  window.addEventListener('blur', () => {
+    state.tiltTargetX = 0;
+    state.tiltTargetY = 0;
+    ensureMotion();
+  });
+
+  /* ------------------------------------------------------------
+     Parallax
+     ------------------------------------------------------------ */
+  const VAR_PARALLAX = '.art-disc, .art-halo, .art-orbit--one, .art-orbit--two, .art-core, .art-ring, .interlude-mark';
+
+  function initParallax() {
+    state.parallaxEls = $$('[data-parallax]');
+    state.parallaxFactors = state.parallaxEls.map(el => parseFloat(el.dataset.parallax) || 0);
+    state.parallaxEls.forEach(el => {
+      el._parVar = el.matches(VAR_PARALLAX);
+    });
+  }
+
+  function readParallaxRects() {
+    return state.parallaxEls.map(el => el.getBoundingClientRect());
+  }
+
+  function writeParallax(rects) {
+    const els = state.parallaxEls;
+    if (!els.length || !rects.length) return;
+    const vh = window.innerHeight || 1;
+    const resp = state.response / 100;
+
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      const rect = rects[i];
+      const center = rect.top + rect.height * 0.5;
+      const offset = (center - vh * 0.5) / vh;
+      const y = offset * state.parallaxFactors[i] * 420 * resp;
+      if (el._parVar) {
+        el.style.setProperty('--par-y', y.toFixed(2) + 'px');
+      } else {
+        el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+      }
+    }
+  }
+
+  function updateParallax() {
+    if (state.paused || !state.parallaxOn) return;
+    writeParallax(readParallaxRects());
+  }
+
+  function resetParallax() {
+    state.parallaxEls.forEach(el => {
+      if (el._parVar) el.style.setProperty('--par-y', '0px');
+      else el.style.transform = 'translate3d(0, 0, 0)';
+    });
+  }
+
+  /* ------------------------------------------------------------
+     LENIS ↔ SCROLLTRIGGER SYNC
+     ------------------------------------------------------------ */
+  function initLenis() {
+    if (reducedMotion.matches) return;
+    if (typeof Lenis === 'undefined') return;
+    if (lenis) return;
+
+    lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.6,
+      autoRaf: false,
+      syncTouch: false
+    });
+
+    lenis.on('scroll', () => {
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.update();
+    });
+
+    if (typeof gsap !== 'undefined') {
+      lenisTickerCallback = (time) => {
+        if (lenis) lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(lenisTickerCallback);
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = (time) => {
+        if (lenis) lenis.raf(time);
+        lenisRafFallback = requestAnimationFrame(raf);
+      };
+      lenisRafFallback = requestAnimationFrame(raf);
+    }
+
+    if (!lenisRefreshBound && typeof ScrollTrigger !== 'undefined') {
+      ScrollTrigger.addEventListener('refresh', () => {
+        if (lenis) lenis.resize();
+      });
+      lenisRefreshBound = true;
+    }
+
+    document.documentElement.classList.add('lenis-active');
+
+    if (typeof ScrollTrigger !== 'undefined') {
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    }
+  }
+
+  function destroyLenis() {
+    if (!lenis) return;
+    try {
+      if (typeof gsap !== 'undefined' && gsap.ticker && lenisTickerCallback) {
+        gsap.ticker.remove(lenisTickerCallback);
+      }
+      lenisTickerCallback = null;
+    } catch (e) {}
+    if (lenisRafFallback) {
+      cancelAnimationFrame(lenisRafFallback);
+      lenisRafFallback = 0;
+    }
+    try { lenis.destroy(); } catch (e) {}
+    lenis = null;
+    document.documentElement.classList.remove('lenis-active');
+  }
+
+  function computeScrollY(target, offset) {
+    if (typeof target === 'number') return Math.max(0, target);
+    if (target && target.getBoundingClientRect) {
+      return Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+    }
+    return null;
+  }
+
+  function smoothScrollTo(target, opts) {
+    opts = opts || {};
+    const offset = opts.offset != null ? opts.offset : 40;
+    const duration = opts.duration != null ? opts.duration : 1.15;
+
+    const y = computeScrollY(target, offset);
+    if (y === null) return;
+
+    if (reducedMotion.matches) {
+      window.scrollTo(0, y);
+      return;
+    }
+
+    if (lenis) {
+      lenis.scrollTo(y, { duration });
+      return;
+    }
+
+    if (hasScrollTo && typeof gsap !== 'undefined') {
+      gsap.to(window, {
+        duration,
+        scrollTo: { y },
+        ease: 'power3.inOut',
+        overwrite: 'auto'
+      });
+      return;
+    }
+
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+
+  function bindAnchorSmooth() {
+    $$('a[href^="#"]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href || href === '#') return;
+      a.addEventListener('click', (e) => {
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        smoothScrollTo(target);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Segment fly-in helper — obousměrný + volitelný scrub
+     ------------------------------------------------------------ */
+  function flyIn(els, opts) {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+    els = (Array.isArray(els) ? els : [els]).filter(Boolean);
+    if (!els.length) return;
+
+    opts = opts || {};
+    const dir = opts.direction || 'up';
+    const dist = opts.distance != null ? opts.distance : 80;
+    const rot = opts.rotate != null ? opts.rotate : 0;
+    const stagger = opts.stagger != null ? opts.stagger : 0.08;
+    const duration = opts.duration != null ? opts.duration : 0.95;
+    const ease = opts.ease || 'expo.out';
+    const start = opts.start || 'top 82%';
+    const trigger = opts.trigger || els[0].parentElement || els[0];
+    const toggleActions = opts.toggleActions || 'play none none reverse';
+    const scrub = opts.scrub !== undefined ? opts.scrub : false;
+    const end = opts.end || 'top 50%';
+
+    const from = { opacity: 0 };
+    switch (dir) {
+      case 'left':      from.x = -dist; break;
+      case 'right':     from.x = dist; break;
+      case 'up':        from.y = dist; break;
+      case 'down':      from.y = -dist; break;
+      case 'upleft':    from.x = -dist * 0.72; from.y = dist * 0.72; break;
+      case 'upright':   from.x = dist * 0.72; from.y = dist * 0.72; break;
+      case 'downleft':  from.x = -dist * 0.72; from.y = -dist * 0.72; break;
+      case 'downright': from.x = dist * 0.72; from.y = -dist * 0.72; break;
+    }
+    if (rot) from.rotation = rot;
+
+    gsap.from(els, {
+      ...from,
+      duration,
+      ease,
+      stagger,
+      scrollTrigger: scrub
+        ? { trigger, start, end, scrub }
+        : { trigger, start, toggleActions }
+    });
+  }
+
+  /* ------------------------------------------------------------
+     GSAP ScrollTrigger motions + precise pin + scrub
+     ------------------------------------------------------------ */
+  function splitWords(el) {
+    const existing = el.querySelectorAll('.split-word');
+    if (existing.length) return [...existing];
+
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) textNodes.push(node);
+
+    const words = [];
+    textNodes.forEach(tn => {
+      const parts = tn.textContent.split(/(\s+)/);
+      if (!parts.some(p => p.trim())) return;
+      const frag = document.createDocumentFragment();
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'split-word';
+          span.textContent = part;
+          frag.appendChild(span);
+          words.push(span);
+        }
+      });
+      tn.parentNode.replaceChild(frag, tn);
+    });
+    return words;
+  }
+
+  function initGSAP() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      console.warn('GSAP not available — static fallback active.');
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+    if (typeof ScrollToPlugin !== 'undefined') {
+      gsap.registerPlugin(ScrollToPlugin);
+      hasScrollTo = true;
+    }
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    // Globální default — všechny ScrollTrigery jsou obousměrné
+    ScrollTrigger.defaults({ toggleActions: 'play none none reverse' });
+
+    const mm = gsap.matchMedia();
+
+    /* ============ Motion-enabled branch ============ */
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+
+      const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      heroTl
+        .from('.hero .eyebrow', { x: -44, opacity: 0, duration: 0.75 })
+        .from('#heroTitle', { y: 60, opacity: 0, duration: 1.1 }, '-=0.45')
+        .from('#heroTitle .title-3d-face', { clipPath: 'inset(0 0 100% 0)', duration: 1.05, ease: 'power3.out' }, '-=1.05')
+        .from('.hero-lede', { y: 34, opacity: 0, duration: 0.85 }, '-=0.7')
+        .from('.hero-actions > *', { y: 24, opacity: 0, duration: 0.7, stagger: 0.1 }, '-=0.5')
+        .from('.hero-footnote', { y: 18, opacity: 0, duration: 0.7 }, '-=0.3')
+        .from('.hero-cue', { scaleY: 0, transformOrigin: 'top', duration: 0.7 }, '-=0.4')
+        .from('.hero-art-wrap', { x: 110, rotation: 4, opacity: 0, duration: 1.15 }, '-=1.15')
+        .from('.art-stage > *', { opacity: 0, duration: 0.7, stagger: 0.055 }, '-=0.75');
+
+      gsap.to('.hero-copy', {
+        yPercent: -8, opacity: 0.15, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+      });
+      gsap.to('.hero-art-wrap', {
+        yPercent: -14, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+      });
+
+      const copy = $('#manifestoCopy');
+      if (copy) {
+        const words = splitWords(copy);
+        if (words.length) {
+          gsap.set(words, { opacity: 0.12 });
+          gsap.to(words, {
+            opacity: 1, stagger: 0.06, duration: 0.32, ease: 'none',
+            scrollTrigger: { trigger: copy, start: 'top 82%', end: 'bottom 55%', scrub: 0.5 }
+          });
+        }
+      }
+      // Scrub sync pro klíčové nadpisy
+      flyIn([$('.manifesto-label')], { direction: 'left', distance: 44, rotate: -1.2, trigger: '#manifesto', start: 'top 84%', end: 'top 45%', scrub: 0.6 });
+      flyIn([$('.manifesto-aside')], { direction: 'right', distance: 44, rotate: 1.2, trigger: '#manifesto', start: 'top 84%', end: 'top 45%', scrub: 0.6 });
+
+      const pH = $('.principles .section-heading');
+      if (pH) {
+        flyIn([$('.eyebrow', pH)], { direction: 'left', distance: 44, rotate: -1.2, trigger: pH, start: 'top 86%', end: 'top 50%', scrub: 0.6 });
+        flyIn([$('h2', pH)], { direction: 'up', distance: 72, rotate: -1.2, duration: 1.05, trigger: pH, start: 'top 82%', end: 'top 45%', scrub: 0.6 });
+        flyIn([$('.section-intro', pH)], { direction: 'right', distance: 44, rotate: 1.2, trigger: pH, start: 'top 86%', end: 'top 50%', scrub: 0.6 });
+      }
+
+      gsap.from('.marquee', {
+        scaleX: 0.94, opacity: 0, transformOrigin: '50% 50%', duration: 1.0, ease: 'expo.out',
+        scrollTrigger: { trigger: '.marquee', start: 'top 92%', toggleActions: 'play none none reverse' }
+      });
+
+      gsap.fromTo('.interlude-big',
+        { yPercent: 18, opacity: 0.35 },
+        { yPercent: -10, opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: '#interlude', start: 'top 85%', end: 'bottom 40%', scrub: 0.6 } }
+      );
+      flyIn([$('.interlude-kicker')], { direction: 'left', distance: 44, rotate: -1.2, trigger: '#interlude', start: 'top 82%', end: 'top 50%', scrub: 0.6 });
+      gsap.from('.interlude-mark span', {
+        scaleY: 0, transformOrigin: '50% 100%', stagger: 0.07, ease: 'none',
+        scrollTrigger: { trigger: '#interlude', start: 'top 78%', end: 'center 45%', scrub: 0.6 }
+      });
+
+      const sH = $('.studio .section-heading');
+      if (sH) {
+        flyIn([$('.eyebrow', sH)], { direction: 'left', distance: 44, rotate: -1.2, trigger: sH, start: 'top 86%', end: 'top 50%', scrub: 0.6 });
+        flyIn([$('h2', sH)], { direction: 'up', distance: 72, rotate: -1.2, duration: 1.05, trigger: sH, start: 'top 82%', end: 'top 45%', scrub: 0.6 });
+        flyIn([$('.section-intro', sH)], { direction: 'right', distance: 44, rotate: 1.2, trigger: sH, start: 'top 86%', end: 'top 50%', scrub: 0.6 });
+      }
+
+      /* Studio preview — full-width fly-in (scrub) */
+      flyIn([$('.studio-preview')], { direction: 'up', distance: 70, duration: 1.1, trigger: '.studio-layout', start: 'top 80%', end: 'top 35%', scrub: 0.7 });
+      gsap.from('.preview-display > span', {
+        y: 30, opacity: 0, stagger: 0.09, duration: 0.9, ease: 'expo.out',
+        scrollTrigger: { trigger: '.preview-window', start: 'top 78%', toggleActions: 'play none none reverse' }
+      });
+
+      const spec = $('.specification');
+      flyIn([$('.spec-top')], { direction: 'left', distance: 44, rotate: -1, trigger: spec, start: 'top 84%', end: 'top 50%', scrub: 0.6 });
+      flyIn([$('#specTitle')], { direction: 'up', distance: 72, rotate: -1, duration: 1.05, trigger: spec, start: 'top 82%', end: 'top 45%', scrub: 0.6 });
+      gsap.to('.spec-draw', {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { trigger: '#specGrid', start: 'top 85%', end: 'top 45%', scrub: 0.5 }
+      });
+      $$('.spec-item').forEach((item, i) => {
+        gsap.from(item, {
+          x: i % 2 === 0 ? -30 : 30,
+          y: 44,
+          rotation: i % 2 === 0 ? -1.2 : 1.2,
+          opacity: 0,
+          duration: 0.95,
+          ease: 'expo.out',
+          scrollTrigger: {
+            trigger: item,
+            start: 'top 88%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      });
+
+      const closing = $('#closing');
+      flyIn([$('.eyebrow', closing)], { direction: 'left', distance: 44, rotate: -1.2, trigger: closing, start: 'top 82%', end: 'top 50%', scrub: 0.6 });
+      gsap.from('.closing-statement .title-3d-face', {
+        clipPath: 'inset(0 0 100% 0)', y: 30, duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: closing, start: 'top 78%', toggleActions: 'play none none reverse' }
+      });
+      flyIn([$('.pill-link', closing)], { direction: 'up', distance: 30, trigger: closing, start: 'top 74%', end: 'top 45%', scrub: 0.6 });
+
+      return () => {};
+    });
+
+    /* ============ PINNED Principles (desktop, tall) ============ */
+    mm.add('(min-width: 1024px) and (min-height: 760px)', () => {
+      const principleList = $('#principleList');
+      const rows = $$('.principle-row');
+      const lines = $$('.principle-row__line');
+
+      if (!principleList || rows.length < 3) return;
+
+      gsap.set(rows, { opacity: 0.28, scale: 0.94, filter: 'blur(0.5px)' });
+      gsap.set(lines, { scaleX: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: principleList,
+          start: 'top top',
+          end: '+=220%',
+          pin: true,
+          scrub: 0.8,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            if (!state.paused) {
+              const pinBoost = self.progress * 0.12;
+              if (pinBoost > state.targetEnergy) state.targetEnergy = pinBoost;
+            }
+          }
+        }
+      });
+
+      tl.to(rows[0], { opacity: 1, scale: 1.02, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, 0.02)
+        .to(lines[0], { scaleX: 1, duration: 0.16, ease: 'power2.out' }, 0.02)
+        .to(rows[0], { opacity: 0.28, scale: 0.94, filter: 'blur(0.5px)', duration: 0.12 }, 0.28)
+        .to(lines[0], { scaleX: 0, duration: 0.12 }, 0.28)
+        .to(rows[1], { opacity: 1, scale: 1.02, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, 0.31)
+        .to(lines[1], { scaleX: 1, duration: 0.16, ease: 'power2.out' }, 0.31)
+        .to(rows[1], { opacity: 0.28, scale: 0.94, filter: 'blur(0.5px)', duration: 0.12 }, 0.58)
+        .to(lines[1], { scaleX: 0, duration: 0.12 }, 0.58)
+        .to(rows[2], { opacity: 1, scale: 1.02, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, 0.64)
+        .to(lines[2], { scaleX: 1, duration: 0.16, ease: 'power2.out' }, 0.64)
+        .to({}, { duration: 0.2 }, 0.8);
+
+      return () => {
+        gsap.set(rows, { clearProps: 'opacity,transform,filter' });
+        gsap.set(lines, { clearProps: 'transform' });
+      };
+    });
+
+    /* ============ Principles fly-in (mobile / short) ============ */
+    mm.add('(max-width: 1023px), (max-height: 759px)', () => {
+      const rows = $$('.principle-row');
+      if (!rows.length) return;
+      rows.forEach((row, i) => {
+        gsap.from(row, {
+          x: i % 2 === 0 ? -44 : 44,
+          y: 44,
+          rotation: i % 2 === 0 ? -1.5 : 1.5,
+          opacity: 0,
+          duration: 0.95,
+          ease: 'expo.out',
+          scrollTrigger: {
+            trigger: row,
+            start: 'top 88%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      });
+      return () => {};
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Scroll handler (read → write batch)
+     ------------------------------------------------------------ */
+  function updateScrollProgress(y) {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    $('#scrollProgress').style.transform = `scaleY(${progress})`;
+  }
+
+  function onScroll() {
+    if (state.scrollQueued) return;
+    state.scrollQueued = true;
+
+    requestAnimationFrame(() => {
+      state.scrollQueued = false;
+
+      const y = window.scrollY;
+      const delta = y - state.lastScrollY;
+      state.lastScrollY = y;
+      state.scrollY = y;
+
+      const parallaxRects = state.parallaxEls.map(el => el.getBoundingClientRect());
+
+      if (!state.paused) {
+        const response = state.response / 100;
+        const rawVelocity = Math.max(-1, Math.min(1, delta / 42));
+        state.scrollVelocity = rawVelocity;
+
+        state.targetEnergy = Math.min(1, Math.abs(rawVelocity) * response);
+        if (state.targetEnergy > 0.001) ensureMotion();
+
+        if (state.parallaxOn) writeParallax(parallaxRects);
+
+        const skew = Math.max(-5, Math.min(5, -rawVelocity * 4));
+        root.style.setProperty('--marquee-skew', skew.toFixed(2) + 'deg');
+      }
+
+      updateScrollProgress(y);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ------------------------------------------------------------
+     Resize / visibility
+     ------------------------------------------------------------ */
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      buildGrainTextures();
+      if (!state.paused && state.grainOn) {
+        stopGrain();
+        startGrain();
+      }
+      updateParallax();
+      updateScrollProgress(window.scrollY);
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+      if (lenis) lenis.resize();
+    }, 180);
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopGrain();
+    } else if (!state.paused && state.grainOn) {
+      startGrain();
+    }
+  });
+
+  /* ------------------------------------------------------------
+     Reduced-motion change handler
+     ------------------------------------------------------------ */
+  reducedMotion.addEventListener?.('change', (event) => {
+    setPaused(event.matches);
+    if (event.matches) {
+      destroyLenis();
+    } else {
+      initLenis();
+      if (typeof ScrollTrigger !== 'undefined') {
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      }
+    }
+  });
+
+  /* ------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------ */
+  init3DTitles();
+  initParallax();
+  initLenis();
+  initGSAP();
+  applySettings();
+  bindAnchorSmooth();
+  setPaused(reducedMotion.matches);
+  updateScrollProgress(window.scrollY);
+  onScroll();
+
+  requestAnimationFrame(() => {
+    if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    if (lenis) lenis.resize();
+  });
+})();
+  </script>
+</body>
+</html>

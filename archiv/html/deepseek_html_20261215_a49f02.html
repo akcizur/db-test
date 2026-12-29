@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vibe — a dark AMOLED music streaming interface with playlists, charts, and a simulated player.">
+    <meta name="theme-color" content="#000000">
+    <title>Vibe — AMOLED Music Streaming</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        :root { color-scheme: dark; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: #000;
+            color: #f3f4f6;
+            overscroll-behavior: none;
+        }
+
+        /* ---------- Scrollbars ---------- */
+        html, body { scrollbar-width: thin; scrollbar-color: #1f1f23 transparent; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1f1f23; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2f2f37; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input[type="search"]::-webkit-search-decoration,
+        input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+        /* ---------- Focus ---------- */
+        :focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+
+        /* ---------- Skip link ---------- */
+        .skip-link {
+            position: fixed; top: -4rem; left: 1rem; z-index: 100;
+            padding: .6rem 1rem; border-radius: .75rem;
+            background: #0a0a0a; border: 1px solid #222; color: #fff;
+            font-size: .8rem; font-weight: 600; text-decoration: none;
+            transition: top .2s ease;
+        }
+        .skip-link:focus { top: 1rem; }
+
+        /* ---------- Neumorphic sidebar ---------- */
+        .neuro-sidebar {
+            background-color: #070707;
+            border-right: 1px solid #141414;
+            box-shadow: 12px 0 40px rgba(0, 0, 0, .85), inset -1px 0 0 rgba(255, 255, 255, .04);
+        }
+
+        .sidebar { transition: transform .3s cubic-bezier(.4, 0, .2, 1); }
+        @media (max-width: 767px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.is-open { transform: translateX(0); }
+        }
+
+        .sidebar-overlay {
+            position: fixed; inset: 0; z-index: 40;
+            background: rgba(0, 0, 0, .72);
+            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+            opacity: 0; visibility: hidden;
+            transition: opacity .3s ease, visibility .3s ease;
+        }
+        .sidebar-overlay.is-open { opacity: 1; visibility: visible; }
+        @media (min-width: 768px) { .sidebar-overlay { display: none; } }
+
+        .neuro-btn {
+            background-color: #0a0a0a;
+            box-shadow: 4px 4px 8px #000, -4px -4px 8px #171717;
+            transition: box-shadow .2s ease, transform .2s ease, color .2s ease;
+        }
+        .neuro-btn:hover {
+            box-shadow: 5px 5px 10px #000, -5px -5px 10px #1c1c1c;
+            transform: translateY(-1px);
+        }
+        .neuro-btn:active {
+            box-shadow: inset 3px 3px 6px #000, inset -3px -3px 6px #181818;
+            transform: translateY(1px);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #6b7280;
+            border: 1px solid transparent;
+            transition: color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+        .nav-link:hover {
+            color: #fff;
+            background-color: #0b0b0b;
+            box-shadow: 4px 4px 9px #000, -4px -4px 9px #191919;
+        }
+        .nav-link:active {
+            box-shadow: inset 3px 3px 6px #000, inset -3px -3px 6px #181818;
+            transform: translateY(1px);
+        }
+        .nav-link[aria-current="page"] {
+            color: #34d399;
+            background-color: #000;
+            border-color: rgba(255, 255, 255, .04);
+            box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1a1a1a;
+        }
+        .nav-link[aria-current="page"]::before {
+            content: "";
+            position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+            border-radius: 999px;
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, .6);
+        }
+
+        /* ---------- Flat AMOLED cards ---------- */
+        .amoled-card {
+            background-color: #0a0a0a;
+            border: 1px solid #161616;
+            transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+        }
+        .amoled-card:hover {
+            background-color: #101010;
+            border-color: #242424;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .55);
+        }
+        .album-card:hover { transform: translateY(-2px); }
+
+        /* ---------- Track rows ---------- */
+        .track-row {
+            border: 1px solid transparent;
+            transition: background-color .2s ease, border-color .2s ease;
+        }
+        .track-row:hover { background-color: #0b0b0b; border-color: #1f1f1f; }
+        .track-row.is-active { background-color: #0a0a0a; border-color: #242424; }
+
+        .track-num { color: #4b5563; }
+        .track-play { display: none; color: #fff; }
+        .track-eq { display: none; }
+
+        .track-row:hover .track-num { display: none; }
+        .track-row:hover .track-play { display: block; }
+
+        .track-row.is-active .track-num { display: none; }
+        .track-row.is-active .track-play { display: none; }
+        .track-row.is-active .track-eq { display: flex; }
+
+        .track-title { color: #d1d5db; transition: color .2s ease; }
+        .track-row:hover .track-title { color: #fff; }
+        .track-row.is-active .track-title,
+        .track-row.is-active:hover .track-title { color: #34d399; }
+
+        /* ---------- Equalizer ---------- */
+        @keyframes eq {
+            0%, 100% { transform: scaleY(.35); }
+            50% { transform: scaleY(1); }
+        }
+        .eq-bar {
+            transform-origin: bottom center;
+            animation: eq .9s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(1) { animation-delay: -.2s; }
+        .eq-bar:nth-child(2) { animation-delay: -.55s; }
+        .eq-bar:nth-child(3) { animation-delay: -.8s; }
+        body.is-paused .eq-bar { animation-play-state: paused; }
+
+        /* ---------- Control buttons ---------- */
+        .ctrl-btn {
+            color: #6b7280;
+            transition: color .2s ease, transform .2s ease;
+        }
+        .ctrl-btn:hover { color: #e5e7eb; }
+        .ctrl-btn:active { transform: scale(.92); }
+        .ctrl-btn.is-on, .ctrl-btn.is-on:hover { color: #34d399; }
+
+        /* ---------- Like button ---------- */
+        #np-like {
+            color: #6b7280;
+            transition: color .2s ease, transform .15s ease;
+        }
+        #np-like:hover { color: #9ca3af; }
+        #np-like:active { transform: scale(.88); }
+        #np-like.is-liked, #np-like.is-liked:hover { color: #34d399; }
+        #np-like svg path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+        #np-like.is-liked svg path { fill: currentColor; }
+
+        /* ---------- Custom range sliders ---------- */
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 16px;
+            background: transparent;
+            cursor: pointer;
+        }
+        .slider::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981 0%, #34d399 var(--p, 0%), #1f1f23 var(--p, 0%));
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            margin-top: -4px;
+            border-radius: 50%;
+            background: #fff;
+            opacity: 0;
+            box-shadow: 0 0 10px rgba(255, 255, 255, .55);
+            transition: opacity .2s ease;
+        }
+        .slider:hover::-webkit-slider-thumb,
+        .slider:focus-visible::-webkit-slider-thumb,
+        .slider:active::-webkit-slider-thumb { opacity: 1; }
+
+        .slider::-moz-range-track {
+            height: 4px;
+            border-radius: 999px;
+            background: #1f1f23;
+        }
+        .slider::-moz-range-progress {
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+        .slider::-moz-range-thumb {
+            height: 12px; width: 12px;
+            border: none; border-radius: 50%;
+            background: #fff;
+            opacity: 0;
+        }
+        .slider:hover::-moz-range-thumb { opacity: 1; }
+
+        /* ---------- Toast ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 6.5rem;
+            z-index: 60;
+            max-width: calc(100vw - 2rem);
+            transform: translate(-50%, .5rem);
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+        .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+        @media (min-width: 768px) { .toast { bottom: 8rem; } }
+
+        /* ---------- Reduced motion ---------- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+            html { scroll-behavior: auto; }
+            .eq-bar { animation: none; transform: scaleY(.7); }
+        }
+    </style>
+</head>
+
+<body class="h-[100dvh] overflow-hidden antialiased selection:bg-emerald-500/30">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="flex h-full w-full">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar neuro-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col md:static md:z-auto" aria-label="Sidebar">
+            <div class="flex items-center gap-3 p-6">
+                <div class="neuro-btn flex h-10 w-10 items-center justify-center rounded-xl text-emerald-400">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                </div>
+                <div class="text-xl font-extrabold tracking-tight text-white">Vibe.</div>
+                <button id="close-sidebar" type="button" class="ml-auto rounded-full p-2 text-gray-500 transition-colors hover:text-white md:hidden" aria-label="Close navigation">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="no-scrollbar mt-2 flex-1 space-y-3 overflow-y-auto px-4" aria-label="Primary">
+                <a href="#" class="nav-link group flex items-center gap-4 rounded-xl px-4 py-3 font-semibold" aria-current="page">
+                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    Home
+                </a>
+
+                <a href="#" class="nav-link group flex items-center gap-4 rounded-xl px-4 py-3 font-medium">
+                    <svg class="h-5 w-5 shrink-0 transition-colors group-hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Search
+                </a>
+
+                <a href="#" class="nav-link group flex items-center gap-4 rounded-xl px-4 py-3 font-medium">
+                    <svg class="h-5 w-5 shrink-0 transition-colors group-hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                    Your Library
+                </a>
+
+                <div class="pb-2 pt-6">
+                    <p class="px-4 text-[10px] font-bold uppercase tracking-widest text-gray-600">Playlists</p>
+                </div>
+
+                <div id="playlists" class="space-y-2">
+                    <a href="#" class="nav-link group flex items-center gap-3 rounded-xl px-4 py-2.5">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
+                            <svg class="h-3.5 w-3.5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </span>
+                        <span class="truncate text-sm font-medium">Liked Songs</span>
+                    </a>
+
+                    <a href="#" class="nav-link group flex items-center gap-3 rounded-xl px-4 py-2.5">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-blue-500 to-cyan-400 shadow-lg shadow-blue-500/20">
+                            <svg class="h-3.5 w-3.5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                            </svg>
+                        </span>
+                        <span class="truncate text-sm font-medium">Chill Vibes</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="mt-auto p-4">
+                <button id="new-playlist" type="button" class="neuro-btn group flex w-full items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-emerald-400">
+                    <svg class="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    New Playlist
+                </button>
+            </div>
+        </aside>
+
+        <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+        <!-- Main -->
+        <main id="main-content" class="flex min-w-0 flex-1 flex-col overflow-hidden bg-black" tabindex="-1">
+
+            <!-- Topbar -->
+            <header class="flex h-16 flex-shrink-0 items-center justify-between gap-3 border-b border-[#111] bg-black px-3 sm:px-4 md:h-20 md:px-8">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
+                    <button id="menu-btn" type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#222] bg-[#0a0a0a] text-gray-400 transition-colors hover:text-white md:hidden" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+
+                    <div class="hidden items-center gap-2 sm:flex">
+                        <button type="button" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#222] bg-[#111] text-gray-400 transition-colors hover:bg-[#222] hover:text-white" aria-label="Go back">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#222] bg-[#111] text-gray-400 transition-colors hover:bg-[#222] hover:text-white" aria-label="Go forward">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="group relative min-w-0 flex-1 md:ml-2 md:max-w-md">
+                        <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 transition-colors group-focus-within:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="search" type="search" placeholder="What do you want to listen to?" aria-label="Search tracks and playlists"
+                               class="w-full rounded-full border border-[#222] bg-[#0a0a0a] py-2.5 pl-11 pr-4 text-sm text-gray-200 placeholder-gray-600 transition-all focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50">
+                    </div>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-3">
+                    <button type="button" class="hidden rounded-full border border-emerald-400/30 px-4 py-2 text-[11px] font-bold tracking-wide text-emerald-400 transition-colors hover:bg-emerald-400/10 sm:block" data-toast="Premium is coming soon">UPGRADE TO PREMIUM</button>
+
+                    <button type="button" class="flex items-center gap-2 rounded-full border border-[#222] bg-[#0a0a0a] p-1 pr-3 transition-colors hover:bg-[#111]" aria-label="Account menu">
+                        <img src="https://i.pravatar.cc/150?img=47" alt="" width="28" height="28" class="h-7 w-7 rounded-full object-cover">
+                        <span class="hidden text-xs font-semibold text-gray-300 md:block">Sarah J.</span>
+                        <svg class="h-3 w-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable content -->
+            <div class="flex-1 overflow-y-auto p-4 pb-10 sm:p-6 md:p-8 lg:p-10">
+
+                <!-- Hero -->
+                <section class="mb-12" aria-labelledby="greeting">
+                    <h1 id="greeting" class="mb-6 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Good evening</h1>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <button type="button" class="amoled-card group flex w-full items-center overflow-hidden rounded-xl text-left" data-play-index="0">
+                            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200&h=200&fit=crop&amp;auto=format&amp;q=80" alt="" width="80" height="80" class="h-20 w-20 shrink-0 object-cover">
+                            <span class="flex min-w-0 flex-1 items-center justify-between gap-2 px-4">
+                                <span class="truncate font-bold text-gray-200 transition-colors group-hover:text-white">Daily Mix 1</span>
+                                <span class="flex h-10 w-10 shrink-0 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_0_15px_rgba(16,185,129,0.45)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-4 w-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                        </button>
+
+                        <button type="button" class="amoled-card group flex w-full items-center overflow-hidden rounded-xl text-left" data-play-index="1">
+                            <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&h=200&fit=crop&amp;auto=format&amp;q=80" alt="" width="80" height="80" class="h-20 w-20 shrink-0 object-cover">
+                            <span class="flex min-w-0 flex-1 items-center justify-between gap-2 px-4">
+                                <span class="truncate font-bold text-gray-200 transition-colors group-hover:text-white">Chill Hits</span>
+                                <span class="flex h-10 w-10 shrink-0 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_0_15px_rgba(16,185,129,0.45)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-4 w-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                        </button>
+
+                        <button type="button" class="amoled-card group flex w-full items-center overflow-hidden rounded-xl text-left" data-play-index="2">
+                            <img src="https://images.unsplash.com/photo-1493225457124-a1a2a5f5646f?w=200&h=200&fit=crop&amp;auto=format&amp;q=80" alt="" width="80" height="80" class="h-20 w-20 shrink-0 object-cover">
+                            <span class="flex min-w-0 flex-1 items-center justify-between gap-2 px-4">
+                                <span class="truncate font-bold text-gray-200 transition-colors group-hover:text-white">Top Pop 2024</span>
+                                <span class="flex h-10 w-10 shrink-0 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_0_15px_rgba(16,185,129,0.45)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-4 w-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Made For You -->
+                <section class="mb-12" aria-labelledby="made-for-you">
+                    <div class="mb-6 flex items-end justify-between">
+                        <h2 id="made-for-you" class="text-xl font-bold tracking-tight text-white">Made For You</h2>
+                        <button type="button" class="text-[10px] font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-emerald-400" data-toast="All playlists are already shown">Show all</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
+                        <button type="button" class="album-card amoled-card group block w-full rounded-xl p-4 text-left" data-search="midnight beats late night coding synthwave neon" data-play-index="0">
+                            <span class="relative mb-4 block">
+                                <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop&amp;auto=format&amp;q=80" alt="" width="400" height="400" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover shadow-lg">
+                                <span class="absolute bottom-2 right-2 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_4px_15px_rgba(16,185,129,0.5)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                            <span class="block truncate font-bold text-gray-200 transition-colors group-hover:text-white">Midnight Beats</span>
+                            <span class="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-gray-500">The perfect soundtrack for your late-night coding sessions.</span>
+                        </button>
+
+                        <button type="button" class="album-card amoled-card group block w-full rounded-xl p-4 text-left" data-search="acoustic sunrise morning soothing acoustic" data-play-index="2">
+                            <span class="relative mb-4 block">
+                                <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&h=400&fit=crop&amp;auto=format&amp;q=80" alt="" width="400" height="400" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover shadow-lg">
+                                <span class="absolute bottom-2 right-2 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_4px_15px_rgba(16,185,129,0.5)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                            <span class="block truncate font-bold text-gray-200 transition-colors group-hover:text-white">Acoustic Sunrise</span>
+                            <span class="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-gray-500">Start your day with these soothing acoustic tracks.</span>
+                        </button>
+
+                        <button type="button" class="album-card amoled-card group block w-full rounded-xl p-4 text-left" data-search="neon nights synthwave retro night drive" data-play-index="1">
+                            <span class="relative mb-4 block">
+                                <img src="https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=400&h=400&fit=crop&amp;auto=format&amp;q=80" alt="" width="400" height="400" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover shadow-lg">
+                                <span class="absolute bottom-2 right-2 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_4px_15px_rgba(16,185,129,0.5)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                            <span class="block truncate font-bold text-gray-200 transition-colors group-hover:text-white">Neon Nights</span>
+                            <span class="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-gray-500">Synthwave and retro vibes to power your night drive.</span>
+                        </button>
+
+                        <button type="button" class="album-card amoled-card group block w-full rounded-xl p-4 text-left" data-search="live at red rocks concert energy" data-play-index="5">
+                            <span class="relative mb-4 block">
+                                <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400&h=400&fit=crop&amp;auto=format&amp;q=80" alt="" width="400" height="400" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover shadow-lg">
+                                <span class="absolute bottom-2 right-2 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_4px_15px_rgba(16,185,129,0.5)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                            <span class="block truncate font-bold text-gray-200 transition-colors group-hover:text-white">Live at Red Rocks</span>
+                            <span class="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-gray-500">Experience the energy of a live concert.</span>
+                        </button>
+
+                        <button type="button" class="album-card amoled-card group block w-full rounded-xl p-4 text-left" data-search="focus flow instrumental concentrate study" data-play-index="3">
+                            <span class="relative mb-4 block">
+                                <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=400&fit=crop&amp;auto=format&amp;q=80" alt="" width="400" height="400" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover shadow-lg">
+                                <span class="absolute bottom-2 right-2 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-emerald-500 text-black opacity-0 shadow-[0_4px_15px_rgba(16,185,129,0.5)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100" aria-hidden="true">
+                                    <svg class="h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </span>
+                            <span class="block truncate font-bold text-gray-200 transition-colors group-hover:text-white">Focus Flow</span>
+                            <span class="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-gray-500">Instrumental beats to help you concentrate.</span>
+                        </button>
+
+                        <p id="album-empty" class="col-span-full hidden py-8 text-center text-sm text-gray-500">No playlists match your search.</p>
+                    </div>
+                </section>
+
+                <!-- Bottom area -->
+                <div class="mb-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+                    <!-- Top tracks -->
+                    <section class="lg:col-span-2" aria-labelledby="top-tracks">
+                        <div class="mb-4 flex items-end justify-between">
+                            <h2 id="top-tracks" class="text-xl font-bold tracking-tight text-white">Top Tracks Today</h2>
+                            <button type="button" class="text-[10px] font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-emerald-400" data-toast="Full chart coming soon">See more</button>
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-4 border-b border-[#1a1a1a] px-3 pb-3 text-[10px] font-bold uppercase tracking-wider text-gray-600" aria-hidden="true">
+                            <div class="col-span-1 text-center">#</div>
+                            <div class="col-span-9 sm:col-span-6">Title</div>
+                            <div class="col-span-4 hidden sm:block">Album</div>
+                            <div class="col-span-2 text-right sm:col-span-1">
+                                <svg class="inline-block h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div id="track-list" class="mt-2 space-y-1"></div>
+                        <p id="track-empty" class="hidden px-3 py-8 text-center text-sm text-gray-500">No tracks match your search.</p>
+                    </section>
+
+                    <!-- Right column -->
+                    <div class="space-y-6">
+
+                        <!-- Stats -->
+                        <section class="amoled-card rounded-2xl p-6" aria-labelledby="stats-heading">
+                            <h3 id="stats-heading" class="mb-5 text-sm font-bold text-white">Your Listening Stats</h3>
+
+                            <div class="mb-6 flex items-center justify-between gap-4">
+                                <div class="relative flex h-16 w-16 shrink-0 items-center justify-center">
+                                    <svg class="h-full w-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                                        <path stroke="#1f1f23" stroke-width="4" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                        <path stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-dasharray="75, 100" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                    </svg>
+                                    <span class="absolute text-xs font-bold text-white">75%</span>
+                                </div>
+                                <div class="text-right">
+                                    <p class="mb-1 text-[10px] uppercase tracking-wider text-gray-500">Weekly Goal</p>
+                                    <p class="text-lg font-extrabold text-emerald-400">12.5 hrs</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="rounded-xl border border-[#222] bg-black p-3">
+                                    <p class="mb-1 text-[9px] uppercase tracking-wider text-gray-500">Top Genre</p>
+                                    <p class="text-xs font-bold text-gray-200">Synthwave</p>
+                                </div>
+                                <div class="rounded-xl border border-[#222] bg-black p-3">
+                                    <p class="mb-1 text-[9px] uppercase tracking-wider text-gray-500">Top Artist</p>
+                                    <p class="text-xs font-bold text-gray-200">Neon Artist</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Promo -->
+                        <section class="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-indigo-600 to-purple-700 p-6 shadow-[0_8px_30px_rgba(79,70,229,0.15)]">
+                            <div class="absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-white/10 blur-xl" aria-hidden="true"></div>
+                            <div class="relative z-10">
+                                <h3 class="mb-1 text-lg font-extrabold leading-tight tracking-tight text-white">Go Premium</h3>
+                                <p class="mb-4 text-[11px] leading-relaxed text-indigo-100/90">Ad-free music, offline playback, and high-fidelity audio.</p>
+                                <button type="button" class="w-full rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-indigo-700 shadow-md transition-all hover:scale-[1.02] hover:bg-gray-100" data-toast="Your 3-month free trial is ready">Get 3 months free</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player -->
+            <footer class="flex-shrink-0 border-t border-[#111] bg-black">
+                <div class="h-0.5 w-full bg-[#141414] md:hidden" aria-hidden="true">
+                    <div id="mobile-progress" class="h-full w-0 bg-emerald-500"></div>
+                </div>
+
+                <div class="flex h-20 items-center gap-3 px-3 md:h-24 md:gap-4 md:px-6">
+
+                    <!-- Now playing -->
+                    <div class="flex min-w-0 flex-1 items-center gap-3 md:w-1/4 md:flex-none">
+                        <img id="np-cover" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=200&h=200&fit=crop&amp;auto=format&amp;q=80" alt="" width="56" height="56" class="h-12 w-12 shrink-0 rounded-lg border border-[#222] object-cover md:h-14 md:w-14">
+                        <div class="min-w-0">
+                            <p id="np-title" class="truncate text-sm font-bold text-white">Midnight City Lights</p>
+                            <p id="np-artist" class="truncate text-xs text-gray-500">Neon Artist</p>
+                        </div>
+                        <button id="np-like" type="button" class="ml-1 shrink-0 rounded-full p-2" aria-label="Like current track" aria-pressed="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Mobile controls -->
+                    <div class="flex items-center gap-1 md:hidden">
+                        <button type="button" class="js-toggle-play flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform active:scale-95" aria-label="Pause">
+                            <svg class="icon-pause h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            <svg class="icon-play hidden h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                        <button type="button" class="js-next ctrl-btn rounded-full p-2" aria-label="Next track">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Desktop controls -->
+                    <div class="hidden min-w-0 flex-1 flex-col items-center justify-center md:flex md:max-w-2xl">
+                        <div class="mb-2 flex items-center gap-4">
+                            <button id="btn-shuffle" type="button" class="ctrl-btn rounded-full p-2" aria-label="Shuffle" aria-pressed="false">
+                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
+                                </svg>
+                            </button>
+
+                            <button type="button" class="js-prev ctrl-btn rounded-full p-2" aria-label="Previous track">
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                            </button>
+
+                            <button type="button" class="js-toggle-play flex h-11 w-11 items-center justify-center rounded-full bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.15)] transition-transform hover:scale-105 active:scale-95" aria-label="Pause">
+                                <svg class="icon-pause h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                <svg class="icon-play hidden h-5 w-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+
+                            <button type="button" class="js-next ctrl-btn rounded-full p-2" aria-label="Next track">
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+
+                            <button id="btn-repeat" type="button" class="ctrl-btn rounded-full p-2" aria-label="Repeat: off" aria-pressed="false">
+                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex w-full items-center gap-3">
+                            <span id="cur-time" class="w-9 text-right text-[10px] font-medium tabular-nums text-gray-500">1:24</span>
+                            <input id="progress" type="range" min="0" max="100" step="0.1" value="0" class="slider flex-1" aria-label="Seek">
+                            <span id="dur-time" class="w-9 text-[10px] font-medium tabular-nums text-gray-500">3:42</span>
+                        </div>
+                    </div>
+
+                    <!-- Desktop right controls -->
+                    <div class="hidden w-1/4 items-center justify-end gap-2 md:flex">
+                        <button type="button" class="ctrl-btn rounded-full p-2" aria-label="Queue" data-toast="Queue is empty">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                            </svg>
+                        </button>
+
+                        <button type="button" class="ctrl-btn rounded-full p-2" aria-label="Connect to a device" data-toast="No devices found">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button id="btn-mute" type="button" class="ctrl-btn rounded-full p-1.5" aria-label="Mute" aria-pressed="false">
+                                <svg id="icon-vol-on" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                </svg>
+                                <svg id="icon-vol-off" class="hidden h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                                    <path d="M23 9l-6 6M17 9l6 6"/>
+                                </svg>
+                            </button>
+                            <input id="volume" type="range" min="0" max="100" value="80" class="slider w-24" aria-label="Volume">
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite" class="toast rounded-full border border-[#222] bg-[#0a0a0a] px-4 py-2 text-xs font-medium text-gray-200 shadow-2xl"></div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const $ = (sel, root = document) => root.querySelector(sel);
+            const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+            const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+            }[c]));
+
+            const fmt = (sec) => {
+                sec = Math.max(0, Math.floor(sec));
+                return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+            };
+
+            /* ------------------------------------------------------------------
+             * Demo library. Playback is simulated (no audio files required).
+             * To use real audio, add an `audio` URL to each track and drive
+             * state.time from an <audio> element's timeupdate event instead.
+             * ------------------------------------------------------------------ */
+            const TRACKS = [
+                { title: 'Midnight City Lights', artist: 'Neon Artist',   album: 'Midnight Beats',   duration: 222, cover: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=200&h=200&fit=crop&auto=format&q=80' },
+                { title: 'Retrograde',           artist: 'Synth Wave',    album: 'Neon Nights',      duration: 255, cover: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=200&h=200&fit=crop&auto=format&q=80' },
+                { title: 'Morning Dew',          artist: 'Acoustic Bros', album: 'Acoustic Sunrise', duration: 175, cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop&auto=format&q=80' },
+                { title: 'Velvet Sky',           artist: 'Luna Ray',      album: 'Midnight Beats',   duration: 198, cover: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200&h=200&fit=crop&auto=format&q=80' },
+                { title: 'Golden Hour',          artist: 'Acoustic Bros', album: 'Acoustic Sunrise', duration: 214, cover: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&h=200&fit=crop&auto=format&q=80' },
+                { title: 'Static Dreams',        artist: 'Synth Wave',    album: 'Neon Nights',      duration: 241, cover: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=200&h=200&fit=crop&auto=format&q=80' },
+            ];
+
+            const state = {
+                index: 0,
+                playing: true,
+                time: 84,               // start partway through, as in the original design
+                shuffle: false,
+                repeat: 'off',          // 'off' | 'all' | 'one'
+                volume: 80,
+                muted: false,
+                liked: new Set([0]),
+            };
+
+            let lastVolume = 80;
+            let seeking = false;
+
+            const els = {
+                list:         $('#track-list'),
+                trackEmpty:   $('#track-empty'),
+                albumEmpty:   $('#album-empty'),
+                search:       $('#search'),
+                progress:     $('#progress'),
+                mobileBar:    $('#mobile-progress'),
+                curTime:      $('#cur-time'),
+                durTime:      $('#dur-time'),
+                title:        $('#np-title'),
+                artist:       $('#np-artist'),
+                cover:        $('#np-cover'),
+                like:         $('#np-like'),
+                volume:       $('#volume'),
+                mute:         $('#btn-mute'),
+                volOn:        $('#icon-vol-on'),
+                volOff:       $('#icon-vol-off'),
+                shuffle:      $('#btn-shuffle'),
+                repeat:       $('#btn-repeat'),
+                sidebar:      $('#sidebar'),
+                overlay:      $('#sidebar-overlay'),
+                menuBtn:      $('#menu-btn'),
+                closeSidebar: $('#close-sidebar'),
+                toast:        $('#toast'),
+                greeting:     $('#greeting'),
+                playlists:    $('#playlists'),
+                newPlaylist:  $('#new-playlist'),
+            };
+
+            /* ---------------- Rendering ---------------- */
+
+            function trackRowHTML(t, i) {
+                const searchText = `${t.title} ${t.artist} ${t.album}`.toLowerCase();
+                return `
+                <button type="button"
+                        class="track-row group grid w-full grid-cols-12 items-center gap-4 rounded-xl px-3 py-2.5 text-left"
+                        data-index="${i}" data-search="${esc(searchText)}">
+                    <span class="col-span-1 flex items-center justify-center">
+                        <span class="track-num text-sm tabular-nums">${i + 1}</span>
+                        <svg class="track-play h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        <span class="track-eq h-3.5 items-end gap-0.5" aria-hidden="true">
+                            <span class="eq-bar h-2.5 w-1 rounded-full bg-emerald-500"></span>
+                            <span class="eq-bar h-3.5 w-1 rounded-full bg-emerald-500"></span>
+                            <span class="eq-bar h-1.5 w-1 rounded-full bg-emerald-500"></span>
+                        </span>
+                    </span>
+                    <span class="col-span-9 flex min-w-0 items-center gap-3 sm:col-span-6">
+                        <img src="${t.cover}" alt="" width="40" height="40" loading="lazy" decoding="async"
+                             class="h-10 w-10 shrink-0 rounded object-cover">
+                        <span class="min-w-0">
+                            <span class="track-title block truncate text-sm font-semibold">${esc(t.title)}</span>
+                            <span class="block truncate text-xs text-gray-500">${esc(t.artist)}</span>
+                        </span>
+                    </span>
+                    <span class="col-span-4 hidden truncate text-xs text-gray-500 sm:block">${esc(t.album)}</span>
+                    <span class="col-span-2 text-right text-xs tabular-nums text-gray-500 sm:col-span-1">${fmt(t.duration)}</span>
+                </button>`;
+            }
+
+            function renderTracks() {
+                els.list.innerHTML = TRACKS.map(trackRowHTML).join('');
+            }
+
+            /* ---------------- Player ---------------- */
+
+            function setActiveRow() {
+                $$('.track-row', els.list).forEach((row) => {
+                    const active = Number(row.dataset.index) === state.index;
+                    row.classList.toggle('is-active', active);
+                    if (active) row.setAttribute('aria-current', 'true');
+                    else row.removeAttribute('aria-current');
+                });
+            }
+
+            function updateProgress() {
+                const t = TRACKS[state.index];
+                const pct = t.duration ? Math.min(100, (state.time / t.duration) * 100) : 0;
+
+                if (!seeking) els.progress.value = state.time;
+                els.progress.max = t.duration;
+                els.progress.style.setProperty('--p', pct + '%');
+                els.curTime.textContent = fmt(state.time);
+                els.mobileBar.style.width = pct + '%';
+            }
+
+            function updatePlayer() {
+                const t = TRACKS[state.index];
+                els.title.textContent = t.title;
+                els.artist.textContent = t.artist;
+                els.cover.src = t.cover;
+                els.cover.alt = `Cover art for ${t.album} by ${t.artist}`;
+                els.durTime.textContent = fmt(t.duration);
+
+                const liked = state.liked.has(state.index);
+                els.like.classList.toggle('is-liked', liked);
+                els.like.setAttribute('aria-pressed', String(liked));
+
+                updateProgress();
+            }
+
+            function setPlaying(playing) {
+                state.playing = playing;
+
+                $$('.js-toggle-play').forEach((btn) => {
+                    btn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+                    const playIcon = btn.querySelector('.icon-play');
+                    const pauseIcon = btn.querySelector('.icon-pause');
+                    if (playIcon) playIcon.classList.toggle('hidden', playing);
+                    if (pauseIcon) pauseIcon.classList.toggle('hidden', !playing);
+                });
+
+                document.body.classList.toggle('is-paused', !playing);
+            }
+
+            function playIndex(i, autoplay = true) {
+                state.index = (i + TRACKS.length) % TRACKS.length;
+                state.time = 0;
+                setActiveRow();
+                updatePlayer();
+                if (autoplay) setPlaying(true);
+            }
+
+            function nextTrack(auto = false) {
+                if (auto && state.repeat === 'one') {
+                    state.time = 0;
+                    updateProgress();
+                    return;
+                }
+
+                if (auto && state.repeat === 'off' && !state.shuffle && state.index === TRACKS.length - 1) {
+                    // End of playlist: stop
+                    state.time = 0;
+                    setPlaying(false);
+                    updatePlayer();
+                    return;
+                }
+
+                let next;
+                if (state.shuffle) {
+                    do {
+                        next = Math.floor(Math.random() * TRACKS.length);
+                    } while (next === state.index && TRACKS.length > 1);
+                } else {
+                    next = (state.index + 1) % TRACKS.length;
+                }
+                playIndex(next, true);
+            }
+
+            function prevTrack() {
+                if (state.time > 3) {
+                    state.time = 0;
+                    updateProgress();
+                    return;
+                }
+                playIndex((state.index - 1 + TRACKS.length) % TRACKS.length, true);
+            }
+
+            /* ---------------- Volume ---------------- */
+
+            function updateVolumeUI() {
+                const v = state.muted ? 0 : state.volume;
+                els.volume.value = v;
+                els.volume.style.setProperty('--p', v + '%');
+
+                const silent = state.muted || v === 0;
+                els.volOn.classList.toggle('hidden', silent);
+                els.volOff.classList.toggle('hidden', !silent);
+                els.mute.setAttribute('aria-pressed', String(silent));
+                els.mute.setAttribute('aria-label', silent ? 'Unmute' : 'Mute');
+            }
+
+            /* ---------------- Toast ---------------- */
+
+            let toastTimer;
+            function showToast(message) {
+                els.toast.textContent = message;
+                els.toast.classList.add('is-visible');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 2200);
+            }
+
+            /* ---------------- Sidebar (mobile) ---------------- */
+
+            function openSidebar() {
+                els.sidebar.classList.add('is-open');
+                els.overlay.classList.add('is-open');
+                els.menuBtn.setAttribute('aria-expanded', 'true');
+                const first = els.sidebar.querySelector('.nav-link');
+                if (first) setTimeout(() => first.focus(), 60);
+            }
+
+            function closeSidebar() {
+                if (!els.sidebar.classList.contains('is-open')) return;
+                els.sidebar.classList.remove('is-open');
+                els.overlay.classList.remove('is-open');
+                els.menuBtn.setAttribute('aria-expanded', 'false');
+                els.menuBtn.focus();
+            }
+
+            /* ---------------- Greeting ---------------- */
+
+            function updateGreeting() {
+                const h = new Date().getHours();
+                els.greeting.textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+            }
+
+            /* ---------------- Events ---------------- */
+
+            function bindEvents() {
+                // Play / pause (both desktop and mobile buttons)
+                $$('.js-toggle-play').forEach((btn) =>
+                    btn.addEventListener('click', () => setPlaying(!state.playing))
+                );
+
+                $$('.js-next').forEach((btn) =>
+                    btn.addEventListener('click', () => nextTrack(false))
+                );
+                $$('.js-prev').forEach((btn) =>
+                    btn.addEventListener('click', () => prevTrack())
+                );
+
+                // Track rows (event delegation, rows are rendered dynamically)
+                els.list.addEventListener('click', (e) => {
+                    const row = e.target.closest('.track-row');
+                    if (!row) return;
+                    const i = Number(row.dataset.index);
+                    if (i === state.index) {
+                        setPlaying(!state.playing);
+                    } else {
+                        playIndex(i, true);
+                    }
+                });
+
+                // Hero / album play buttons
+                $$('[data-play-index]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        playIndex(Number(btn.dataset.playIndex), true);
+                    });
+                });
+
+                // Progress seek
+                els.progress.addEventListener('pointerdown', () => { seeking = true; });
+                els.progress.addEventListener('input', (e) => {
+                    state.time = Number(e.target.value);
+                    updateProgress();
+                });
+                els.progress.addEventListener('change', () => { seeking = false; });
+                window.addEventListener('pointerup', () => { seeking = false; });
+
+                // Volume
+                els.volume.addEventListener('input', (e) => {
+                    const v = Number(e.target.value);
+                    state.volume = v;
+                    state.muted = v === 0;
+                    if (v > 0) lastVolume = v;
+                    updateVolumeUI();
+                });
+
+                els.mute.addEventListener('click', () => {
+                    if (state.muted || state.volume === 0) {
+                        state.muted = false;
+                        state.volume = lastVolume || 80;
+                    } else {
+                        lastVolume = state.volume;
+                        state.muted = true;
+                    }
+                    updateVolumeUI();
+                });
+
+                // Shuffle
+                els.shuffle.addEventListener('click', () => {
+                    state.shuffle = !state.shuffle;
+                    els.shuffle.classList.toggle('is-on', state.shuffle);
+                    els.shuffle.setAttribute('aria-pressed', String(state.shuffle));
+                    showToast(state.shuffle ? 'Shuffle on' : 'Shuffle off');
+                });
+
+                // Repeat cycling: off → all → one → off
+                const repeatModes = ['off', 'all', 'one'];
+                els.repeat.addEventListener('click', () => {
+                    const nextMode = repeatModes[(repeatModes.indexOf(state.repeat) + 1) % repeatModes.length];
+                    state.repeat = nextMode;
+                    const on = nextMode !== 'off';
+                    els.repeat.classList.toggle('is-on', on);
+                    els.repeat.setAttribute('aria-pressed', String(on));
+                    els.repeat.setAttribute('aria-label', `Repeat: ${nextMode}`);
+                    showToast(nextMode === 'off' ? 'Repeat off' : nextMode === 'all' ? 'Repeat all' : 'Repeat one');
+                });
+
+                // Like current track
+                els.like.addEventListener('click', () => {
+                    if (state.liked.has(state.index)) {
+                        state.liked.delete(state.index);
+                        showToast('Removed from Liked Songs');
+                    } else {
+                        state.liked.add(state.index);
+                        showToast('Added to Liked Songs');
+                    }
+                    updatePlayer();
+                });
+
+                // Search filter
+                els.search.addEventListener('input', () => {
+                    const q = els.search.value.trim().toLowerCase();
+
+                    let visibleTracks = 0;
+                    $$('.track-row', els.list).forEach((row) => {
+                        const match = !q || row.dataset.search.includes(q);
+                        row.classList.toggle('hidden', !match);
+                        if (match) visibleTracks++;
+                    });
+                    els.trackEmpty.classList.toggle('hidden', visibleTracks > 0);
+
+                    let visibleAlbums = 0;
+                    $$('.album-card').forEach((card) => {
+                        const match = !q || card.dataset.search.includes(q);
+                        card.classList.toggle('hidden', !match);
+                        if (match) visibleAlbums++;
+                    });
+                    els.albumEmpty.classList.toggle('hidden', visibleAlbums > 0);
+                });
+
+                // Sidebar navigation (event delegation covers dynamically added playlists)
+                document.addEventListener('click', (e) => {
+                    const link = e.target.closest('.nav-link');
+                    if (!link) return;
+                    e.preventDefault();
+                    $$('.nav-link').forEach((l) => l.removeAttribute('aria-current'));
+                    link.setAttribute('aria-current', 'page');
+                    if (window.matchMedia('(max-width: 767px)').matches) closeSidebar();
+                });
+
+                // Mobile drawer
+                els.menuBtn.addEventListener('click', openSidebar);
+                els.overlay.addEventListener('click', closeSidebar);
+                if (els.closeSidebar) els.closeSidebar.addEventListener('click', closeSidebar);
+
+                // Generic toast buttons
+                $$('[data-toast]').forEach((btn) => {
+                    btn.addEventListener('click', () => showToast(btn.dataset.toast));
+                });
+
+                // New playlist
+                const gradients = [
+                    ['#10b981', '#0d9488'],
+                    ['#d946ef', '#7c3aed'],
+                    ['#fbbf24', '#ea580c'],
+                    ['#38bdf8', '#2563eb'],
+                    ['#fb7185', '#db2777'],
+                ];
+                let playlistCount = 0;
+
+                els.newPlaylist.addEventListener('click', () => {
+                    playlistCount++;
+                    const name = `My Playlist ${playlistCount}`;
+                    const [c1, c2] = gradients[playlistCount % gradients.length];
+
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.className = 'nav-link group flex items-center gap-3 rounded-xl px-4 py-2.5';
+                    a.innerHTML = `
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md shadow-lg"
+                              style="background-image: linear-gradient(135deg, ${c1}, ${c2})">
+                            <svg class="h-3.5 w-3.5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                            </svg>
+                        </span>
+                        <span class="truncate text-sm font-medium">${esc(name)}</span>`;
+
+                    els.playlists.appendChild(a);
+                    showToast(`"${name}" created`);
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') { closeSidebar(); return; }
+
+                    const target = e.target;
+                    if (!(target instanceof Element)) return;
+                    if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+                    if (e.code === 'Space') {
+                        if (target.closest('button, a')) return;
+                        e.preventDefault();
+                        setPlaying(!state.playing);
+                    } else if (e.key === 'ArrowRight' && e.shiftKey) {
+                        e.preventDefault();
+                        nextTrack(false);
+                    } else if (e.key === 'ArrowLeft' && e.shiftKey) {
+                        e.preventDefault();
+                        prevTrack();
+                    } else if (e.key === 'm' || e.key === 'M') {
+                        els.mute.click();
+                    }
+                });
+            }
+
+            /* ---------------- Playback clock ---------------- */
+
+            function startClock() {
+                let last = performance.now();
+
+                setInterval(() => {
+                    const now = performance.now();
+                    const dt = Math.min((now - last) / 1000, 1); // clamp huge jumps
+                    last = now;
+
+                    if (!state.playing) return;
+
+                    const track = TRACKS[state.index];
+                    state.time += dt;
+
+                    if (state.time >= track.duration) {
+                        nextTrack(true);
+                    } else {
+                        updateProgress();
+                    }
+                }, 250);
+            }
+
+            /* ---------------- Init ---------------- */
+
+            renderTracks();
+            setActiveRow();
+            updatePlayer();
+            setPlaying(state.playing);
+            updateVolumeUI();
+            updateGreeting();
+            bindEvents();
+            startClock();
+        })();
+    </script>
+</body>
+</html>

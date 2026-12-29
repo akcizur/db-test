@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iOS 27 · Neutral</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* NEUTRAL PALETTE - vše v šedé */
+            --bg-base: #0a0a0a;
+            --bg-elevated: #141414;
+            --bg-surface: #1c1c1e;
+            
+            --glass-bg: rgba(28, 28, 30, 0.6);
+            --glass-bg-hover: rgba(44, 44, 46, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-strong: rgba(255, 255, 255, 0.14);
+            
+            /* TEXT - pouze stupně bílé/šedé */
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --text-tertiary: #6e6e73;
+            --text-quaternary: #48484a;
+            
+            /* SUBTILNÍ AKCENTY - pouze tlumené */
+            --accent: #e5e5e7;
+            --accent-soft: rgba(229, 229, 231, 0.1);
+            --accent-soft-hover: rgba(229, 229, 231, 0.15);
+            
+            /* Neutrální stavy */
+            --success: #8e8e93;
+            --warning: #8e8e93;
+            --danger: #8e8e93;
+            
+            --radius-xs: 10px;
+            --radius-sm: 14px;
+            --radius-md: 20px;
+            --radius-lg: 26px;
+            --radius-xl: 34px;
+            
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-base);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* =========================================
+           JEMNÉ POZADÍ - bez barevných gradientů
+           ========================================= */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(255,255,255,0.02) 0%, transparent 50%);
+        }
+
+        /* =========================================
+           APP SHELL
+           ========================================= */
+        .app-shell {
+            display: flex;
+            height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =========================================
+           SIDEBAR (PC)
+           ========================================= */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-elevated);
+            border-right: 1px solid var(--glass-border);
+            padding: 32px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 20px; font-weight: 700;
+            margin-bottom: 40px; padding-left: 8px;
+            letter-spacing: -0.4px;
+        }
+        .brand-icon {
+            width: 32px; height: 32px;
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xs);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .nav-section { margin-bottom: 28px; }
+        .nav-label {
+            font-size: 11px; color: var(--text-tertiary);
+            text-transform: uppercase; letter-spacing: 1.2px;
+            font-weight: 600; margin-bottom: 10px; padding-left: 12px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 11px 14px; margin-bottom: 2px;
+            border-radius: var(--radius-xs);
+            color: var(--text-secondary);
+            font-size: 14px; font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s var(--ease);
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+        }
+
+        .nav-item.active {
+            background: var(--accent-soft);
+            color: var(--text-primary);
+            border-color: var(--glass-border);
+        }
+
+        .nav-item i { width: 18px; text-align: center; font-size: 14px; }
+        
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--text-quaternary);
+            color: var(--text-primary);
+            font-size: 11px; font-weight: 600;
+            padding: 1px 7px; border-radius: 8px;
+        }
+        
+        .nav-item.active .badge {
+            background: var(--text-secondary);
+            color: var(--bg-base);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .sidebar-footer:hover { border-color: var(--glass-border-strong); }
+        .sidebar-footer img {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid var(--glass-border-strong);
+            filter: grayscale(100%);
+        }
+        .user-info h4 { font-size: 13px; font-weight: 600; }
+        .user-info p { font-size: 11px; color: var(--text-tertiary); }
+
+        /* =========================================
+           MAIN
+           ========================================= */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* DYNAMIC ISLAND */
+        .dynamic-island {
+            position: absolute;
+            top: 12px; left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            height: 32px; min-width: 100px;
+            border-radius: 18px;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s var(--spring);
+            cursor: pointer;
+        }
+
+        .island-dot {
+            width: 6px; height: 6px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+        }
+        .island-text { 
+            font-size: 11px; font-weight: 500; 
+            opacity: 0; transition: opacity 0.3s;
+            color: var(--text-primary);
+        }
+        .dynamic-island.expanded { min-width: 200px; }
+        .dynamic-island.expanded .island-text { opacity: 1; }
+
+        /* TOP BAR */
+        .top-bar {
+            padding: 24px 32px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.6px;
+            margin-bottom: 2px;
+            color: var(--text-primary);
+        }
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            font-weight: 400;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            width: 40px; height: 40px;
+            border-radius: var(--radius-xs);
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.25s var(--ease);
+            position: relative;
+        }
+        .icon-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--glass-border-strong);
+            background: var(--bg-elevated);
+        }
+        .icon-btn .notif-dot {
+            position: absolute;
+            top: 8px; right: 8px;
+            width: 6px; height: 6px;
+            background: var(--text-primary);
+            border-radius: 50%;
+        }
+
+        .user-avatar-btn {
+            width: 40px; height: 40px;
+            border-radius: var(--radius-xs);
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border-strong);
+            color: var(--text-primary);
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .user-avatar-btn:hover { background: var(--bg-elevated); }
+
+        /* SCROLL AREA */
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 100px;
+        }
+        .scroll-area::-webkit-scrollbar { width: 5px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+        }
+
+        /* VIEWS */
+        .view { display: none; animation: viewIn 0.4s var(--ease); }
+        .view.active { display: block; }
+
+        @keyframes viewIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           GLASS CARD - NEUTRÁLNÍ
+           ========================================= */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            position: relative;
+            transition: all 0.3s var(--ease);
+        }
+        .card:hover {
+            border-color: var(--glass-border-strong);
+            background: var(--bg-elevated);
+        }
+
+        /* =========================================
+           DASHBOARD GRID
+           ========================================= */
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 14px;
+        }
+
+        /* Weather - neutrální */
+        .w-weather {
+            grid-column: span 4;
+            min-height: 150px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            background: linear-gradient(160deg, #1c1c1e 0%, #141414 100%);
+        }
+        .w-weather .wc-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .w-weather .wc-loc { 
+            font-size: 11px; font-weight: 500; 
+            color: var(--text-tertiary);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .w-weather .wc-temp { 
+            font-size: 40px; font-weight: 200; 
+            line-height: 1; 
+            color: var(--text-primary);
+            letter-spacing: -2px;
+        }
+        .w-weather .wc-icon { 
+            font-size: 24px; 
+            color: var(--text-tertiary);
+        }
+        .w-weather .wc-desc { 
+            font-size: 12px; 
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Music */
+        .w-music {
+            grid-column: span 4;
+            min-height: 150px;
+            display: flex; gap: 16px; align-items: center;
+        }
+        .album-art {
+            width: 76px; height: 76px; border-radius: var(--radius-sm); flex-shrink: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--glass-border-strong);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 22px;
+            color: var(--text-secondary);
+        }
+        .music-info { flex: 1; min-width: 0; }
+        .music-info .mtitle { 
+            font-size: 14px; font-weight: 600; 
+            margin-bottom: 2px; 
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            color: var(--text-primary);
+        }
+        .music-info .martist { 
+            font-size: 12px; 
+            color: var(--text-tertiary); 
+            margin-bottom: 12px;
+        }
+        .music-controls { display: flex; gap: 16px; align-items: center; }
+        .music-controls i { 
+            font-size: 13px; cursor: pointer; 
+            color: var(--text-secondary);
+            transition: 0.2s; 
+        }
+        .music-controls i:hover { color: var(--text-primary); }
+        .music-controls .play-btn { 
+            font-size: 18px !important; 
+            color: var(--text-primary) !important; 
+        }
+
+        /* Health */
+        .w-health {
+            grid-column: span 4;
+            min-height: 150px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+        }
+        .rings { position: relative; width: 80px; height: 80px; }
+        .ring-svg { position: absolute; top: 0; left: 0; }
+        .ring { fill: none; stroke-linecap: round; }
+        .ring-bg { stroke: rgba(255,255,255,0.06); }
+        .ring-1 { 
+            stroke: var(--text-secondary); 
+            stroke-width: 7; 
+            stroke-dasharray: 200; 
+            stroke-dashoffset: calc(200 - (200 * 78) / 100); 
+            transform: rotate(-90deg); 
+            transform-origin: 50% 50%; 
+        }
+        .ring-2 { 
+            stroke: var(--text-tertiary); 
+            stroke-width: 7; 
+            stroke-dasharray: 145; 
+            stroke-dashoffset: calc(145 - (145 * 62) / 100); 
+            transform: rotate(-90deg); 
+            transform-origin: 50% 50%; 
+        }
+        .health-label { 
+            font-size: 11px; color: var(--text-tertiary); 
+            font-weight: 500; letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Big chart */
+        .w-big {
+            grid-column: span 8;
+            min-height: 190px;
+        }
+        .w-big .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .w-big .card-header h3 { 
+            font-size: 14px; font-weight: 600;
+            color: var(--text-primary);
+        }
+        .w-big .card-header span { 
+            font-size: 11px; color: var(--text-tertiary);
+            cursor: pointer; font-weight: 500;
+        }
+
+        .chart-container { height: 120px; position: relative; }
+        .chart-svg { width: 100%; height: 100%; overflow: visible; }
+        .chart-line { 
+            fill: none; 
+            stroke: var(--text-primary); 
+            stroke-width: 1.5; 
+            stroke-linecap: round; 
+            stroke-linejoin: round;
+        }
+        .chart-area { 
+            fill: url(#chartGrad); 
+            opacity: 0.08; 
+        }
+        .chart-dot { 
+            fill: var(--bg-base); 
+            stroke: var(--text-primary); 
+            stroke-width: 2; 
+        }
+
+        /* Side stats */
+        .w-side {
+            grid-column: span 4;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .mini-stat {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            transition: 0.25s;
+        }
+        .mini-stat:hover { 
+            border-color: var(--glass-border-strong); 
+            background: var(--bg-elevated);
+        }
+        .mini-icon {
+            width: 36px; height: 36px; border-radius: var(--radius-xs);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 14px; flex-shrink: 0;
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+        }
+        .mini-info { flex: 1; }
+        .mini-info h4 { 
+            font-size: 12px; font-weight: 600; 
+            color: var(--text-primary);
+            margin-bottom: 1px; 
+        }
+        .mini-info p { 
+            font-size: 11px; 
+            color: var(--text-tertiary); 
+        }
+        .mini-value { 
+            font-size: 15px; font-weight: 700; 
+            color: var(--text-primary);
+        }
+
+        /* =========================================
+           MESSAGES
+           ========================================= */
+        .msg-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.25s var(--ease);
+        }
+        .msg-item:hover {
+            background: var(--bg-elevated);
+            border-color: var(--glass-border-strong);
+        }
+        .msg-avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 600; font-size: 14px;
+            flex-shrink: 0;
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border-strong);
+        }
+        .msg-content { flex: 1; min-width: 0; }
+        .msg-name { 
+            font-size: 13px; font-weight: 600; 
+            margin-bottom: 2px;
+            color: var(--text-primary);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .msg-preview {
+            font-size: 12px; color: var(--text-tertiary);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .msg-time { 
+            font-size: 11px; color: var(--text-tertiary); 
+            text-align: right; flex-shrink: 0;
+        }
+        .msg-unread {
+            width: 6px; height: 6px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* =========================================
+           LIBRARY
+           ========================================= */
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+        }
+        .lib-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: 0.25s var(--ease);
+        }
+        .lib-item:hover {
+            border-color: var(--glass-border-strong);
+            background: var(--bg-elevated);
+        }
+        .lib-cover {
+            width: 100%; aspect-ratio: 1;
+            border-radius: var(--radius-sm);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 32px;
+            margin-bottom: 12px;
+            background: var(--bg-base);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+        }
+        .lib-title { 
+            font-size: 13px; font-weight: 600; 
+            margin-bottom: 2px;
+            color: var(--text-primary);
+        }
+        .lib-sub { 
+            font-size: 11px; 
+            color: var(--text-tertiary); 
+        }
+
+        /* =========================================
+           PROFILE
+           ========================================= */
+        .profile-header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 16px;
+        }
+        .profile-avatar {
+            width: 92px; height: 92px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border-strong);
+            display: flex; justify-content: center; align-items: center;
+            margin: 0 auto 16px;
+            font-size: 34px; font-weight: 700;
+            color: var(--text-primary);
+        }
+        .profile-name { 
+            font-size: 22px; font-weight: 700; 
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+        .profile-tag { 
+            font-size: 12px; 
+            color: var(--text-tertiary); 
+        }
+
+        .settings-group {
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .settings-row {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-row:hover { background: var(--bg-elevated); }
+        .settings-icon {
+            width: 30px; height: 30px; border-radius: var(--radius-xs);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 12px;
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+        }
+        .settings-row span { 
+            flex: 1; font-size: 13px; font-weight: 500;
+            color: var(--text-primary);
+        }
+        .settings-row i.fa-chevron-right { 
+            font-size: 10px; color: var(--text-quaternary); 
+        }
+
+        /* =========================================
+           BOTTOM NAV
+           ========================================= */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 7px;
+            z-index: 90;
+            width: calc(100% - 40px);
+            max-width: 380px;
+        }
+        .bottom-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bnav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 9px 16px;
+            border-radius: var(--radius-md);
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: all 0.25s var(--ease);
+            font-size: 10px; font-weight: 500;
+        }
+        .bnav-item i { font-size: 16px; }
+        .bnav-item.active {
+            background: var(--accent-soft);
+            color: var(--text-primary);
+        }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .bottom-nav { display: block; }
+            .dynamic-island { display: flex; }
+            
+            .top-bar { padding: 50px 20px 16px; }
+            .page-title h1 { font-size: 20px; }
+            .page-title p { font-size: 12px; }
+            .icon-btn { width: 36px; height: 36px; font-size: 13px; }
+            .user-avatar-btn { width: 36px; height: 36px; font-size: 11px; }
+            
+            .scroll-area { padding: 20px 20px 110px; }
+            
+            .dash-grid { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+            .w-weather { grid-column: span 6; min-height: 130px; }
+            .w-music { grid-column: span 6; min-height: 130px; }
+            .w-health { grid-column: span 6; min-height: 130px; }
+            .w-big { grid-column: span 6; }
+            .w-side { grid-column: span 6; }
+            
+            .library-grid { grid-template-columns: repeat(2, 1fr); }
+            
+            .w-weather .wc-temp { font-size: 34px; }
+            .album-art { width: 64px; height: 64px; font-size: 20px; }
+        }
+
+        @media (min-width: 901px) {
+            .bottom-nav { display: none !important; }
+            .dynamic-island { display: none !important; }
+            .scroll-area { padding-bottom: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-noise"></div>
+
+    <div class="app-shell">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-circle"></i></div>
+                <span>Aurora</span>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Menu</div>
+                <div class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-grip"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-view="messages">
+                    <i class="fa-solid fa-comment"></i>
+                    <span>Messages</span>
+                    <span class="badge">3</span>
+                </div>
+                <div class="nav-item" data-view="library">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Library</span>
+                </div>
+                <div class="nav-item" data-view="profile">
+                    <i class="fa-solid fa-user"></i>
+                    <span>Profile</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Quick</div>
+                <div class="nav-item"><i class="fa-solid fa-calendar"></i><span>Calendar</span></div>
+                <div class="nav-item"><i class="fa-solid fa-bolt"></i><span>Shortcuts</span></div>
+                <div class="nav-item"><i class="fa-solid fa-gear"></i><span>Settings</span></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <img src="https://i.pravatar.cc/100?img=12" alt="User">
+                <div class="user-info">
+                    <h4>Alex Rivera</h4>
+                    <p>Pro Account</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- DYNAMIC ISLAND -->
+            <div class="dynamic-island" id="dynamicIsland">
+                <div class="island-dot"></div>
+                <span class="island-text">Aurora</span>
+                <i class="fa-solid fa-battery-full" style="font-size:9px; color: var(--text-secondary);"></i>
+            </div>
+
+            <!-- TOP BAR -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Vítejte zpět, Alexi</p>
+                </div>
+                <div class="top-actions">
+                    <button class="icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button class="icon-btn">
+                        <i class="fa-solid fa-bell"></i>
+                        <div class="notif-dot"></div>
+                    </button>
+                    <div class="user-avatar-btn">AR</div>
+                </div>
+            </div>
+
+            <!-- SCROLL -->
+            <div class="scroll-area">
+
+                <!-- === DASHBOARD === -->
+                <div class="view active" id="view-dashboard">
+                    <div class="dash-grid">
+
+                        <!-- Weather -->
+                        <div class="card w-weather">
+                            <div class="wc-header">
+                                <div>
+                                    <div class="wc-loc">Praha</div>
+                                    <div class="wc-temp">12°</div>
+                                </div>
+                                <i class="fa-solid fa-cloud-sun wc-icon"></i>
+                            </div>
+                            <div class="wc-desc">Oblačno · Pocitově 10°</div>
+                        </div>
+
+                        <!-- Music -->
+                        <div class="card w-music">
+                            <div class="album-art"><i class="fa-solid fa-music"></i></div>
+                            <div class="music-info">
+                                <div class="mtitle">Midnight City</div>
+                                <div class="martist">M83</div>
+                                <div class="music-controls">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                    <i class="fa-solid fa-pause play-btn"></i>
+                                    <i class="fa-solid fa-forward-step"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Health -->
+                        <div class="card w-health">
+                            <div class="rings">
+                                <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+                                    <circle class="ring ring-bg" cx="40" cy="40" r="32" stroke-width="7"/>
+                                    <circle class="ring ring-1" cx="40" cy="40" r="32"/>
+                                </svg>
+                                <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+                                    <circle class="ring ring-bg" cx="40" cy="40" r="23" stroke-width="7"/>
+                                    <circle class="ring ring-2" cx="40" cy="40" r="23"/>
+                                </svg>
+                            </div>
+                            <div class="health-label">Aktivita</div>
+                        </div>
+
+                        <!-- Big chart -->
+                        <div class="card w-big">
+                            <div class="card-header">
+                                <h3>Příjmy</h3>
+                                <span>Tento týden <i class="fa-solid fa-chevron-down" style="font-size:9px; margin-left:4px;"></i></span>
+                            </div>
+                            <div class="chart-container">
+                                <svg class="chart-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="white"/>
+                                            <stop offset="100%" stop-color="transparent"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="chart-area" d="M0,80 C40,60 80,90 120,55 C160,20 200,65 240,45 C280,25 320,45 360,18 L400,45 L400,120 L0,120 Z"/>
+                                    <path class="chart-line" d="M0,80 C40,60 80,90 120,55 C160,20 200,65 240,45 C280,25 320,45 360,18 L400,45"/>
+                                    <circle class="chart-dot" cx="240" cy="45" r="4"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Side stats -->
+                        <div class="w-side">
+                            <div class="mini-stat">
+                                <div class="mini-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                                <div class="mini-info">
+                                    <h4>Návštěvnost</h4>
+                                    <p>Oproti minulému týdnu</p>
+                                </div>
+                                <div class="mini-value">+24%</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-icon"><i class="fa-solid fa-clock"></i></div>
+                                <div class="mini-info">
+                                    <h4>Úkoly</h4>
+                                    <p>Zbývá dokončit</p>
+                                </div>
+                                <div class="mini-value">7</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-icon"><i class="fa-solid fa-star"></i></div>
+                                <div class="mini-info">
+                                    <h4>Hodnocení</h4>
+                                    <p>Průměrné skóre</p>
+                                </div>
+                                <div class="mini-value">4.9</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- === MESSAGES === -->
+                <div class="view" id="view-messages">
+                    <div class="msg-item">
+                        <div class="msg-avatar">SK</div>
+                        <div class="msg-content">
+                            <div class="msg-name">Sarah Kim <span class="msg-unread"></span></div>
+                            <div class="msg-preview">Hele, můžeš se podívat na ten nový design?</div>
+                        </div>
+                        <div class="msg-time">10:42</div>
+                    </div>
+                    <div class="msg-item">
+                        <div class="msg-avatar">MJ</div>
+                        <div class="msg-content">
+                            <div class="msg-name">Mike Johnson</div>
+                            <div class="msg-preview">Díky za soubory! Zítra se na to vrhneme.</div>
+                        </div>
+                        <div class="msg-time">09:15</div>
+                    </div>
+                    <div class="msg-item">
+                        <div class="msg-avatar">EP</div>
+                        <div class="msg-content">
+                            <div class="msg-name">Emma Parker <span class="msg-unread"></span></div>
+                            <div class="msg-preview">Meeting posunut na 14:30</div>
+                        </div>
+                        <div class="msg-time">Včera</div>
+                    </div>
+                    <div class="msg-item">
+                        <div class="msg-avatar">TR</div>
+                        <div class="msg-content">
+                            <div class="msg-name">Tom Rogers</div>
+                            <div class="msg-preview">Perfektní práce na tom posledním projektu!</div>
+                        </div>
+                        <div class="msg-time">Pondělí</div>
+                    </div>
+                    <div class="msg-item">
+                        <div class="msg-avatar">LC</div>
+                        <div class="msg-content">
+                            <div class="msg-name">Lisa Chen</div>
+                            <div class="msg-preview">Máš chvilku na rychlý call?</div>
+                        </div>
+                        <div class="msg-time">Pondělí</div>
+                    </div>
+                </div>
+
+                <!-- === LIBRARY === -->
+                <div class="view" id="view-library">
+                    <div class="library-grid">
+                        <div class="lib-item">
+                            <div class="lib-cover"><i class="fa-solid fa-book"></i></div>
+                            <div class="lib-title">Design Systém</div>
+                            <div class="lib-sub">128 souborů</div>
+                        </div>
+                        <div class="lib-item">
+                            <div class="lib-cover"><i class="fa-solid fa-image"></i></div>
+                            <div class="lib-title">Fotky</div>
+                            <div class="lib-sub">2 431 obrázků</div>
+                        </div>
+                        <div class="lib-item">
+                            <div class="lib-cover"><i class="fa-solid fa-video"></i></div>
+                            <div class="lib-title">Videa</div>
+                            <div class="lib-sub">24 videí</div>
+                        </div>
+                        <div class="lib-item">
+                            <div class="lib-cover"><i class="fa-solid fa-file-lines"></i></div>
+                            <div class="lib-title">Dokumenty</div>
+                            <div class="lib-sub">87 souborů</div>
+                        </div>
+                        <div class="lib-item">
+                            <div class="lib-cover"><i class="fa-solid fa-music"></i></div>
+                            <div class="lib-title">Hudba</div>
+                            <div class="lib-sub">342 skladeb</div>
+                        </div>
+                        <div class="lib-item">
+                            <div class="lib-cover"><i class="fa-solid fa-cloud"></i></div>
+                            <div class="lib-title">Cloud</div>
+                            <div class="lib-sub">18.4 / 50 GB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- === PROFILE === -->
+                <div class="view" id="view-profile">
+                    <div class="profile-header">
+                        <div class="profile-avatar">AR</div>
+                        <div class="profile-name">Alex Rivera</div>
+                        <div class="profile-tag">Pro Account · Od 2021</div>
+                    </div>
+
+                    <div class="settings-group">
+                        <div class="settings-row">
+                            <div class="settings-icon"><i class="fa-solid fa-user"></i></div>
+                            <span>Osobní údaje</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <span>Soukromí a bezpečnost</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon"><i class="fa-solid fa-palette"></i></div>
+                            <span>Vzhled</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <div class="settings-row">
+                            <div class="settings-icon"><i class="fa-solid fa-bell"></i></div>
+                            <span>Notifikace</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon"><i class="fa-solid fa-lock"></i></div>
+                            <span>Účet a předplatné</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-icon"><i class="fa-solid fa-circle-info"></i></div>
+                            <span>O aplikaci</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <div class="bnav-item active" data-view="dashboard">
+                <i class="fa-solid fa-grip"></i>
+                <span>Home</span>
+            </div>
+            <div class="bnav-item" data-view="messages">
+                <i class="fa-solid fa-comment"></i>
+                <span>Chats</span>
+            </div>
+            <div class="bnav-item" data-view="library">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Library</span>
+            </div>
+            <div class="bnav-item" data-view="profile">
+                <i class="fa-solid fa-user"></i>
+                <span>Profil</span>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const titles = {
+                dashboard: { title: 'Dashboard', sub: 'Vítejte zpět, Alexi' },
+                messages: { title: 'Messages', sub: '5 konverzací' },
+                library: { title: 'Library', sub: 'Vaše soubory a média' },
+                profile: { title: 'Profile', sub: 'Správa účtu' }
+            };
+
+            function navigate(viewId) {
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                const targetView = document.getElementById('view-' + viewId);
+                if (targetView) targetView.classList.add('active');
+
+                document.querySelectorAll('.nav-item, .bnav-item').forEach(n => {
+                    n.classList.toggle('active', n.dataset.view === viewId);
+                });
+
+                const t = titles[viewId];
+                if (t) {
+                    document.getElementById('pageTitle').textContent = t.title;
+                    document.getElementById('pageSubtitle').textContent = t.sub;
+                }
+
+                document.querySelector('.scroll-area').scrollTop = 0;
+            }
+
+            document.querySelectorAll('[data-view]').forEach(el => {
+                el.addEventListener('click', () => navigate(el.dataset.view));
+            });
+
+            // Play/Pause
+            document.querySelectorAll('.play-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isPaused = btn.classList.contains('fa-pause');
+                    btn.classList.toggle('fa-pause', !isPaused);
+                    btn.classList.toggle('fa-play', isPaused);
+                    btn.style.color = isPaused ? 'var(--text-secondary)' : 'var(--text-primary)';
+                });
+            });
+
+            // Dynamic Island
+            const island = document.getElementById('dynamicIsland');
+            if (island) {
+                island.addEventListener('click', () => {
+                    island.classList.toggle('expanded');
+                });
+            }
+
+            // Postupné načítání mini-statů
+            setTimeout(() => {
+                document.querySelectorAll('.mini-stat').forEach((el, i) => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(8px)';
+                    setTimeout(() => {
+                        el.style.transition = 'all 0.5s var(--ease)';
+                        el.style.opacity = '1';
+                        el.style.transform = 'translateY(0)';
+                    }, i * 80);
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

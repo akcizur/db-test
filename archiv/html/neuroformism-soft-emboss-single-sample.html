@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#353739">
+  <meta name="color-scheme" content="dark">
+  <title>Soft Emboss — Neuroformism</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --surface: #353739;
+      --ink: #353739;
+      --light: rgba(255, 255, 255, .19);
+      --light-soft: rgba(255, 255, 255, .075);
+      --shade: rgba(0, 0, 0, .34);
+      --shade-soft: rgba(0, 0, 0, .19);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      width: 100%;
+      min-width: 280px;
+      min-height: 100%;
+      background: var(--surface);
+    }
+
+    body {
+      width: 100%;
+      min-width: 280px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 44%, #393b3d 0%, #353739 58%, #323436 100%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    .sample {
+      margin: 0;
+      padding: .16em .24em .2em;
+      color: var(--ink);
+      font-family: Inter, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: clamp(3.25rem, 10.4vw, 9rem);
+      font-weight: 760;
+      line-height: 1;
+      letter-spacing: -.078em;
+      font-kerning: normal;
+      font-optical-sizing: auto;
+      text-align: center;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      text-shadow:
+        -.65px -.7px .65px var(--light),
+        -1.7px -1.9px 2.8px var(--light-soft),
+        .65px .75px .7px rgba(0, 0, 0, .20),
+        1.7px 1.9px 2.7px var(--shade-soft),
+        3.7px 4.2px 7.5px var(--shade);
+    }
+
+    @media (max-width: 520px) {
+      .sample {
+        font-size: clamp(2.7rem, 12.2vw, 4.8rem);
+        letter-spacing: -.082em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sample">Soft Emboss</h1>
+</body>
+</html>

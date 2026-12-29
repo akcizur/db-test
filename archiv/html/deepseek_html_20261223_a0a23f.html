@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimple — editorial reading surface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   1. TOKENS
+   ============================================================ */
+:root{
+  --bg:#fff;
+  --surface:#fafafa;
+  --surface-strong:#f5f5f5;
+  --surface-dark:#fff;
+  --text:#171717;
+  --text-muted:#525252;
+  --text-soft:#737373;
+  --text-faint:#a3a3a3;
+  --text-subtle:#d4d4d4;
+  --border:#ebebeb;
+  --border-soft:#f5f5f5;
+  --border-strong:#e5e5e5;
+  --accent:#000;
+  --accent-contrast:#fff;
+
+  --font-sans:"Google Sans","Google Sans Text","Product Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"Fragment Mono",ui-monospace,"SF Mono",Menlo,monospace;
+
+  /* motion */
+  --t-press:120ms;
+  --t-hover:180ms;
+  --t-icon:240ms;
+  --t-panel:300ms;
+  --t-theme:420ms;
+  --ease:cubic-bezier(.2,.7,.2,1);
+
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0a0a0a;
+  --surface:#0d0d0d;
+  --surface-strong:#141414;
+  --surface-dark:#111;
+  --text:#f5f5f5;
+  --text-muted:#a3a3a3;
+  --text-soft:#737373;
+  --text-faint:#525252;
+  --text-subtle:#404040;
+  --border:#1f1f1f;
+  --border-soft:#1a1a1a;
+  --border-strong:#262626;
+  --accent:#fff;
+  --accent-contrast:#000;
+  color-scheme:dark;
+}
+
+/* ============================================================
+   2. BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transition:background-color var(--t-theme) var(--ease), color var(--t-theme) var(--ease);
+  overflow-x:hidden;
+}
+::selection{background:var(--text);color:var(--bg);}
+h1,h2,h3,p{margin:0;}
+a{color:inherit;text-decoration:none;}
+
+:focus-visible{
+  outline:2px solid currentColor;
+  outline-offset:2px;
+  border-radius:2px;
+}
+
+.container{
+  width:100%;
+  max-width:816px;      /* 768px content + 2 × 24px padding */
+  margin:0 auto;
+  padding:0 24px;
+}
+
+/* ============================================================
+   3. HEADER
+   ============================================================ */
+.site-header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--border);
+  transition:background-color var(--t-theme) var(--ease),
+             border-color var(--t-theme) var(--ease);
+}
+
+.header-inner{
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.brand{
+  font-size:16px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text);
+  white-space:nowrap;
+}
+
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+/* circular icon control — 36px desktop */
+.icon-btn{
+  width:36px;
+  height:36px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--text-soft);
+  cursor:pointer;
+  transition:background-color var(--t-hover) var(--ease),
+             border-color var(--t-hover) var(--ease),
+             color var(--t-hover) var(--ease),
+             transform var(--t-press) var(--ease);
+}
+.icon-btn svg{
+  width:15px;
+  height:15px;
+  display:block;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+.icon-btn:hover{
+  background:var(--surface-strong);
+  border-color:var(--border-strong);
+  color:var(--text);
+}
+.icon-btn:active{transform:scale(.94);}
+.icon-btn[aria-expanded="true"]{
+  background:var(--surface-strong);
+  border-color:var(--border-strong);
+  color:var(--text);
+}
+
+/* ---- search panel: in-flow, expands header, pushes content down ---- */
+.search-panel{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height var(--t-panel) var(--ease);
+}
+.site-header.is-search-open .search-panel{max-height:96px;}
+.search-inner{padding:0 24px 16px;}
+
+.search-field{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:40px;
+  padding:0 16px;
+  border-radius:999px;             /* pill */
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  color:var(--text-soft);
+  transition:background-color var(--t-hover) var(--ease),
+             border-color var(--t-hover) var(--ease);
+}
+.search-field:focus-within{
+  outline:2px solid var(--text);
+  outline-offset:2px;
+  background:var(--surface-dark);
+  border-color:var(--border-strong);
+}
+.search-field svg{
+  width:15px;height:15px;flex:none;
+  stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;
+}
+.search-field input{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:none;
+  background:transparent;
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:14px;
+}
+.search-field input::placeholder{color:var(--text-faint);}
+.search-kbd{
+  flex:none;
+  font-family:var(--font-mono);
+  font-size:9px;
+  letter-spacing:.06em;
+  color:var(--text-faint);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:2px 7px;
+}
+
+/* ============================================================
+   4. MAIN / HERO
+   ============================================================ */
+main{padding:48px 0 0;}
+
+.kicker{
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--text-faint);
+}
+
+.hero{padding-bottom:40px;}
+.hero-title{
+  margin-top:12px;
+  font-size:clamp(26px,5vw,40px);
+  font-weight:800;
+  letter-spacing:-0.03em;
+  line-height:1.1;
+  max-width:22ch;
+}
+.hero-copy{
+  margin-top:14px;
+  font-size:15px;
+  line-height:1.7;
+  color:var(--text-muted);
+  max-width:62ch;
+}
+
+/* ---- posts header ---- */
+.posts-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:16px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:28px;
+}
+.posts-count{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--text-faint);
+}
+
+/* ============================================================
+   5. LIST MODE
+   ============================================================ */
+.post-list-item + .post-list-item{margin-top:36px;}
+
+.post-title{
+  font-size:18px;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:-0.01em;
+  transition:opacity var(--t-hover) var(--ease);
+}
+.post-list-item:hover .post-title{opacity:.62;}
+
+.post-excerpt{
+  margin-top:6px;
+  font-size:14px;
+  line-height:1.7;
+  color:var(--text-muted);
+  max-width:68ch;
+}
+
+.post-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:14px;
+  padding-top:10px;
+  border-top:1px solid var(--border-soft);
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--text-soft);
+}
+.meta-cat{letter-spacing:.08em;text-transform:uppercase;color:var(--text-soft);}
+.meta-date{font-size:10px;letter-spacing:.04em;color:var(--text-faint);}
+
+/* ============================================================
+   6. GRID MODE
+   ============================================================ */
+.post-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+.post-card{
+  display:flex;
+  flex-direction:column;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--surface);
+  transition:background-color var(--t-hover) var(--ease),
+             border-color var(--t-hover) var(--ease);
+}
+.post-card:hover{
+  background:var(--surface-strong);
+  border-color:var(--border-strong);
+}
+.post-card .meta-cat{font-family:var(--font-mono);font-size:11px;}
+.post-card-title{
+  margin-top:12px;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.35;
+  letter-spacing:-0.005em;
+}
+.post-card-excerpt{
+  margin-top:8px;
+  font-size:14px;
+  line-height:1.65;
+  color:var(--text-muted);
+  flex:1;
+}
+.post-card-foot{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:18px;
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--text-faint);
+}
+
+/* ============================================================
+   7. MAGAZINE MODE
+   ============================================================ */
+.post-featured{
+  padding:26px 28px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  transition:border-color var(--t-hover) var(--ease);
+}
+.post-featured:hover{border-color:var(--border-strong);}
+.post-featured .meta-cat{font-family:var(--font-mono);font-size:11px;}
+.post-featured-title{
+  margin-top:12px;
+  font-size:20px;
+  font-weight:700;
+  line-height:1.25;
+  letter-spacing:-0.02em;
+}
+.post-featured-excerpt{
+  margin-top:10px;
+  font-size:14px;
+  line-height:1.7;
+  color:var(--text-muted);
+  max-width:64ch;
+}
+.post-featured .post-meta{margin-top:20px;}
+
+.post-row{
+  padding:15px 4px;
+  border-bottom:1px solid var(--border-soft);
+}
+.post-magazine .post-row:first-of-type{margin-top:12px;}
+.row-kicker{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--text-faint);
+}
+.row-title{
+  margin-top:5px;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:-0.005em;
+  transition:opacity var(--t-hover) var(--ease);
+}
+.post-row:hover .row-title{opacity:.62;}
+
+/* ============================================================
+   8. COMPACT MODE
+   ============================================================ */
+.post-compact{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:10px 4px;
+  border-bottom:1px solid var(--border-soft);
+}
+.post-compact .meta-cat{
+  flex:none;
+  font-family:var(--font-mono);
+  font-size:11px;
+  width:96px;
+}
+.compact-title{
+  flex:1;
+  min-width:0;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:opacity var(--t-hover) var(--ease);
+}
+.post-compact:hover .compact-title{opacity:.62;}
+.post-compact .meta-date{flex:none;}
+
+/* ============================================================
+   9. NEWSLETTER
+   ============================================================ */
+.newsletter{
+  margin-top:64px;
+  padding:40px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:var(--surface);
+  transition:background-color var(--t-theme) var(--ease),
+             border-color var(--t-theme) var(--ease);
+}
+.newsletter-title{
+  margin-top:12px;
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:-0.025em;
+  line-height:1.2;
+}
+.newsletter-copy{
+  margin-top:10px;
+  font-size:14px;
+  line-height:1.7;
+  color:var(--text-muted);
+  max-width:52ch;
+}
+.newsletter-form{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:22px;
+}
+.newsletter-input{
+  flex:1;
+  min-width:0;
+  height:40px;
+  padding:0 14px;
+  border-radius:10px;
+  border:1px solid var(--border-strong);
+  background:var(--surface-dark);
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:14px;
+  outline:none;
+  transition:border-color var(--t-hover) var(--ease);
+}
+.newsletter-input::placeholder{color:var(--text-faint);}
+.newsletter-input:focus-visible{
+  outline:2px solid currentColor;
+  outline-offset:2px;
+}
+.newsletter-submit{
+  flex:none;
+  width:36px;
+  height:36px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-contrast);
+  cursor:pointer;
+  transition:opacity var(--t-hover) var(--ease),
+             transform var(--t-press) var(--ease);
+}
+.newsletter-submit:hover{opacity:.82;}
+.newsletter-submit:active{transform:scale(.94);}
+.newsletter-submit svg{
+  width:15px;height:15px;
+  stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;
+}
+.newsletter-help{
+  margin-top:12px;
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:.04em;
+  color:var(--text-faint);
+}
+
+/* ============================================================
+   10. FOOTER
+   ============================================================ */
+.site-footer{
+  margin-top:64px;
+  padding:32px 0 48px;
+  border-top:1px solid var(--border-soft);
+}
+.footer-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.footer-note{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--text-faint);
+}
+.footer-links{display:flex;gap:6px;}
+.footer-links .icon-btn{width:32px;height:32px;}
+
+/* ============================================================
+   11. VIEW TRANSITIONS (layout switch)
+   ============================================================ */
+::view-transition-group(*){
+  animation-duration:300ms;
+  animation-timing-function:cubic-bezier(.2,.7,.2,1);
+}
+::view-transition-old(root),
+::view-transition-new(root){animation:none;}
+
+/* ============================================================
+   12. RESPONSIVE
+   ============================================================ */
+@media (max-width:640px){
+  .container{padding:0 16px;}
+  .search-inner{padding:0 16px 14px;}
+  main{padding-top:36px;padding-bottom:0;}
+  .site-footer{padding-bottom:44px;}
+  .hero{padding-bottom:32px;}
+  .icon-btn{width:32px;height:32px;}
+  .post-grid{grid-template-columns:1fr;}
+  .post-featured{padding:20px;}
+  .post-row{padding:13px 2px;}
+  .post-compact{padding:10px 2px;gap:12px;}
+  .post-compact .meta-cat{width:78px;}
+  .newsletter{margin-top:48px;padding:24px;}
+  .newsletter-title{font-size:19px;}
+  .newsletter-help{display:none;}
+  .posts-head{margin-bottom:22px;}
+  .post-list-item + .post-list-item{margin-top:28px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:1ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:1ms !important;
+  }
+  ::view-transition-group(*){animation-duration:1ms;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ HEADER ============================ -->
+<header class="site-header" id="header">
+  <div class="container">
+    <div class="header-inner">
+      <a class="brand" href="#">Dimple</a>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="layoutBtn" type="button" aria-label="Switch layout: List">
+          <!-- icon injected -->
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to dark theme">
+          <!-- icon injected -->
+        </button>
+        <button class="icon-btn" id="searchBtn" type="button" aria-label="Search" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- in-flow search panel: expands header, pushes page down -->
+    <div class="search-panel" id="searchPanel">
+      <div class="search-inner">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search articles" autocomplete="off" aria-label="Search articles">
+          <span class="search-kbd">ESC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================= MAIN ============================= -->
+<main>
+  <div class="container">
+
+    <section class="hero">
+      <p class="kicker">Editorial — Issue 14</p>
+      <h1 class="hero-title">A quiet reading surface for things worth keeping.</h1>
+      <p class="hero-copy">Short essays on interface design, typography and the discipline of removing things. Published when there is something to say.</p>
+    </section>
+
+    <div class="posts-head">
+      <p class="kicker">Latest</p>
+      <p class="posts-count" id="postsCount">10 articles</p>
+    </div>
+
+    <div id="posts" data-layout="list"></div>
+
+    <section class="newsletter">
+      <p class="kicker">Newsletter</p>
+      <h2 class="newsletter-title">One letter, once a week.</h2>
+      <p class="newsletter-copy">A short list of what we published, what we read, and what stayed with us.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input class="newsletter-input" type="email" placeholder="you@example.com" aria-label="Email address">
+        <button class="newsletter-submit" type="submit" aria-label="Subscribe">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p class="newsletter-help">No tracking. Unsubscribe anytime.</p>
+    </section>
+
+  </div>
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-note">© 2026 Dimple</p>
+    <nav class="footer-links" aria-label="External links">
+      <a class="icon-btn" href="#" aria-label="Website">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+      </a>
+      <a class="icon-btn" href="#" aria-label="Email">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+      </a>
+      <a class="icon-btn" href="#" aria-label="GitHub">
+        <svg viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.5 2-5-2-7-2"/></svg>
+      </a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const articles = [
+  { id:1, category:"Essay", date:"Jan 12", read:"6 min",
+    title:"The quiet architecture of a reading list",
+    excerpt:"A list is not a container. It is a rhythm — title, excerpt, air, metadata — and every element earns its line." },
+  { id:2, category:"Design", date:"Jan 09", read:"4 min",
+    title:"Why monochrome interfaces age better",
+    excerpt:"Colour dates fast. Contrast, spacing and type survive a decade of trend cycles without asking for a redesign." },
+  { id:3, category:"Craft", date:"Jan 04", read:"5 min",
+    title:"Notes on writing for skimming eyes",
+    excerpt:"Readers scan before they read. Structure the page so the scan is already the argument." },
+  { id:4, category:"Interface", date:"Dec 28", read:"3 min",
+    title:"A small case for fewer controls",
+    excerpt:"Every control added to a navbar is a question the reader has to answer before they can read." },
+  { id:5, category:"Type", date:"Dec 21", read:"7 min",
+    title:"Typography as navigation",
+    excerpt:"Hierarchy is the map. Weight and measure tell the eye where to go long before a single arrow does." },
+  { id:6, category:"Essay", date:"Dec 14", read:"5 min",
+    title:"The cost of visual noise",
+    excerpt:"Noise is not decoration. It is the interest you pay on every glance." },
+  { id:7, category:"Interface", date:"Dec 08", read:"4 min",
+    title:"Building a calm search panel",
+    excerpt:"Search should expand the page, not cover it. Push content down and keep the reader oriented." },
+  { id:8, category:"Motion", date:"Nov 30", read:"6 min",
+    title:"Motion that respects the page",
+    excerpt:"Short durations, one owner per property, no permanent loops. Motion should explain, never perform." },
+  { id:9, category:"Layout", date:"Nov 22", read:"4 min",
+    title:"Grids without dashboards",
+    excerpt:"A card is still editorial if the hierarchy stays inside it. The moment it becomes a widget, the page loses." },
+  { id:10, category:"Type", date:"Nov 15", read:"3 min",
+    title:"Metadata is the second voice",
+    excerpt:"Category, date, read time — small, mono, quiet. They carry the credibility of the piece." }
+];
+
+/* ============================================================
+   ICONS
+   ============================================================ */
+const ICONS = {
+  list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  magazine:'<rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="9" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/>',
+  compact:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+};
+const svg = (name) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const LAYOUTS = ["list","grid","magazine","compact"];
+const LAYOUT_LABEL = { list:"List", grid:"Grid", magazine:"Magazine", compact:"Compact" };
+let layoutIndex = 0;
+
+const postsEl   = document.getElementById("posts");
+const layoutBtn = document.getElementById("layoutBtn");
+const themeBtn  = document.getElementById("themeBtn");
+const searchBtn = document.getElementById("searchBtn");
+const searchPanel = document.getElementById("searchPanel");
+const searchInput = document.getElementById("searchInput");
+const headerEl  = document.getElementById("header");
+
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================================================
+   RENDERERS
+   ============================================================ */
+const vtName = (id) => `style="view-transition-name:p${id}"`;
+
+const renderList = () => articles.map(a => `
+  <article class="post-list-item" ${vtName(a.id)}>
+    <h3 class="post-title">${a.title}</h3>
+    <p class="post-excerpt">${a.excerpt}</p>
+    <div class="post-meta">
+      <span class="meta-cat">${a.category}</span>
+      <span class="meta-date">${a.date} · ${a.read}</span>
+    </div>
+  </article>`).join("");
+
+const renderGrid = () => `<div class="post-grid">${articles.map(a => `
+  <article class="post-card" ${vtName(a.id)}>
+    <span class="meta-cat">${a.category}</span>
+    <h3 class="post-card-title">${a.title}</h3>
+    <p class="post-card-excerpt">${a.excerpt}</p>
+    <div class="post-card-foot"><span>${a.date}</span><span>${a.read}</span></div>
+  </article>`).join("")}</div>`;
+
+const renderMagazine = () => {
+  const [first, ...rest] = articles;
+  return `<div class="post-magazine">
+    <article class="post-featured" ${vtName(first.id)}>
+      <span class="meta-cat">${first.category}</span>
+      <h3 class="post-featured-title">${first.title}</h3>
+      <p class="post-featured-excerpt">${first.excerpt}</p>
+      <div class="post-meta"><span class="meta-date">${first.date} · ${first.read}</span></div>
+    </article>
+    ${rest.map(a => `
+      <article class="post-row" ${vtName(a.id)}>
+        <div class="row-kicker">
+          <span class="meta-cat">${a.category}</span>
+          <span class="meta-date">${a.date}</span>
+        </div>
+        <h3 class="row-title">${a.title}</h3>
+      </article>`).join("")}
+  </div>`;
+};
+
+const renderCompact = () => articles.map(a => `
+  <article class="post-compact" ${vtName(a.id)}>
+    <span class="meta-cat">${a.category}</span>
+    <h3 class="compact-title">${a.title}</h3>
+    <span class="meta-date">${a.date}</span>
+  </article>`).join("");
+
+const RENDERERS = { list:renderList, grid:renderGrid, magazine:renderMagazine, compact:renderCompact };
+
+function render(){
+  const mode = LAYOUTS[layoutIndex];
+  postsEl.dataset.layout = mode;
+  postsEl.innerHTML = RENDERERS[mode]();
+}
+
+/* ============================================================
+   LAYOUT SWITCH — View Transitions + FLIP-free fallback
+   ============================================================ */
+function updateLayoutButton(){
+  const mode = LAYOUTS[layoutIndex];
+  layoutBtn.innerHTML = svg(mode);
+  layoutBtn.setAttribute("aria-label", `Switch layout: ${LAYOUT_LABEL[mode]}`);
+  layoutBtn.title = `Layout: ${LAYOUT_LABEL[mode]}`;
+}
+
+function setLayout(next){
+  if(next === layoutIndex) return;
+  layoutIndex = next;
+  updateLayoutButton();
+
+  if(document.startViewTransition && !reducedMotion()){
+    document.startViewTransition(() => render());
+  } else {
+    render();
+  }
+}
+
+layoutBtn.addEventListener("click", () => {
+  setLayout((layoutIndex + 1) % LAYOUTS.length);
+});
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  themeBtn.innerHTML = svg(theme === "dark" ? "sun" : "moon");
+  themeBtn.setAttribute("aria-label",
+    theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+}
+
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+});
+
+/* ============================================================
+   SEARCH PANEL — in flow, pushes content down
+   ============================================================ */
+function openSearch(){
+  headerEl.classList.add("is-search-open");
+  searchBtn.setAttribute("aria-expanded", "true");
+  requestAnimationFrame(() => searchInput.focus({ preventScroll:true }));
+}
+function closeSearch(){
+  headerEl.classList.remove("is-search-open");
+  searchBtn.setAttribute("aria-expanded", "false");
+  searchInput.value = "";
+  searchBtn.focus({ preventScroll:true });
+}
+
+searchBtn.addEventListener("click", () => {
+  headerEl.classList.contains("is-search-open") ? closeSearch() : openSearch();
+});
+
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape" && headerEl.classList.contains("is-search-open")) closeSearch();
+  if(e.key === "/" && document.activeElement !== searchInput &&
+     !headerEl.classList.contains("is-search-open")){
+    e.preventDefault();
+    openSearch();
+  }
+});
+
+/* ============================================================
+   NEWSLETTER
+   ============================================================ */
+document.getElementById("newsletterForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = e.currentTarget.querySelector(".newsletter-input");
+  if(!input.value) return;
+  input.value = "";
+  input.placeholder = "Thanks — check your inbox.";
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+document.getElementById("postsCount").textContent =
+  `${articles.length} articles`;
+
+applyTheme("light");
+updateLayoutButton();
+render();
+</script>
+</body>
+</html>

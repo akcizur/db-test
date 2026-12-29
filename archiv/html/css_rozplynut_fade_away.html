@@ -1,0 +1,307 @@
+<!-- ... existing code ... -->
+    /* Testovaný objekt (karta) */
+    .target-card {
+      background: var(--card-gradient);
+      color: #ffffff;
+      box-shadow: 0 20px 35px -10px rgba(99, 102, 241, 0.45);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Společné chování pro jakýkoli testovaný prvek (Text, Card, Obrázek) */
+    .target-element {
+      cursor: pointer;
+      user-select: none;
+    }
+<!-- ... existing code ... -->
+  <!-- Hlavní mřížka: 3 sloupce vedle sebe, každý samostatně posuvný (scrollable) -->
+  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+    <!-- SLOUPEC 1 (VLEVO): NÁHLED + PŘEPÍNÁNÍ PŘÍKLADŮ (Simple Text / Card / Img) -->
+    <section class="surface-panel rounded-2xl flex flex-col min-h-[380px] lg:min-h-0 overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">1. Živý náhled</span>
+        
+        <!-- Přepínač typu prvku (Simple text / Card / Obrázek) -->
+        <div class="flex items-center p-1 rounded-xl border gap-1" style="background-color: var(--bg-color); border-color: var(--border-color);" id="exampleSwitcher">
+          <button type="button" class="example-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer" data-example="text">Simple text</button>
+          <button type="button" class="example-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer bg-indigo-500 text-white shadow-sm" data-example="card">Card</button>
+          <button type="button" class="example-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer" data-example="img">Obrázek</button>
+        </div>
+      </div>
+
+      <!-- Posuvný vnitřek 1. sloupce -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-6 flex flex-col items-center justify-center relative">
+        
+        <!-- PŘÍKLAD A: SIMPLE TEXT -->
+        <div id="target-text" class="target-element fade-away hidden max-w-[320px] text-center p-4" title="Klikněte pro spuštění efektu">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-indigo-500 mb-2">Ukázka typografie</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight mb-2">
+            Mizící titulek &amp; čistý text
+          </h2>
+          <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+            Ideální pro oznámení, toast notifikace nebo postupné mizení odstavců při scrollování stránky.
+          </p>
+        </div>
+
+        <!-- PŘÍKLAD B: CARD (Výchozí) -->
+        <div id="target-card" class="target-element target-card fade-away w-full max-w-[300px] p-7 rounded-2xl text-center" title="Klikněte pro spuštění efektu">
+          <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <h2 class="text-lg font-bold mb-1.5">Thanosův efekt (Lite)</h2>
+          <p class="text-xs leading-relaxed opacity-90">Klikněte přímo na tuto kartu nebo použijte tlačítka dole.</p>
+        </div>
+
+        <!-- PŘÍKLAD C: OBRÁZEK (IMG) -->
+        <div id="target-img" class="target-element fade-away hidden w-full max-w-[300px] rounded-2xl overflow-hidden shadow-xl border" style="border-color: var(--border-color);" title="Klikněte pro spuštění efektu">
+          <img
+            src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80"
+            onerror="this.onerror=null;this.src='https://placehold.co/600x400/6366f1/ffffff?text=Abstraktni+Umeni';"
+            alt="Ukázkový obrázek pro efekt rozplynutí"
+            class="w-full h-48 object-cover block"
+          />
+          <div class="p-3.5 text-left" style="background-color: var(--bg-color);">
+            <p class="text-xs font-bold">Abstraktní kompozice.jpg</p>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Kliknutím na obrázek jej rozplynete</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Akční lišta dole v 1. sloupci -->
+      <div class="p-4 border-t flex gap-2.5 shrink-0" style="border-color: var(--border-color);">
+        <button id="toggleBtn" class="flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm text-white transition active:scale-[0.98] cursor-pointer" style="background-color: var(--accent-color);">
+          Rozplynout prvek
+        </button>
+        <button id="resetBtn" class="py-2.5 px-4 rounded-xl font-semibold text-sm border transition active:scale-[0.98] cursor-pointer" style="background-color: var(--bg-color); border-color: var(--border-color);">
+          Obnovit
+        </button>
+      </div>
+    </section>
+
+    <!-- SLOUPEC 2 (UPROSTŘED): VÝSLEDNÝ KÓD -->
+    <section class="surface-panel rounded-2xl flex flex-col min-h-[320px] lg:min-h-0 overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
+        <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">2. Výsledný CSS kód</span>
+        <button id="copyBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition active:scale-95 cursor-pointer" style="background-color: var(--bg-color); border-color: var(--border-color);">
+          Kopírovat CSS
+        </button>
+      </div>
+
+      <!-- Posuvný vnitřek 2. sloupce -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
+        <pre id="codeOutput" class="font-mono text-xs leading-relaxed p-4 rounded-xl border overflow-x-auto" style="background-color: var(--bg-color); border-color: var(--border-color);"></pre>
+
+        <div class="p-4 rounded-xl border text-xs space-y-1.5" style="background-color: var(--bg-color); border-color: var(--border-color); color: var(--text-secondary);">
+          <p class="font-semibold" style="color: var(--text-primary);">Tip k použití v HTML / JS:</p>
+          <p>Přidejte prvku třídu <code class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-500 font-mono" id="classHint">.fade-away</code> a při spuštění animace mu přes JavaScript přidejte třídu <code class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-500 font-mono">.active</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLOUPEC 3 (VPRAVO - VERTIKÁLNÍ SETTINGS PANEL): Kategorie & klikací tagy -->
+    <section class="surface-panel rounded-2xl flex flex-col min-h-[380px] lg:min-h-0 overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
+        <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">3. Settings &amp; Tagy</span>
+        <span id="activePresetBadge" class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-indigo-500/10 text-indigo-500">Jemný odlet</span>
+      </div>
+
+      <!-- Vertikálně posuvný vnitřek pravého Settings panelu -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-6">
+<!-- ... existing code ... -->
+        </details>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Stav aplikace
+    const state = {
+      example: 'card',
+      mode: 'fade-away',
+      duration: 1.0,
+      blur: 12,
+      tx: 40,
+      ty: -20,
+      scale: 1.05,
+      presetName: 'Jemný odlet'
+    };
+<!-- ... existing code ... -->
+    // DOM reference
+    const targets = {
+      text: document.getElementById('target-text'),
+      card: document.getElementById('target-card'),
+      img: document.getElementById('target-img')
+    };
+    const exampleTabs = document.querySelectorAll('.example-tab');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const codeOutput = document.getElementById('codeOutput');
+    const classHint = document.getElementById('classHint');
+    const activePresetBadge = document.getElementById('activePresetBadge');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Pomocná funkce vrátí aktuálně zobrazený prvek (text / card / img)
+    function getActiveTarget() {
+      return targets[state.example];
+    }
+<!-- ... existing code ... -->
+    // Synchronizace UI tagů a posuvníků se stavem
+    function syncUI() {
+      const durStr = state.duration.toFixed(1) + 's';
+      const blurStr = state.blur + 'px';
+      const txStr = state.tx + 'px';
+      const tyStr = state.ty + 'px';
+      const scaleStr = state.scale.toFixed(2);
+
+      // Aplikovat CSS proměnné a třídu režimu na všechny 3 ukázkové prvky
+      Object.entries(targets).forEach(([key, el]) => {
+        el.style.setProperty('--duration', durStr);
+        el.style.setProperty('--blur', blurStr);
+        el.style.setProperty('--tx', txStr);
+        el.style.setProperty('--ty', tyStr);
+        el.style.setProperty('--scale', scaleStr);
+
+        el.classList.remove('fade-away', 'fade-away-mask');
+        el.classList.add(state.mode);
+        el.classList.toggle('hidden', key !== state.example);
+      });
+
+      // Zvýraznění aktivní záložky ukázky (Simple text / Card / Obrázek)
+      exampleTabs.forEach(tab => {
+        const isSelected = tab.dataset.example === state.example;
+        tab.classList.toggle('bg-indigo-500', isSelected);
+        tab.classList.toggle('text-white', isSelected);
+        tab.classList.toggle('shadow-sm', isSelected);
+      });
+
+      // Posuvníky a textové popisky
+      sliders.duration.value = state.duration;
+      sliders.blur.value = state.blur;
+      sliders.tx.value = state.tx;
+      sliders.ty.value = state.ty;
+      sliders.scale.value = state.scale;
+
+      displays.duration.textContent = durStr;
+      displays.blur.textContent = blurStr;
+      displays.tx.textContent = txStr;
+      displays.ty.textContent = tyStr;
+      displays.scale.textContent = scaleStr;
+
+      activePresetBadge.textContent = state.presetName;
+      classHint.textContent = `.${state.mode}`;
+
+      // Zvýraznění aktivních tagů v kategoriích
+      document.querySelectorAll('.tag-btn').forEach(btn => {
+        const type = btn.dataset.type;
+        let isActive = false;
+
+        if (type === 'preset') {
+          isActive = btn.dataset.name === state.presetName;
+        } else if (type === 'mode') {
+          isActive = btn.dataset.val === state.mode;
+        } else if (type === 'dir') {
+          isActive = Number(btn.dataset.tx) === state.tx && Number(btn.dataset.ty) === state.ty;
+        } else if (type === 'blur') {
+          isActive = Number(btn.dataset.val) === state.blur;
+        } else if (type === 'duration') {
+          isActive = Math.abs(Number(btn.dataset.val) - state.duration) < 0.05;
+        } else if (type === 'scale') {
+          isActive = Math.abs(Number(btn.dataset.val) - state.scale) < 0.01;
+        }
+
+        btn.classList.toggle('active', isActive);
+      });
+
+      // Generování čistého CSS kódu
+      let cssText = '';
+      if (state.mode === 'fade-away') {
+        cssText = `.fade-away {
+  transition: transform ${durStr} ease-out, opacity ${durStr} ease-out, filter ${durStr} ease-out;
+}
+
+.fade-away.active {
+  opacity: 0;
+  filter: blur(${blurStr});
+  transform: translate(${txStr}, ${tyStr}) scale(${scaleStr});
+}`;
+      } else {
+        cssText = `.fade-away-mask {
+  -webkit-mask-image: linear-gradient(to right, black 50%, transparent 100%);
+  mask-image: linear-gradient(to right, black 50%, transparent 100%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+  transition: -webkit-mask-position ${durStr} ease-out,
+              mask-position ${durStr} ease-out,
+              transform ${durStr} ease-out,
+              opacity ${durStr} ease-out,
+              filter ${durStr} ease-out;
+}
+
+.fade-away-mask.active {
+  -webkit-mask-position: 100% 0%;
+  mask-position: 100% 0%;
+  opacity: 0;
+  filter: blur(${blurStr});
+  transform: translate(${txStr}, ${tyStr}) scale(${scaleStr});
+}`;
+      }
+      codeOutput.textContent = cssText;
+    }
+
+    // Spuštění nebo vrácení animace
+    function toggleFade() {
+      const activeEl = getActiveTarget();
+      const isNowActive = activeEl.classList.toggle('active');
+      toggleBtn.textContent = isNowActive ? 'Vrátit zpět' : 'Rozplynout prvek';
+    }
+
+    // Okamžitý reset bez animace
+    function instantReset() {
+      Object.values(targets).forEach(el => {
+        el.style.transition = 'none';
+        el.classList.remove('active');
+        void el.offsetWidth;
+        el.style.transition = '';
+      });
+      toggleBtn.textContent = 'Rozplynout prvek';
+    }
+
+    // Krátké znovuspouštění efektu při kliknutí na tag, aby uživatel hned viděl změnu
+    function previewEffect() {
+      instantReset();
+      const activeEl = getActiveTarget();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          activeEl.classList.add('active');
+          toggleBtn.textContent = 'Vrátit zpět';
+        });
+      });
+    }
+
+    // Přepínání ukázek (Simple text / Card / Obrázek)
+    exampleTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.example = tab.dataset.example;
+        instantReset();
+        syncUI();
+      });
+    });
+<!-- ... existing code ... -->
+    toggleBtn.addEventListener('click', toggleFade);
+    Object.values(targets).forEach(el => el.addEventListener('click', toggleFade));
+    resetBtn.addEventListener('click', instantReset);
+
+    // Inicializace
+    syncUI();
+  </script>
+</body>
+</html>

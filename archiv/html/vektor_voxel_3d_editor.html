@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vektor / Voxel 3D Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.169.0",
+        "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #060911;
+      --bg-panel: rgba(12, 18, 32, 0.88);
+      --bg-card: rgba(24, 34, 56, 0.84);
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+
+    body.theme-mono {
+      --bg-canvas: #09090b;
+      --bg-panel: rgba(20, 20, 23, 0.9);
+      --bg-card: rgba(34, 34, 38, 0.86);
+      --border-subtle: rgba(250, 250, 250, 0.16);
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent: #e4e4e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+
+    .touch-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 600;
+      transition: transform 100ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .touch-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .touch-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .glass-surface {
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .card-surface {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    @keyframes hapticPulse {
+      0% { box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.6); }
+      100% { box-shadow: inset 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .haptic-flash {
+      animation: hapticPulse 200ms ease-out;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root" class="relative w-full h-full overflow-hidden">
+    <!-- 3D Plátno -->
+    <div id="canvas-host" class="absolute inset-0 w-full h-full z-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- VRSTVA 1: HORNÍ LIŠTA & STAVOVÝ PILL                                    -->
+    <!-- ===================================================================== -->
+    <header id="top-bar" class="pointer-events-none absolute top-0 inset-x-0 p-4 z-20 flex items-center justify-between gap-2">
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="btn-menu" type="button" class="touch-btn glass-surface px-3.5 shadow-lg" aria-label="Projekt a nabídka">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+          <span class="text-xs sm:text-sm">Projekt</span>
+        </button>
+      </div>
+
+      <div id="history-cluster" class="pointer-events-auto flex items-center gap-2">
+        <button id="btn-undo" type="button" class="touch-btn glass-surface px-3 shadow-lg" aria-label="Zpět" disabled>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+          </svg>
+          <span class="hidden sm:inline text-xs">Zpět</span>
+        </button>
+        <button id="btn-redo" type="button" class="touch-btn glass-surface px-3 shadow-lg" aria-label="Znovu" disabled>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+          </svg>
+          <span class="hidden sm:inline text-xs">Znovu</span>
+        </button>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="btn-gravity-toggle" type="button" class="touch-btn glass-surface px-3 shadow-lg" aria-label="Gravitace">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v15"/><path d="m6 12 6 6 6-6"/><path d="M5 21h14"/>
+          </svg>
+          <span class="hidden sm:inline text-xs">Gravitace</span>
+        </button>
+        <button id="btn-gravity-drop" type="button" class="touch-btn glass-surface px-3 shadow-lg" aria-label="Spadnout">
+          <span class="text-xs">Spadnout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stavový pill + Sochařský mód (Přidat / Barvit / Posunout / Vytlačit / Vytesat) -->
+    <div id="sub-top-row" class="pointer-events-none absolute top-20 inset-x-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div id="status-pill" class="glass-surface self-start px-3.5 py-2 rounded-2xl text-xs font-medium flex items-center gap-2 shadow-md">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="status-text">Přidat • 0 voxelů</span>
+      </div>
+
+      <div id="sculpt-tools" class="pointer-events-auto glass-surface self-start sm:self-auto p-1 rounded-2xl shadow-xl flex items-center gap-1 overflow-x-auto max-w-full custom-scroll">
+        <button type="button" data-tool="add" class="tool-btn touch-btn min-h-[48px] px-3 text-xs bg-sky-400 text-slate-950 font-bold">Přidat</button>
+        <button type="button" data-tool="paint" class="tool-btn touch-btn min-h-[48px] px-3 text-xs card-surface">Barvit</button>
+        <button type="button" data-tool="move" class="tool-btn touch-btn min-h-[48px] px-3 text-xs card-surface">Posunout</button>
+        <button type="button" data-tool="extrude" class="tool-btn touch-btn min-h-[48px] px-3 text-xs card-surface">Vytlačit</button>
+        <button type="button" data-tool="carve" class="tool-btn touch-btn min-h-[48px] px-3 text-xs card-surface">Vytesat</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="pointer-events-none absolute top-36 inset-x-4 z-20 flex justify-center">
+      <div id="toast-banner" class="opacity-0 transition-opacity duration-200 px-4 py-2 rounded-2xl bg-sky-400 text-slate-950 text-xs font-extrabold shadow-xl">
+        Hotovo
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VRSTVA 2: KONTEXTOVÝ PRUH VYBRANÉHO VOXELU (POUZE PŘI VÝBĚRU)         -->
+    <!-- ===================================================================== -->
+    <div id="context-bar" class="hidden pointer-events-none absolute bottom-24 inset-x-0 px-4 z-20 flex justify-center">
+      <div id="context-bar-inner" class="pointer-events-auto glass-surface p-2 rounded-2xl shadow-2xl flex flex-wrap items-center justify-center gap-2 max-w-full">
+        <div id="context-swatches" class="flex items-center gap-1.5 px-1"></div>
+
+        <button id="btn-ctx-rotate" type="button" class="touch-btn card-surface px-3 text-xs" aria-label="Otočit 90°">
+          <span>90°</span>
+        </button>
+
+        <button id="btn-ctx-extrude" type="button" class="touch-btn card-surface px-3 text-xs" aria-label="Vytlačit +1">
+          <span>Vytlačit +1</span>
+        </button>
+
+        <button id="btn-ctx-duplicate" type="button" class="touch-btn card-surface px-3 text-xs" aria-label="Duplikovat">
+          <span>Kopie</span>
+        </button>
+
+        <button id="btn-ctx-delete" type="button" class="touch-btn px-3 text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40" aria-label="Smazat">
+          <span>Smazat</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Potvrzení Ghost náhledu -->
+    <div id="ghost-bar" class="hidden pointer-events-none absolute bottom-24 inset-x-0 px-4 z-20 flex justify-center">
+      <div class="pointer-events-auto glass-surface p-2 rounded-2xl shadow-2xl flex items-center gap-2">
+        <button id="btn-ghost-cancel" type="button" class="touch-btn card-surface px-4 text-xs">Zrušit</button>
+        <button id="btn-ghost-rotate" type="button" class="touch-btn card-surface px-3.5 text-xs">Otočit 90°</button>
+        <button id="btn-ghost-confirm" type="button" class="touch-btn px-5 text-xs bg-emerald-400 text-slate-950 font-extrabold shadow-lg">Položit</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VRSTVA 3: SPODNÍ DOK PRO PALEC (VOXELY, POLOŽIT, NASTAVENÍ)           -->
+    <!-- ===================================================================== -->
+    <nav id="bottom-dock" class="pointer-events-none absolute bottom-0 inset-x-0 p-4 z-20 flex items-center justify-between gap-2">
+      <button id="btn-dock-voxels" type="button" class="pointer-events-auto touch-btn glass-surface flex-1 px-3 shadow-xl">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+        </svg>
+        <span class="text-xs">Voxely</span>
+      </button>
+
+      <button id="btn-dock-place" type="button" class="pointer-events-auto touch-btn flex-[1.35] px-4 bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold shadow-xl">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span id="dock-place-label" class="text-xs">Položit</span>
+      </button>
+
+      <button id="btn-dock-settings" type="button" class="pointer-events-auto touch-btn glass-surface flex-1 px-3 shadow-xl">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span class="text-xs">Nastavení</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- ZÁSUVKA VOXELŮ (TVAR + BARVA)                                         -->
+    <!-- ===================================================================== -->
+    <aside id="voxels-drawer" class="hidden fixed inset-x-0 bottom-0 z-30 p-4 pt-0 flex justify-center">
+      <div class="glass-surface w-full max-w-2xl rounded-3xl p-4 shadow-2xl flex flex-col gap-3 max-h-[62dvh]">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-sky-400">Vektorové voxely</h2>
+            <p class="text-xs text-[var(--text-muted)]">Vyberte tvar a barvu pro přidávání nebo barvení</p>
+          </div>
+          <button id="btn-close-voxels" type="button" class="touch-btn card-surface px-3 text-xs">Zavřít</button>
+        </div>
+
+        <div id="drawer-palette" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll"></div>
+
+        <div id="voxel-shapes-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto pr-1 custom-scroll"></div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- ZÁSUVKA NASTAVENÍ                                                     -->
+    <!-- ===================================================================== -->
+    <aside id="settings-drawer" class="hidden fixed inset-0 z-40 p-4 flex justify-center items-stretch bg-slate-950/75 backdrop-blur-md">
+      <div class="glass-surface w-full max-w-2xl rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-4 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-close-settings" type="button" class="touch-btn card-surface px-3 text-xs">Zpět</button>
+            <h2 class="text-base sm:text-lg font-extrabold">Nastavení</h2>
+          </div>
+          <span class="text-xs text-[var(--text-muted)]">IndexedDB</span>
+        </div>
+
+        <div class="overflow-y-auto space-y-5 pr-1 custom-scroll flex-1">
+          <!-- Stavění a přesnost -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Stavění a přesnost</h3>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Paritní přichytávání na mřížku</div>
+                <div class="text-xs text-[var(--text-muted)]">Sudý rozměr = celé číslo, lichý = +0.5</div>
+              </div>
+              <button id="set-snap" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Přichytávání na stěnu (normála)</div>
+                <div class="text-xs text-[var(--text-muted)]">Pokládání přímo na zvolenou stěnu voxelu</div>
+              </div>
+              <button id="set-face-snap" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Kontrola kolizí O(1)</div>
+                <div class="text-xs text-[var(--text-muted)]">30bitový prostorový hash blokuje překryv</div>
+              </div>
+              <button id="set-collision" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Gravitace</div>
+                <div class="text-xs text-[var(--text-muted)]">Pád nepodopřených voxelů na oporu nebo podlahu</div>
+              </div>
+              <button id="set-gravity" type="button" class="touch-btn card-surface px-3.5 text-xs">VYP</button>
+            </div>
+          </div>
+
+          <!-- Ovládání a ergonomie -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Ovládání a ergonomie</h3>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Rozložení pro ruku</div>
+                <div class="text-xs text-[var(--text-muted)]">Zrcadlí horní lištu, kontextový pruh a dok</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="set-hand-right" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">Pravák</button>
+                <button id="set-hand-left" type="button" class="touch-btn card-surface px-3.5 text-xs">Levák</button>
+              </div>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Haptická odezva</div>
+                <div class="text-xs text-[var(--text-muted)]">Jemná vibrace a vizuální impuls</div>
+              </div>
+              <button id="set-haptics" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Živý Ghost náhled</div>
+                <div class="text-xs text-[var(--text-muted)]">Náhled umístění při dotyku i pohybu kurzoru</div>
+              </div>
+              <button id="set-ghost" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+          </div>
+
+          <!-- Zobrazení a výkon -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Zobrazení a výkon</h3>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Mřížka s radiálním útlumem</div>
+                <div class="text-xs text-[var(--text-muted)]">GLSL fwidth() mřížka na rovině podlahy</div>
+              </div>
+              <button id="set-grid" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Vektorové obrysy hran</div>
+                <div class="text-xs text-[var(--text-muted)]">Čisté zvýraznění hran voxelů a výběru</div>
+              </div>
+              <button id="set-edges" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Kontaktní a směrové stíny</div>
+                <div class="text-xs text-[var(--text-muted)]">Vypnutí šetří baterii a GPU na mobilu</div>
+              </div>
+              <button id="set-shadows" type="button" class="touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold">ZAP</button>
+            </div>
+
+            <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Motiv rozhraní</div>
+                <div class="text-xs text-[var(--text-muted)]">Tmavý nebo monochromatický</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="set-theme-dark" type="button" class="touch-btn px-3 text-xs bg-sky-400 text-slate-950 font-bold">Tmavý</button>
+                <button id="set-theme-mono" type="button" class="touch-btn card-surface px-3 text-xs">Mono</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODÁLNÍ OKNO PROJEKTU (NOVÝ, ULOŽIT/NAČÍST, JSON/GLB EXPORT, VYMAZAT) -->
+    <!-- ===================================================================== -->
+    <div id="project-modal" class="hidden fixed inset-0 z-50 p-4 flex items-center justify-center bg-slate-950/80 backdrop-blur-md">
+      <div class="glass-surface w-full max-w-lg rounded-3xl p-5 shadow-2xl flex flex-col gap-4 max-h-[86dvh] overflow-y-auto custom-scroll">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold">Projekt a export</h2>
+          <button id="btn-close-project" type="button" class="touch-btn card-surface px-3 text-xs">Zavřít</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btn-new-scene" type="button" class="touch-btn card-surface px-4 py-3 text-xs justify-start">
+            <span>Nový model</span>
+          </button>
+          <button id="btn-save-snap" type="button" class="touch-btn card-surface px-4 py-3 text-xs justify-start">
+            <span>Uložit snímek</span>
+          </button>
+          <button id="btn-export-json" type="button" class="touch-btn card-surface px-4 py-3 text-xs justify-start">
+            <span>Export JSON</span>
+          </button>
+          <button id="btn-export-glb" type="button" class="touch-btn card-surface px-4 py-3 text-xs justify-start">
+            <span>Export GLB</span>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Uložené snímky</span>
+          <div id="saved-snapshots-list" class="space-y-2 max-h-44 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-col gap-2">
+          <button id="btn-clear-all" type="button" class="touch-btn w-full px-4 py-3 text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40">
+            Vymazat scénu
+          </button>
+          <div id="clear-confirm-row" class="hidden card-surface rounded-2xl p-3 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-rose-300">Smazat všechny voxely?</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-clear-no" type="button" class="touch-btn card-surface px-3 min-h-[40px] text-xs">Ne</button>
+              <button id="btn-clear-yes" type="button" class="touch-btn px-3 min-h-[40px] text-xs bg-rose-500 text-white font-bold">Ano</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+    import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+    import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+    // -----------------------------------------------------------------------
+    // 1. ČISTÉ VEKTOROVÉ VOXEL TVARY & BAREVNÁ PALETA
+    // -----------------------------------------------------------------------
+    const VOXEL_SHAPES = {
+      vox_1x1x1: { id: 'vox_1x1x1', label: 'Voxel 1×1×1', w: 1, h: 1,   d: 1, bevel: 0.02 },
+      bar_2x1x1: { id: 'bar_2x1x1', label: 'Trám 2×1×1',  w: 2, h: 1,   d: 1, bevel: 0.02 },
+      blk_2x2x1: { id: 'blk_2x2x1', label: 'Blok 2×2×1',  w: 2, h: 1,   d: 2, bevel: 0.025 },
+      slc_1x05x1:{ id: 'slc_1x05x1',label: 'Plátek 1×0.5×1', w: 1, h: 0.5, d: 1, bevel: 0.015 },
+      col_1x2x1: { id: 'col_1x2x1', label: 'Sloup 1×2×1', w: 1, h: 2,   d: 1, bevel: 0.02 }
+    };
+
+    const PALETTE = [
+      { name: 'Azurová',  hex: 0x38bdf8, css: '#38bdf8' },
+      { name: 'Indigo',   hex: 0x6366f1, css: '#6366f1' },
+      { name: 'Tyrkys',   hex: 0x14b8a6, css: '#14b8a6' },
+      { name: 'Jantar',   hex: 0xf59e0b, css: '#f59e0b' },
+      { name: 'Korál',    hex: 0xf43f5e, css: '#f43f5e' },
+      { name: 'Ocel',     hex: 0x94a3b8, css: '#94a3b8' }
+    ];
+
+    const settings = {
+      snapGrid: true,
+      faceSnap: true,
+      collisionCheck: true,
+      gravityEnabled: false,
+      handedness: 'right',
+      haptics: true,
+      ghostEnabled: true,
+      showGrid: true,
+      showEdges: true,
+      shadowsEnabled: true,
+      themeMode: 'dark'
+    };
+
+    const state = {
+      tool: 'add', // 'add' | 'paint' | 'move' | 'extrude' | 'carve'
+      activeShapeId: 'vox_1x1x1',
+      activeColorHex: PALETTE[0].hex,
+      selectedId: null,
+      ghostVisible: false,
+      ghostPos: { x: 0, y: 0.5, z: 0 },
+      ghostRotK: 0,
+      ghostValid: true
+    };
+
+    // Každý voxel: { id, shapeId, colorHex, x, y, z, rotK } (střed ve světových jednotkách, podlaha na y = 0)
+    let voxels = [];
+    let seqId = 1;
+
+    // -----------------------------------------------------------------------
+    // 2. O(1) 30-BITOVÝ PROSTOROVÝ HASH (SpatialGrid)
+    // Kvantizace v 0.25 jednotkách (4 sub-jednotky na 1 mřížkovou jednotku)
+    // -----------------------------------------------------------------------
+    const SUB_SCALE = 4;
+
+    function pack30(qx, qy, qz) {
+      const x10 = (Math.round(qx) + 512) & 0x3ff;
+      const y10 = (Math.round(qy) + 512) & 0x3ff;
+      const z10 = (Math.round(qz) + 512) & 0x3ff;
+      return ((x10 << 20) | (y10 << 10) | z10) >>> 0;
+    }
+
+    class SpatialGrid {
+      constructor() {
+        this.map = new Map();
+      }
+
+      clear() {
+        this.map.clear();
+      }
+
+      getRotatedBox(shapeId, rotK) {
+        const def = VOXEL_SHAPES[shapeId];
+        const k = (((Math.round(rotK) % 4) + 4) % 4);
+        const swap = (k % 2) === 1;
+        return {
+          w: swap ? def.d : def.w,
+          h: def.h,
+          d: swap ? def.w : def.d
+        };
+      }
+
+      getVoxelSubBounds(vox) {
+        const box = this.getRotatedBox(vox.shapeId, vox.rotK);
+        const minQx = Math.round((vox.x - box.w / 2) * SUB_SCALE);
+        const maxQx = Math.round((vox.x + box.w / 2) * SUB_SCALE);
+        const minQy = Math.round((vox.y - box.h / 2) * SUB_SCALE);
+        const maxQy = Math.round((vox.y + box.h / 2) * SUB_SCALE);
+        const minQz = Math.round((vox.z - box.d / 2) * SUB_SCALE);
+        const maxQz = Math.round((vox.z + box.d / 2) * SUB_SCALE);
+        return { minQx, maxQx, minQy, maxQy, minQz, maxQz };
+      }
+
+      rebuild(list) {
+        this.map.clear();
+        for (const v of list) {
+          const b = this.getVoxelSubBounds(v);
+          for (let qx = b.minQx; qx < b.maxQx; qx++) {
+            for (let qy = b.minQy; qy < b.maxQy; qy++) {
+              for (let qz = b.minQz; qz < b.maxQz; qz++) {
+                this.map.set(pack30(qx, qy, qz), v.id);
+              }
+            }
+          }
+        }
+      }
+
+      isFreeAtBox(x, y, z, shapeId, rotK, ignoreId = null) {
+        const box = this.getRotatedBox(shapeId, rotK);
+        const minQx = Math.round((x - box.w / 2) * SUB_SCALE);
+        const maxQx = Math.round((x + box.w / 2) * SUB_SCALE);
+        const minQy = Math.round((y - box.h / 2) * SUB_SCALE);
+        const maxQy = Math.round((y + box.h / 2) * SUB_SCALE);
+        const minQz = Math.round((z - box.d / 2) * SUB_SCALE);
+        const maxQz = Math.round((z + box.d / 2) * SUB_SCALE);
+
+        if (minQy < 0) return false;
+        if (!settings.collisionCheck) return true;
+
+        for (let qx = minQx; qx < maxQx; qx++) {
+          for (let qy = minQy; qy < maxQy; qy++) {
+            for (let qz = minQz; qz < maxQz; qz++) {
+              const owner = this.map.get(pack30(qx, qy, qz));
+              if (owner !== undefined && owner !== ignoreId) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      maxDropDeltaY(vox) {
+        const b = this.getVoxelSubBounds(vox);
+        if (b.minQy <= 0) return 0;
+
+        let maxDropSub = 0;
+        while (maxDropSub < b.minQy) {
+          const testQy = b.minQy - maxDropSub - 1;
+          let blocked = false;
+          for (let qx = b.minQx; qx < b.maxQx && !blocked; qx++) {
+            for (let qz = b.minQz; qz < b.maxQz; qz++) {
+              const owner = this.map.get(pack30(qx, testQy, qz));
+              if (owner !== undefined && owner !== vox.id) {
+                blocked = true;
+                break;
+              }
+            }
+          }
+          if (blocked) break;
+          maxDropSub++;
+        }
+
+        return maxDropSub / SUB_SCALE;
+      }
+    }
+
+    const spatialGrid = new SpatialGrid();
+
+    /**
+     * Paritní přichytávání osy:
+     * Lichý rozměr (1) -> n + 0.5, sudý rozměr (2) -> celé číslo, poloviční (0.5) -> krok 0.25.
+     */
+    function snapAxis(value, span) {
+      if (!settings.snapGrid) return value;
+      if (Math.abs(span - 0.5) < 1e-4) {
+        return Math.round(value * 4) / 4;
+      }
+      const odd = (Math.round(span) % 2) === 1;
+      return odd ? (Math.floor(value) + 0.5) : Math.round(value);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. GRAVITACE (stepGravityAnimation & applyGravityInstant) + COMMAND HISTORY
+    // -----------------------------------------------------------------------
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY = 50;
+
+    let gravityAnimating = false;
+    let gravityTargets = new Map(); // voxelId -> targetY
+    let gravityBeforeSnap = null;
+    let lastGravityTime = 0;
+
+    function cloneVoxels() {
+      return voxels.map(v => ({ ...v }));
+    }
+
+    function restoreVoxels(list) {
+      gravityAnimating = false;
+      gravityTargets.clear();
+      gravityBeforeSnap = null;
+      voxels = list.map(v => ({ ...v }));
+      spatialGrid.rebuild(voxels);
+      if (state.selectedId && !voxels.some(v => v.id === state.selectedId)) {
+        state.selectedId = null;
+      }
+      syncInstances();
+      syncSelectionUI();
+      updateGhost();
+      saveAutosave();
+      invalidate();
+    }
+
+    function runCommand(label, mutator, allowGravity = true) {
+      const before = cloneVoxels();
+      mutator();
+      const after = cloneVoxels();
+      undoStack.push({ label, before, after });
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateHistoryUI();
+
+      spatialGrid.rebuild(voxels);
+      syncInstances();
+      syncSelectionUI();
+      updateGhost();
+      saveAutosave();
+
+      if (allowGravity && settings.gravityEnabled) {
+        startGravityPass(before, label);
+      } else if (label) {
+        showToast(label);
+      }
+    }
+
+    function undo() {
+      const cmd = undoStack.pop();
+      if (!cmd) return;
+      redoStack.push(cmd);
+      restoreVoxels(cmd.before);
+      updateHistoryUI();
+      triggerHaptic(10);
+      showToast(`Zpět: ${cmd.label}`);
+    }
+
+    function redo() {
+      const cmd = redoStack.pop();
+      if (!cmd) return;
+      undoStack.push(cmd);
+      restoreVoxels(cmd.after);
+      updateHistoryUI();
+      triggerHaptic(10);
+      showToast(`Znovu: ${cmd.label}`);
+    }
+
+    function updateHistoryUI() {
+      document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      document.getElementById('btn-redo').disabled = redoStack.length === 0;
+    }
+
+    function computeGravityWave() {
+      const sorted = voxels.slice().sort((a, b) => a.y - b.y);
+      const targets = new Map();
+      for (const v of sorted) {
+        const drop = spatialGrid.maxDropDeltaY(v);
+        if (drop > 0.0001) {
+          targets.set(v.id, v.y - drop);
+        }
+      }
+      return targets;
+    }
+
+    function startGravityPass(beforeSnap = null, fallbackMsg = '') {
+      const wave = computeGravityWave();
+      if (wave.size === 0) {
+        if (fallbackMsg) showToast(fallbackMsg);
+        return false;
+      }
+      gravityAnimating = true;
+      gravityTargets = wave;
+      gravityBeforeSnap = beforeSnap || cloneVoxels();
+      lastGravityTime = performance.now();
+      invalidate();
+      return true;
+    }
+
+    function stepGravityAnimation(now) {
+      if (!gravityAnimating) return false;
+      if (!lastGravityTime) lastGravityTime = now;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastGravityTime) / 1000));
+      lastGravityTime = now;
+
+      const speed = 14.0; // jednotek / s
+      let anyMoving = false;
+
+      for (const v of voxels) {
+        const targetY = gravityTargets.get(v.id);
+        if (targetY !== undefined) {
+          const diff = targetY - v.y;
+          if (Math.abs(diff) <= speed * dt) {
+            v.y = targetY;
+            gravityTargets.delete(v.id);
+          } else {
+            v.y += Math.sign(diff) * speed * dt;
+            anyMoving = true;
+          }
+        }
+      }
+
+      spatialGrid.rebuild(voxels);
+      syncInstances();
+
+      if (!anyMoving) {
+        const nextWave = computeGravityWave();
+        if (nextWave.size > 0) {
+          gravityTargets = nextWave;
+          return true;
+        }
+        const before = gravityBeforeSnap;
+        gravityAnimating = false;
+        gravityTargets.clear();
+        gravityBeforeSnap = null;
+        if (before) {
+          const after = cloneVoxels();
+          undoStack.push({ label: 'Gravitace', before, after });
+          if (undoStack.length > MAX_HISTORY) undoStack.shift();
+          redoStack.length = 0;
+          updateHistoryUI();
+          saveAutosave();
+        }
+        triggerHaptic(12);
+        showToast('Gravitace ustálena');
+        return false;
+      }
+
+      return true;
+    }
+
+    function applyGravityInstant() {
+      const wave = computeGravityWave();
+      if (wave.size === 0) {
+        showToast('Všechny voxely mají oporu');
+        return;
+      }
+      runCommand('Gravitace (okamžitě)', () => {
+        const sorted = voxels.slice().sort((a, b) => a.y - b.y);
+        for (const v of sorted) {
+          spatialGrid.rebuild(voxels);
+          const drop = spatialGrid.maxDropDeltaY(v);
+          if (drop > 0.0001) {
+            v.y -= drop;
+          }
+        }
+      }, false);
+      triggerHaptic(14);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. HAPTIKA & TOAST
+    // -----------------------------------------------------------------------
+    function triggerHaptic(ms = 10) {
+      if (!settings.haptics) return;
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(ms);
+        }
+      } catch (_) {}
+      const root = document.getElementById('app-root');
+      if (root) {
+        root.classList.remove('haptic-flash');
+        void root.offsetWidth;
+        root.classList.add('haptic-flash');
+      }
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('opacity-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('opacity-0'), 1500);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. THREE.JS SCÉNA, INSTANCED VOXELY, LINE-SEGMENTS2 & fwidth() MŘÍŽKA
+    // -----------------------------------------------------------------------
+    let scene, camera, controls, renderer;
+    let dirLight, groundMesh, gridMesh;
+    let selectionLines = null;
+    let ghostGroup = null;
+
+    const instancedMeshes = new Map(); // shapeId -> { mesh, edgeLines }
+    const sharedGeos = new Map();
+    const sharedMats = [];
+
+    let rafPending = false;
+    let shadowNeedsUpdate = true;
+
+    function invalidate() {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        renderFrame();
+      });
+    }
+
+    function renderFrame() {
+      if (!renderer || !scene || !camera) return;
+      const orbiting = controls ? controls.update() : false;
+      const falling = stepGravityAnimation(performance.now());
+
+      if (gridMesh && controls) {
+        gridMesh.material.uniforms.uFocus.value.set(controls.target.x, controls.target.z);
+      }
+
+      if (settings.shadowsEnabled) {
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.autoUpdate = false;
+        if (shadowNeedsUpdate) {
+          renderer.shadowMap.needsUpdate = true;
+          shadowNeedsUpdate = false;
+        }
+      } else {
+        renderer.shadowMap.enabled = false;
+      }
+
+      const sz = renderer.getSize(new THREE.Vector2());
+      if (selectionLines && selectionLines.material && selectionLines.material.resolution) {
+        selectionLines.material.resolution.set(sz.x, sz.y);
+      }
+      for (const entry of instancedMeshes.values()) {
+        if (entry.edgeLines && entry.edgeLines.material && entry.edgeLines.material.resolution) {
+          entry.edgeLines.material.resolution.set(sz.x, sz.y);
+        }
+      }
+
+      renderer.render(scene, camera);
+
+      if (orbiting || falling) {
+        invalidate();
+      }
+    }
+
+    function getShapeBoxGeometry(shapeId) {
+      if (sharedGeos.has(shapeId)) return sharedGeos.get(shapeId);
+      const def = VOXEL_SHAPES[shapeId];
+      const geo = new THREE.BoxGeometry(def.w - 0.012, def.h - 0.012, def.d - 0.012);
+      geo.computeBoundingSphere();
+      sharedGeos.set(shapeId, geo);
+      return geo;
+    }
+
+    function createRadialGrid() {
+      const geo = new THREE.PlaneGeometry(70, 70);
+      geo.rotateX(-Math.PI / 2);
+
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uFocus: { value: new THREE.Vector2(0, 0) },
+          uInner: { value: 4.0 },
+          uOuter: { value: 20.0 }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vWorldPos;
+          uniform vec2 uFocus;
+          uniform float uInner;
+          uniform float uOuter;
+
+          float lineAA(vec2 coord, float stepSize) {
+            vec2 p = coord / stepSize;
+            vec2 fw = max(fwidth(p), vec2(0.0001));
+            vec2 g = abs(fract(p - 0.5) - 0.5) / fw;
+            float d = min(g.x, g.y);
+            return 1.0 - smoothstep(0.0, 1.15, d);
+          }
+
+          void main() {
+            float minor = lineAA(vWorldPos.xz, 1.0) * 0.36;
+            float major = lineAA(vWorldPos.xz, 4.0) * 0.75;
+            float dist = length(vWorldPos.xz - uFocus);
+            float fade = 1.0 - smoothstep(uInner, uOuter, dist);
+            float alpha = max(minor, major) * fade;
+            if (alpha < 0.005) discard;
+            vec3 col = mix(vec3(0.28, 0.36, 0.48), vec3(0.56, 0.68, 0.84), step(0.02, major));
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+
+      sharedMats.push(mat);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = 0.001;
+      return mesh;
+    }
+
+    function syncInstances() {
+      const byShape = new Map();
+      for (const id of Object.keys(VOXEL_SHAPES)) byShape.set(id, []);
+      for (const v of voxels) {
+        if (!byShape.has(v.shapeId)) byShape.set(v.shapeId, []);
+        byShape.get(v.shapeId).push(v);
+      }
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.38,
+        metalness: 0.08
+      });
+      sharedMats.push(mat);
+
+      const dummy = new THREE.Object3D();
+      const col = new THREE.Color();
+      const sz = renderer ? renderer.getSize(new THREE.Vector2()) : new THREE.Vector2(window.innerWidth, window.innerHeight);
+
+      for (const [shapeId, list] of byShape.entries()) {
+        const prev = instancedMeshes.get(shapeId);
+        if (prev) {
+          scene.remove(prev.mesh);
+          prev.mesh.dispose();
+          if (prev.edgeLines) {
+            scene.remove(prev.edgeLines);
+            prev.edgeLines.geometry.dispose();
+            prev.edgeLines.material.dispose();
+          }
+        }
+
+        if (list.length === 0) {
+          instancedMeshes.set(shapeId, null);
+          continue;
+        }
+
+        const geo = getShapeBoxGeometry(shapeId);
+        const im = new THREE.InstancedMesh(geo, mat, list.length);
+        im.castShadow = settings.shadowsEnabled;
+        im.receiveShadow = settings.shadowsEnabled;
+        im.userData = { shapeId };
+
+        const edgePositions = [];
+        const unitEdges = new THREE.EdgesGeometry(geo);
+
+        for (let i = 0; i < list.length; i++) {
+          const v = list[i];
+          dummy.position.set(v.x, v.y, v.z);
+          dummy.rotation.set(0, (v.rotK || 0) * (Math.PI / 2), 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          im.setMatrixAt(i, dummy.matrix);
+
+          col.setHex(v.colorHex);
+          im.setColorAt(i, col);
+
+          if (settings.showEdges) {
+            const eClone = unitEdges.clone();
+            eClone.applyMatrix4(dummy.matrix);
+            const pa = eClone.attributes.position;
+            for (let k = 0; k < pa.count; k++) {
+              edgePositions.push(pa.getX(k), pa.getY(k), pa.getZ(k));
+            }
+            eClone.dispose();
+          }
+        }
+
+        unitEdges.dispose();
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.computeBoundingSphere();
+        scene.add(im);
+
+        let edgeLines = null;
+        if (settings.showEdges && edgePositions.length > 0) {
+          const lg = new LineSegmentsGeometry();
+          lg.setPositions(edgePositions);
+          const lm = new LineMaterial({
+            color: 0x0f172a,
+            linewidth: 1.5,
+            resolution: sz
+          });
+          edgeLines = new LineSegments2(lg, lm);
+          edgeLines.computeLineDistances();
+          scene.add(edgeLines);
+        }
+
+        instancedMeshes.set(shapeId, { mesh: im, edgeLines });
+      }
+
+      rebuildSelectionHighlight();
+      shadowNeedsUpdate = true;
+      invalidate();
+    }
+
+    function rebuildSelectionHighlight() {
+      if (selectionLines) {
+        scene.remove(selectionLines);
+        selectionLines.geometry.dispose();
+        selectionLines.material.dispose();
+        selectionLines = null;
+      }
+
+      if (!state.selectedId) return;
+      const v = voxels.find(x => x.id === state.selectedId);
+      if (!v) return;
+
+      const box = spatialGrid.getRotatedBox(v.shapeId, v.rotK);
+      const bGeo = new THREE.BoxGeometry(box.w + 0.03, box.h + 0.03, box.d + 0.03);
+      const edges = new THREE.EdgesGeometry(bGeo);
+      bGeo.dispose();
+
+      const dummy = new THREE.Object3D();
+      dummy.position.set(v.x, v.y, v.z);
+      dummy.rotation.set(0, (v.rotK || 0) * (Math.PI / 2), 0);
+      dummy.updateMatrix();
+      edges.applyMatrix4(dummy.matrix);
+
+      const lg = new LineSegmentsGeometry();
+      lg.setPositions(Array.from(edges.attributes.position.array));
+      edges.dispose();
+
+      const sz = renderer ? renderer.getSize(new THREE.Vector2()) : new THREE.Vector2(window.innerWidth, window.innerHeight);
+      const lm = new LineMaterial({
+        color: 0x38bdf8,
+        linewidth: 2.5,
+        resolution: sz
+      });
+
+      selectionLines = new LineSegments2(lg, lm);
+      selectionLines.computeLineDistances();
+      scene.add(selectionLines);
+    }
+
+    function rebuildGhostMesh() {
+      if (ghostGroup) {
+        scene.remove(ghostGroup);
+        ghostGroup.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) o.material.dispose();
+        });
+        ghostGroup = null;
+      }
+
+      const box = spatialGrid.getRotatedBox(state.activeShapeId, state.ghostRotK);
+      const geo = new THREE.BoxGeometry(box.w, box.h, box.d);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false
+      });
+
+      ghostGroup = new THREE.Group();
+      ghostGroup.add(new THREE.Mesh(geo, mat));
+
+      const wireGeo = new THREE.EdgesGeometry(geo);
+      const wireMat = new THREE.LineBasicMaterial({ color: 0x34d399 });
+      ghostGroup.add(new THREE.LineSegments(wireGeo, wireMat));
+
+      ghostGroup.visible = false;
+      scene.add(ghostGroup);
+    }
+
+    function updateGhost() {
+      if (!ghostGroup) return;
+      const show = state.ghostVisible && settings.ghostEnabled && state.tool === 'add';
+      ghostGroup.visible = show;
+      if (!show) {
+        invalidate();
+        return;
+      }
+
+      state.ghostValid = spatialGrid.isFreeAtBox(
+        state.ghostPos.x,
+        state.ghostPos.y,
+        state.ghostPos.z,
+        state.activeShapeId,
+        state.ghostRotK,
+        null
+      );
+
+      ghostGroup.position.set(state.ghostPos.x, state.ghostPos.y, state.ghostPos.z);
+      ghostGroup.rotation.y = (state.ghostRotK || 0) * (Math.PI / 2);
+
+      const hex = state.ghostValid ? 0x10b981 : 0xf43f5e;
+      ghostGroup.traverse(o => {
+        if (o.material) o.material.color.setHex(hex);
+      });
+      invalidate();
+    }
+
+    function initThree() {
+      const host = document.getElementById('canvas-host');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x060911);
+
+      const w = host.clientWidth || window.innerWidth;
+      const h = host.clientHeight || window.innerHeight;
+
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 140);
+      camera.position.set(7.5, 7.0, 8.5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      host.appendChild(renderer.domElement);
+
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        showToast('WebGL kontext obnoven');
+      });
+
+      renderer.domElement.addEventListener('webglcontextrestored', () => {
+        syncInstances();
+        rebuildGhostMesh();
+        updateGhost();
+        invalidate();
+      });
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI / 2 - 0.02;
+      controls.minDistance = 2.5;
+      controls.maxDistance = 35;
+      controls.target.set(0, 0.5, 0);
+      controls.addEventListener('change', () => invalidate());
+
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.45));
+      scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.6));
+
+      dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      dirLight.position.set(8, 15, 9);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 40;
+      const ext = 11;
+      dirLight.shadow.camera.left = -ext;
+      dirLight.shadow.camera.right = ext;
+      dirLight.shadow.camera.top = ext;
+      dirLight.shadow.camera.bottom = -ext;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const gGeo = new THREE.PlaneGeometry(70, 70);
+      gGeo.rotateX(-Math.PI / 2);
+      const gMat = new THREE.ShadowMaterial({ opacity: 0.4 });
+      sharedMats.push(gMat);
+      groundMesh = new THREE.Mesh(gGeo, gMat);
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      gridMesh = createRadialGrid();
+      scene.add(gridMesh);
+
+      rebuildGhostMesh();
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const nw = host.clientWidth || window.innerWidth;
+        const nh = host.clientHeight || window.innerHeight;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+        invalidate();
+      });
+    }
+
+    function disposeAll() {
+      for (const entry of instancedMeshes.values()) {
+        if (entry) {
+          scene.remove(entry.mesh);
+          entry.mesh.dispose();
+          if (entry.edgeLines) {
+            scene.remove(entry.edgeLines);
+            entry.edgeLines.geometry.dispose();
+            entry.edgeLines.material.dispose();
+          }
+        }
+      }
+      instancedMeshes.clear();
+      if (selectionLines) {
+        scene.remove(selectionLines);
+        selectionLines.geometry.dispose();
+        selectionLines.material.dispose();
+      }
+      if (ghostGroup) {
+        scene.remove(ghostGroup);
+        ghostGroup.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) o.material.dispose();
+        });
+      }
+      for (const g of sharedGeos.values()) g.dispose();
+      sharedGeos.clear();
+      for (const m of sharedMats) m.dispose();
+      sharedMats.length = 0;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. RAYCAST, addVoxelOnFace, placeVoxelAt, EXTRUDE & CARVE
+    // -----------------------------------------------------------------------
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+
+    function pickVoxel(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+
+      const meshes = [];
+      for (const entry of instancedMeshes.values()) {
+        if (entry && entry.mesh) meshes.push(entry.mesh);
+      }
+
+      const hits = raycaster.intersectObjects(meshes, false);
+      if (hits.length === 0) return null;
+
+      const h = hits[0];
+      const shapeId = h.object.userData.shapeId;
+      let idx = 0;
+      for (const v of voxels) {
+        if (v.shapeId === shapeId) {
+          if (idx === h.instanceId) {
+            const normal = h.face
+              ? h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize()
+              : new THREE.Vector3(0, 1, 0);
+            return { voxel: v, point: h.point.clone(), normal };
+          }
+          idx++;
+        }
+      }
+      return null;
+    }
+
+    function intersectGround(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const pt = new THREE.Vector3();
+      return raycaster.ray.intersectPlane(plane, pt) ? pt : null;
+    }
+
+    /**
+     * Přidá voxel na zvolenou stěnu podle normály nebo na podlahu.
+     */
+    function addVoxelOnFace(hitVoxel, normal, shapeId, colorHex, rotK) {
+      const targetBox = spatialGrid.getRotatedBox(hitVoxel.shapeId, hitVoxel.rotK);
+      const newBox = spatialGrid.getRotatedBox(shapeId, rotK);
+
+      const ax = Math.abs(normal.x);
+      const ay = Math.abs(normal.y);
+      const az = Math.abs(normal.z);
+
+      let nx = hitVoxel.x;
+      let ny = hitVoxel.y;
+      let nz = hitVoxel.z;
+
+      if (ay >= ax && ay >= az) {
+        const sy = normal.y >= 0 ? 1 : -1;
+        ny = hitVoxel.y + sy * (targetBox.h / 2 + newBox.h / 2);
+        nx = snapAxis(hitVoxel.x, newBox.w);
+        nz = snapAxis(hitVoxel.z, newBox.d);
+      } else if (ax >= az) {
+        const sx = normal.x >= 0 ? 1 : -1;
+        nx = hitVoxel.x + sx * (targetBox.w / 2 + newBox.w / 2);
+        ny = Math.max(newBox.h / 2, snapAxis(hitVoxel.y, newBox.h));
+        nz = snapAxis(hitVoxel.z, newBox.d);
+      } else {
+        const sz = normal.z >= 0 ? 1 : -1;
+        nz = hitVoxel.z + sz * (targetBox.d / 2 + newBox.d / 2);
+        nx = snapAxis(hitVoxel.x, newBox.w);
+        ny = Math.max(newBox.h / 2, snapAxis(hitVoxel.y, newBox.h));
+      }
+
+      return placeVoxelAt(nx, ny, nz, shapeId, colorHex, rotK);
+    }
+
+    function placeVoxelAt(x, y, z, shapeId, colorHex, rotK) {
+      const box = spatialGrid.getRotatedBox(shapeId, rotK);
+      const sx = snapAxis(x, box.w);
+      const sy = Math.max(box.h / 2, snapAxis(y, box.h));
+      const sz = snapAxis(z, box.d);
+
+      if (!spatialGrid.isFreeAtBox(sx, sy, sz, shapeId, rotK, null)) {
+        triggerHaptic(18);
+        showToast('Kolize s existujícím voxelem');
+        return false;
+      }
+
+      runCommand('Přidán voxel', () => {
+        const id = `vox_${seqId++}`;
+        voxels.push({ id, shapeId, colorHex, x: sx, y: sy, z: sz, rotK: (((rotK % 4) + 4) % 4) });
+        state.selectedId = id;
+        state.ghostVisible = false;
+      });
+      triggerHaptic(12);
+      return true;
+    }
+
+    function extrudeVoxelAlongNormal(vox, normal = new THREE.Vector3(0, 1, 0)) {
+      if (!vox) return;
+      const box = spatialGrid.getRotatedBox(vox.shapeId, vox.rotK);
+      const ax = Math.abs(normal.x);
+      const ay = Math.abs(normal.y);
+      const az = Math.abs(normal.z);
+
+      let dx = 0;
+      let dy = 0;
+      let dz = 0;
+      if (ay >= ax && ay >= az) {
+        dy = (normal.y >= 0 ? 1 : -1) * box.h;
+      } else if (ax >= az) {
+        dx = (normal.x >= 0 ? 1 : -1) * box.w;
+      } else {
+        dz = (normal.z >= 0 ? 1 : -1) * box.d;
+      }
+
+      const nx = vox.x + dx;
+      const ny = Math.max(box.h / 2, vox.y + dy);
+      const nz = vox.z + dz;
+
+      if (!spatialGrid.isFreeAtBox(nx, ny, nz, vox.shapeId, vox.rotK, null)) {
+        triggerHaptic(18);
+        showToast('Vytlačení blokuje jiný voxel');
+        return;
+      }
+
+      runCommand('Vytlačeno +1', () => {
+        const id = `vox_${seqId++}`;
+        voxels.push({
+          id,
+          shapeId: vox.shapeId,
+          colorHex: state.activeColorHex || vox.colorHex,
+          x: nx,
+          y: ny,
+          z: nz,
+          rotK: vox.rotK
+        });
+        state.selectedId = id;
+      });
+      triggerHaptic(12);
+    }
+
+    function carveVoxel(vox) {
+      if (!vox) return;
+      runCommand('Vytesáno', () => {
+        voxels = voxels.filter(v => v.id !== vox.id);
+        if (state.selectedId === vox.id) state.selectedId = null;
+      });
+      triggerHaptic(14);
+    }
+
+    function updateGhostFromPointer(clientX, clientY) {
+      if (!settings.ghostEnabled || state.tool !== 'add' || !state.ghostVisible) return;
+      const box = spatialGrid.getRotatedBox(state.activeShapeId, state.ghostRotK);
+
+      if (settings.faceSnap) {
+        const hit = pickVoxel(clientX, clientY);
+        if (hit) {
+          const tBox = spatialGrid.getRotatedBox(hit.voxel.shapeId, hit.voxel.rotK);
+          const ax = Math.abs(hit.normal.x);
+          const ay = Math.abs(hit.normal.y);
+          const az = Math.abs(hit.normal.z);
+
+          let gx = snapAxis(hit.voxel.x, box.w);
+          let gy = snapAxis(hit.voxel.y, box.h);
+          let gz = snapAxis(hit.voxel.z, box.d);
+
+          if (ay >= ax && ay >= az) {
+            gy = hit.voxel.y + (hit.normal.y >= 0 ? 1 : -1) * (tBox.h / 2 + box.h / 2);
+            gx = snapAxis(hit.point.x, box.w);
+            gz = snapAxis(hit.point.z, box.d);
+          } else if (ax >= az) {
+            gx = hit.voxel.x + (hit.normal.x >= 0 ? 1 : -1) * (tBox.w / 2 + box.w / 2);
+            gy = Math.max(box.h / 2, snapAxis(hit.point.y, box.h));
+            gz = snapAxis(hit.point.z, box.d);
+          } else {
+            gz = hit.voxel.z + (hit.normal.z >= 0 ? 1 : -1) * (tBox.d / 2 + box.d / 2);
+            gx = snapAxis(hit.point.x, box.w);
+            gy = Math.max(box.h / 2, snapAxis(hit.point.y, box.h));
+          }
+
+          state.ghostPos = { x: gx, y: gy, z: gz };
+          updateGhost();
+          return;
+        }
+      }
+
+      const pt = intersectGround(clientX, clientY);
+      if (pt) {
+        state.ghostPos = {
+          x: snapAxis(pt.x, box.w),
+          y: box.h / 2,
+          z: snapAxis(pt.z, box.d)
+        };
+        updateGhost();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. DOTYKOVÉ / POINTER OVLÁDÁNÍ (1 PRST = POSUN/KAMERA, 2 PRSTY = KAMERA)
+    // -----------------------------------------------------------------------
+    const activePointers = new Map();
+    let dragVoxelId = null;
+    let dragStartVoxelCoord = null;
+    let dragPlaneY = 0;
+    let gestureMode = 'NONE'; // 'NONE' | 'PENDING' | 'CAMERA' | 'DRAG_VOXEL'
+    let primaryPointerId = null;
+    const DRAG_THRESHOLD = 8;
+
+    function bindCanvasEvents() {
+      const dom = renderer.domElement;
+
+      dom.addEventListener('pointerdown', (e) => {
+        dom.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, {
+          sx: e.clientX,
+          sy: e.clientY,
+          cx: e.clientX,
+          cy: e.clientY
+        });
+
+        if (activePointers.size >= 2) {
+          if (dragVoxelId && dragStartVoxelCoord) {
+            const v = voxels.find(x => x.id === dragVoxelId);
+            if (v) {
+              v.x = dragStartVoxelCoord.x;
+              v.y = dragStartVoxelCoord.y;
+              v.z = dragStartVoxelCoord.z;
+              spatialGrid.rebuild(voxels);
+              syncInstances();
+            }
+          }
+          dragVoxelId = null;
+          dragStartVoxelCoord = null;
+          gestureMode = 'CAMERA';
+          controls.enabled = true;
+          invalidate();
+          return;
+        }
+
+        primaryPointerId = e.pointerId;
+        gestureMode = 'PENDING';
+        controls.enabled = true;
+
+        if (state.ghostVisible) {
+          updateGhostFromPointer(e.clientX, e.clientY);
+        }
+      });
+
+      dom.addEventListener('pointermove', (e) => {
+        const ptInfo = activePointers.get(e.pointerId);
+        if (!ptInfo) return;
+        ptInfo.cx = e.clientX;
+        ptInfo.cy = e.clientY;
+
+        if (gestureMode === 'CAMERA') {
+          invalidate();
+          return;
+        }
+
+        if (e.pointerId !== primaryPointerId) return;
+
+        if (state.ghostVisible) {
+          updateGhostFromPointer(e.clientX, e.clientY);
+        }
+
+        const dist = Math.hypot(e.clientX - ptInfo.sx, e.clientY - ptInfo.sy);
+        if (gestureMode === 'PENDING' && dist >= DRAG_THRESHOLD) {
+          if (state.tool === 'move' && !state.ghostVisible) {
+            const hit = pickVoxel(ptInfo.sx, ptInfo.sy);
+            if (hit) {
+              state.selectedId = hit.voxel.id;
+              dragVoxelId = hit.voxel.id;
+              dragStartVoxelCoord = { x: hit.voxel.x, y: hit.voxel.y, z: hit.voxel.z };
+              dragPlaneY = hit.voxel.y;
+              gestureMode = 'DRAG_VOXEL';
+              controls.enabled = false;
+              syncSelectionUI();
+            } else {
+              gestureMode = 'CAMERA';
+              controls.enabled = true;
+            }
+          } else {
+            gestureMode = 'CAMERA';
+            controls.enabled = true;
+          }
+        }
+
+        if (gestureMode === 'DRAG_VOXEL' && dragVoxelId) {
+          const v = voxels.find(x => x.id === dragVoxelId);
+          if (!v) return;
+          const box = spatialGrid.getRotatedBox(v.shapeId, v.rotK);
+          const rect = dom.getBoundingClientRect();
+          ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(ndc, camera);
+          const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -dragPlaneY);
+          const worldPt = new THREE.Vector3();
+          if (raycaster.ray.intersectPlane(plane, worldPt)) {
+            const nx = snapAxis(worldPt.x, box.w);
+            const nz = snapAxis(worldPt.z, box.d);
+            if (spatialGrid.isFreeAtBox(nx, v.y, nz, v.shapeId, v.rotK, v.id)) {
+              v.x = nx;
+              v.z = nz;
+              spatialGrid.rebuild(voxels);
+              syncInstances();
+            }
+          }
+        }
+      });
+
+      const finishPointer = (e, cancelled = false) => {
+        const ptInfo = activePointers.get(e.pointerId);
+        activePointers.delete(e.pointerId);
+        if (dom.hasPointerCapture(e.pointerId)) {
+          try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        if (gestureMode === 'DRAG_VOXEL' && dragVoxelId && dragStartVoxelCoord) {
+          const v = voxels.find(x => x.id === dragVoxelId);
+          const orig = { ...dragStartVoxelCoord };
+          if (v) {
+            if (cancelled) {
+              v.x = orig.x;
+              v.y = orig.y;
+              v.z = orig.z;
+            } else if (v.x !== orig.x || v.y !== orig.y || v.z !== orig.z) {
+              const targetId = v.id;
+              const finalPos = { x: v.x, y: v.y, z: v.z };
+              v.x = orig.x;
+              v.y = orig.y;
+              v.z = orig.z;
+              runCommand('Posunut voxel', () => {
+                const target = voxels.find(x => x.id === targetId);
+                if (target) {
+                  target.x = finalPos.x;
+                  target.y = finalPos.y;
+                  target.z = finalPos.z;
+                }
+              });
+            }
+          }
+        } else if (!cancelled && gestureMode === 'PENDING' && ptInfo && e.pointerId === primaryPointerId) {
+          const dist = Math.hypot(ptInfo.cx - ptInfo.sx, ptInfo.cy - ptInfo.sy);
+          if (dist < DRAG_THRESHOLD) {
+            handleTap(ptInfo.cx, ptInfo.cy);
+          }
+        }
+
+        if (activePointers.size === 0) {
+          gestureMode = 'NONE';
+          primaryPointerId = null;
+          dragVoxelId = null;
+          dragStartVoxelCoord = null;
+          controls.enabled = true;
+        }
+        invalidate();
+      };
+
+      dom.addEventListener('pointerup', (e) => finishPointer(e, false));
+      dom.addEventListener('pointercancel', (e) => finishPointer(e, true));
+    }
+
+    function handleTap(clientX, clientY) {
+      const hit = pickVoxel(clientX, clientY);
+
+      if (state.ghostVisible && state.tool === 'add') {
+        updateGhostFromPointer(clientX, clientY);
+        triggerHaptic(8);
+        return;
+      }
+
+      if (state.tool === 'add') {
+        if (hit && settings.faceSnap) {
+          addVoxelOnFace(hit.voxel, hit.normal, state.activeShapeId, state.activeColorHex, state.ghostRotK);
+        } else {
+          const pt = intersectGround(clientX, clientY);
+          const box = spatialGrid.getRotatedBox(state.activeShapeId, state.ghostRotK);
+          if (pt) {
+            placeVoxelAt(pt.x, box.h / 2, pt.z, state.activeShapeId, state.activeColorHex, state.ghostRotK);
+          }
+        }
+        return;
+      }
+
+      if (state.tool === 'paint') {
+        if (hit) {
+          const id = hit.voxel.id;
+          const color = state.activeColorHex;
+          runCommand('Obarven voxel', () => {
+            const target = voxels.find(v => v.id === id);
+            if (target) target.colorHex = color;
+          }, false);
+          state.selectedId = id;
+          syncSelectionUI();
+          triggerHaptic(10);
+        }
+        return;
+      }
+
+      if (state.tool === 'extrude') {
+        if (hit) {
+          extrudeVoxelAlongNormal(hit.voxel, hit.normal);
+        }
+        return;
+      }
+
+      if (state.tool === 'carve') {
+        if (hit) {
+          carveVoxel(hit.voxel);
+        }
+        return;
+      }
+
+      // Výchozí výběr voxelu
+      state.selectedId = hit ? hit.voxel.id : null;
+      syncSelectionUI();
+      rebuildSelectionHighlight();
+      triggerHaptic(8);
+      invalidate();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INDEXEDDB UKLÁDÁNÍ, EXPORT JSON / GLB & UI SYNCHRONIZACE
+    // -----------------------------------------------------------------------
+    const DB_NAME = 'VectorVoxelStudioDB';
+    const STORE = 'snapshots';
+    const AUTOSAVE_KEY = '__autosave__';
+
+    function openStorage() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'name' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSnapshot(name) {
+      try {
+        const db = await openStorage();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put({ name, updatedAt: Date.now(), voxels: cloneVoxels() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function loadSnapshot(name) {
+      try {
+        const db = await openStorage();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).get(name);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function getSnapshots() {
+      try {
+        const db = await openStorage();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).getAll();
+          req.onsuccess = () => {
+            const rows = (req.result || [])
+              .filter(r => r.name !== AUTOSAVE_KEY)
+              .sort((a, b) => b.updatedAt - a.updatedAt);
+            resolve(rows);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveAutosave() {
+      saveSnapshot(AUTOSAVE_KEY);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportJson() {
+      const payload = JSON.stringify({ format: 'vector-voxel-v1', voxels: cloneVoxels() }, null, 2);
+      downloadBlob(new Blob([payload], { type: 'application/json' }), 'model_voxely.json');
+      triggerHaptic(12);
+      showToast('Exportováno JSON');
+    }
+
+    function exportGlb() {
+      const grp = new THREE.Group();
+      const dummy = new THREE.Object3D();
+      const col = new THREE.Color();
+
+      for (const v of voxels) {
+        const geo = getShapeBoxGeometry(v.shapeId).clone();
+        col.setHex(v.colorHex);
+        const mat = new THREE.MeshStandardMaterial({ color: col.clone(), roughness: 0.38, metalness: 0.08 });
+        const mesh = new THREE.Mesh(geo, mat);
+        dummy.position.set(v.x, v.y, v.z);
+        dummy.rotation.set(0, (v.rotK || 0) * (Math.PI / 2), 0);
+        dummy.updateMatrix();
+        mesh.applyMatrix4(dummy.matrix);
+        grp.add(mesh);
+      }
+
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        grp,
+        (buf) => {
+          grp.traverse(o => {
+            if (o.geometry) o.geometry.dispose();
+            if (o.material) o.material.dispose();
+          });
+          if (buf instanceof ArrayBuffer) {
+            downloadBlob(new Blob([buf], { type: 'model/gltf-binary' }), 'model_voxely.glb');
+            triggerHaptic(12);
+            showToast('Exportováno GLB');
+          }
+        },
+        () => showToast('Chyba exportu GLB'),
+        { binary: true }
+      );
+    }
+
+    const TOOL_LABELS = {
+      add: 'Přidat',
+      paint: 'Barvit',
+      move: 'Posunout',
+      extrude: 'Vytlačit',
+      carve: 'Vytesat'
+    };
+
+    function syncStatusAndTools() {
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        const active = btn.dataset.tool === state.tool;
+        btn.className = active
+          ? 'tool-btn touch-btn min-h-[48px] px-3 text-xs bg-sky-400 text-slate-950 font-bold'
+          : 'tool-btn touch-btn min-h-[48px] px-3 text-xs card-surface';
+      });
+
+      const dot = document.getElementById('status-dot');
+      const txt = document.getElementById('status-text');
+      const modeLabel = state.ghostVisible ? 'Ghost náhled' : TOOL_LABELS[state.tool];
+      dot.className = state.ghostVisible
+        ? 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+      txt.textContent = `${modeLabel} • ${voxels.length} voxelů`;
+    }
+
+    function syncSelectionUI() {
+      const ctxBar = document.getElementById('context-bar');
+      const ghostBar = document.getElementById('ghost-bar');
+      const dockPlaceLabel = document.getElementById('dock-place-label');
+
+      if (state.ghostVisible && state.tool === 'add') {
+        ctxBar.classList.add('hidden');
+        ghostBar.classList.remove('hidden');
+        dockPlaceLabel.textContent = 'Položit';
+      } else {
+        ghostBar.classList.add('hidden');
+        dockPlaceLabel.textContent = state.tool === 'add' ? '+ Ghost' : TOOL_LABELS[state.tool];
+        if (state.selectedId && voxels.some(v => v.id === state.selectedId)) {
+          ctxBar.classList.remove('hidden');
+        } else {
+          ctxBar.classList.add('hidden');
+        }
+      }
+
+      const swBox = document.getElementById('context-swatches');
+      swBox.innerHTML = '';
+      for (const p of PALETTE) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-9 h-9 rounded-full border-2 transition-transform active:scale-90';
+        btn.style.backgroundColor = p.css;
+        btn.style.borderColor = state.activeColorHex === p.hex ? '#ffffff' : 'rgba(255,255,255,0.25)';
+        btn.setAttribute('aria-label', p.name);
+        btn.addEventListener('click', () => {
+          state.activeColorHex = p.hex;
+          if (state.selectedId) {
+            const selId = state.selectedId;
+            runCommand('Změna barvy', () => {
+              const target = voxels.find(v => v.id === selId);
+              if (target) target.colorHex = p.hex;
+            }, false);
+          }
+          renderDrawerPalette();
+          syncSelectionUI();
+          triggerHaptic(8);
+        });
+        swBox.appendChild(btn);
+      }
+
+      rebuildSelectionHighlight();
+      syncStatusAndTools();
+      invalidate();
+    }
+
+    function renderDrawerPalette() {
+      const box = document.getElementById('drawer-palette');
+      box.innerHTML = '';
+      for (const p of PALETTE) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = state.activeColorHex === p.hex;
+        btn.className = `touch-btn min-w-[48px] h-12 px-3 rounded-2xl text-xs ${active ? 'ring-2 ring-white bg-slate-800' : 'card-surface'}`;
+        btn.innerHTML = `<span class="w-4 h-4 rounded-full inline-block" style="background:${p.css}"></span><span>${p.name}</span>`;
+        btn.addEventListener('click', () => {
+          state.activeColorHex = p.hex;
+          renderDrawerPalette();
+          syncSelectionUI();
+          triggerHaptic(8);
+        });
+        box.appendChild(btn);
+      }
+    }
+
+    function renderVoxelShapesGrid() {
+      const grid = document.getElementById('voxel-shapes-grid');
+      grid.innerHTML = '';
+      for (const item of Object.values(VOXEL_SHAPES)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = state.activeShapeId === item.id;
+        btn.className = `touch-btn card-surface flex-col items-start p-3 text-left ${active ? 'ring-2 ring-sky-400' : ''}`;
+        btn.innerHTML = `
+          <span class="text-xs font-bold">${item.label}</span>
+          <span class="text-[11px] text-[var(--text-muted)]">${item.w} × ${item.h} × ${item.d}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.activeShapeId = item.id;
+          state.tool = 'add';
+          state.ghostVisible = true;
+          const box = spatialGrid.getRotatedBox(item.id, state.ghostRotK);
+          state.ghostPos = { x: snapAxis(0, box.w), y: box.h / 2, z: snapAxis(0, box.d) };
+          rebuildGhostMesh();
+          updateGhost();
+          syncSelectionUI();
+          document.getElementById('voxels-drawer').classList.add('hidden');
+          triggerHaptic(10);
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function applySettingsUI() {
+      document.body.classList.toggle('theme-mono', settings.themeMode === 'mono');
+      const left = settings.handedness === 'left';
+      document.getElementById('top-bar').classList.toggle('flex-row-reverse', left);
+      document.getElementById('bottom-dock').classList.toggle('flex-row-reverse', left);
+      document.getElementById('context-bar-inner').classList.toggle('flex-row-reverse', left);
+
+      const paintToggle = (id, on) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = on ? 'ZAP' : 'VYP';
+        el.className = on
+          ? 'touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold'
+          : 'touch-btn card-surface px-3.5 text-xs';
+      };
+
+      paintToggle('set-snap', settings.snapGrid);
+      paintToggle('set-face-snap', settings.faceSnap);
+      paintToggle('set-collision', settings.collisionCheck);
+      paintToggle('set-gravity', settings.gravityEnabled);
+      paintToggle('set-haptics', settings.haptics);
+      paintToggle('set-ghost', settings.ghostEnabled);
+      paintToggle('set-grid', settings.showGrid);
+      paintToggle('set-edges', settings.showEdges);
+      paintToggle('set-shadows', settings.shadowsEnabled);
+
+      const gravTopBtn = document.getElementById('btn-gravity-toggle');
+      gravTopBtn.className = settings.gravityEnabled
+        ? 'touch-btn px-3 shadow-lg bg-sky-400 text-slate-950 font-bold'
+        : 'touch-btn glass-surface px-3 shadow-lg';
+
+      const rightBtn = document.getElementById('set-hand-right');
+      const leftBtn = document.getElementById('set-hand-left');
+      rightBtn.className = !left ? 'touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold' : 'touch-btn card-surface px-3.5 text-xs';
+      leftBtn.className = left ? 'touch-btn px-3.5 text-xs bg-sky-400 text-slate-950 font-bold' : 'touch-btn card-surface px-3.5 text-xs';
+
+      const darkBtn = document.getElementById('set-theme-dark');
+      const monoBtn = document.getElementById('set-theme-mono');
+      const isMono = settings.themeMode === 'mono';
+      darkBtn.className = !isMono ? 'touch-btn px-3 text-xs bg-sky-400 text-slate-950 font-bold' : 'touch-btn card-surface px-3 text-xs';
+      monoBtn.className = isMono ? 'touch-btn px-3 text-xs bg-sky-400 text-slate-950 font-bold' : 'touch-btn card-surface px-3 text-xs';
+
+      if (gridMesh) gridMesh.visible = settings.showGrid;
+      if (groundMesh) groundMesh.visible = settings.shadowsEnabled;
+      if (dirLight) dirLight.castShadow = settings.shadowsEnabled;
+      shadowNeedsUpdate = true;
+
+      syncInstances();
+      updateGhost();
+      invalidate();
+    }
+
+    async function refreshSnapshotsList() {
+      const box = document.getElementById('saved-snapshots-list');
+      box.innerHTML = '';
+      const rows = await getSnapshots();
+      if (rows.length === 0) {
+        box.innerHTML = `<div class="text-xs text-[var(--text-muted)]">Zatím žádné uložené snímky.</div>`;
+        return;
+      }
+      for (const r of rows) {
+        const el = document.createElement('div');
+        el.className = 'card-surface rounded-2xl p-2.5 flex items-center justify-between gap-2';
+        el.innerHTML = `
+          <div>
+            <div class="text-xs font-bold">${r.name}</div>
+            <div class="text-[11px] text-[var(--text-muted)]">${(r.voxels || []).length} voxelů</div>
+          </div>
+          <button type="button" class="snap-load touch-btn card-surface px-3 min-h-[40px] text-xs">Načíst</button>
+        `;
+        el.querySelector('.snap-load').addEventListener('click', () => {
+          runCommand(`Načten snímek ${r.name}`, () => {
+            voxels = (r.voxels || []).map(x => ({ ...x }));
+            state.selectedId = null;
+          }, false);
+          document.getElementById('project-modal').classList.add('hidden');
+        });
+        box.appendChild(el);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. PROPOJENÍ TLAČÍTEK & START
+    // -----------------------------------------------------------------------
+    function bindUI() {
+      document.getElementById('btn-undo').addEventListener('click', undo);
+      document.getElementById('btn-redo').addEventListener('click', redo);
+
+      const toggleGravity = () => {
+        settings.gravityEnabled = !settings.gravityEnabled;
+        applySettingsUI();
+        triggerHaptic(10);
+        if (settings.gravityEnabled) {
+          startGravityPass(null, 'Gravitace zapnuta');
+        } else {
+          showToast('Gravitace vypnuta');
+        }
+      };
+
+      document.getElementById('btn-gravity-toggle').addEventListener('click', toggleGravity);
+      document.getElementById('set-gravity').addEventListener('click', toggleGravity);
+      document.getElementById('btn-gravity-drop').addEventListener('click', applyGravityInstant);
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tool = btn.dataset.tool;
+          if (state.tool !== 'add') state.ghostVisible = false;
+          syncSelectionUI();
+          updateGhost();
+          triggerHaptic(8);
+        });
+      });
+
+      // Kontextový pruh
+      document.getElementById('btn-ctx-rotate').addEventListener('click', () => {
+        if (!state.selectedId) return;
+        const v = voxels.find(x => x.id === state.selectedId);
+        if (!v) return;
+        const nextK = (((v.rotK || 0) + 1) % 4);
+        const box = spatialGrid.getRotatedBox(v.shapeId, nextK);
+        const nx = snapAxis(v.x, box.w);
+        const nz = snapAxis(v.z, box.d);
+        if (!spatialGrid.isFreeAtBox(nx, v.y, nz, v.shapeId, nextK, v.id)) {
+          showToast('Otočení brání kolize');
+          return;
+        }
+        const id = v.id;
+        runCommand('Otočeno 90°', () => {
+          const target = voxels.find(x => x.id === id);
+          if (target) {
+            target.rotK = nextK;
+            target.x = nx;
+            target.z = nz;
+          }
+        });
+        triggerHaptic(10);
+      });
+
+      document.getElementById('btn-ctx-extrude').addEventListener('click', () => {
+        if (!state.selectedId) return;
+        const v = voxels.find(x => x.id === state.selectedId);
+        if (v) extrudeVoxelAlongNormal(v, new THREE.Vector3(0, 1, 0));
+      });
+
+      document.getElementById('btn-ctx-duplicate').addEventListener('click', () => {
+        if (!state.selectedId) return;
+        const v = voxels.find(x => x.id === state.selectedId);
+        if (!v) return;
+        const box = spatialGrid.getRotatedBox(v.shapeId, v.rotK);
+        const ny = v.y + box.h;
+        if (!spatialGrid.isFreeAtBox(v.x, ny, v.z, v.shapeId, v.rotK, null)) {
+          showToast('Nad voxelem není místo');
+          return;
+        }
+        runCommand('Duplikován voxel', () => {
+          const id = `vox_${seqId++}`;
+          voxels.push({ id, shapeId: v.shapeId, colorHex: v.colorHex, x: v.x, y: ny, z: v.z, rotK: v.rotK });
+          state.selectedId = id;
+        });
+        triggerHaptic(12);
+      });
+
+      document.getElementById('btn-ctx-delete').addEventListener('click', () => {
+        if (!state.selectedId) return;
+        const v = voxels.find(x => x.id === state.selectedId);
+        if (v) carveVoxel(v);
+      });
+
+      // Ghost ovládání
+      document.getElementById('btn-ghost-cancel').addEventListener('click', () => {
+        state.ghostVisible = false;
+        syncSelectionUI();
+        updateGhost();
+      });
+
+      document.getElementById('btn-ghost-rotate').addEventListener('click', () => {
+        state.ghostRotK = (((state.ghostRotK || 0) + 1) % 4);
+        const box = spatialGrid.getRotatedBox(state.activeShapeId, state.ghostRotK);
+        state.ghostPos.x = snapAxis(state.ghostPos.x, box.w);
+        state.ghostPos.z = snapAxis(state.ghostPos.z, box.d);
+        rebuildGhostMesh();
+        updateGhost();
+        triggerHaptic(8);
+      });
+
+      document.getElementById('btn-ghost-confirm').addEventListener('click', () => {
+        placeVoxelAt(
+          state.ghostPos.x,
+          state.ghostPos.y,
+          state.ghostPos.z,
+          state.activeShapeId,
+          state.activeColorHex,
+          state.ghostRotK
+        );
+      });
+
+      // Spodní dok
+      document.getElementById('btn-dock-voxels').addEventListener('click', () => {
+        document.getElementById('settings-drawer').classList.add('hidden');
+        renderDrawerPalette();
+        renderVoxelShapesGrid();
+        document.getElementById('voxels-drawer').classList.remove('hidden');
+        triggerHaptic(8);
+      });
+
+      document.getElementById('btn-close-voxels').addEventListener('click', () => {
+        document.getElementById('voxels-drawer').classList.add('hidden');
+      });
+
+      document.getElementById('btn-dock-place').addEventListener('click', () => {
+        if (state.tool === 'add') {
+          if (!state.ghostVisible) {
+            state.ghostVisible = true;
+            state.selectedId = null;
+            const box = spatialGrid.getRotatedBox(state.activeShapeId, state.ghostRotK);
+            state.ghostPos = { x: snapAxis(0, box.w), y: box.h / 2, z: snapAxis(0, box.d) };
+            rebuildGhostMesh();
+            syncSelectionUI();
+            updateGhost();
+            triggerHaptic(10);
+          } else {
+            placeVoxelAt(
+              state.ghostPos.x,
+              state.ghostPos.y,
+              state.ghostPos.z,
+              state.activeShapeId,
+              state.activeColorHex,
+              state.ghostRotK
+            );
+          }
+        } else if (state.selectedId) {
+          const v = voxels.find(x => x.id === state.selectedId);
+          if (state.tool === 'extrude' && v) extrudeVoxelAlongNormal(v, new THREE.Vector3(0, 1, 0));
+          else if (state.tool === 'carve' && v) carveVoxel(v);
+        }
+      });
+
+      document.getElementById('btn-dock-settings').addEventListener('click', () => {
+        document.getElementById('voxels-drawer').classList.add('hidden');
+        applySettingsUI();
+        document.getElementById('settings-drawer').classList.remove('hidden');
+        triggerHaptic(8);
+      });
+
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('settings-drawer').classList.add('hidden');
+      });
+
+      const bindFlag = (id, key) => {
+        document.getElementById(id).addEventListener('click', () => {
+          settings[key] = !settings[key];
+          applySettingsUI();
+          triggerHaptic(8);
+        });
+      };
+
+      bindFlag('set-snap', 'snapGrid');
+      bindFlag('set-face-snap', 'faceSnap');
+      bindFlag('set-collision', 'collisionCheck');
+      bindFlag('set-haptics', 'haptics');
+      bindFlag('set-ghost', 'ghostEnabled');
+      bindFlag('set-grid', 'showGrid');
+      bindFlag('set-edges', 'showEdges');
+      bindFlag('set-shadows', 'shadowsEnabled');
+
+      document.getElementById('set-hand-right').addEventListener('click', () => {
+        settings.handedness = 'right';
+        applySettingsUI();
+      });
+      document.getElementById('set-hand-left').addEventListener('click', () => {
+        settings.handedness = 'left';
+        applySettingsUI();
+      });
+      document.getElementById('set-theme-dark').addEventListener('click', () => {
+        settings.themeMode = 'dark';
+        applySettingsUI();
+      });
+      document.getElementById('set-theme-mono').addEventListener('click', () => {
+        settings.themeMode = 'mono';
+        applySettingsUI();
+      });
+
+      // Projekt modál
+      document.getElementById('btn-menu').addEventListener('click', async () => {
+        document.getElementById('clear-confirm-row').classList.add('hidden');
+        await refreshSnapshotsList();
+        document.getElementById('project-modal').classList.remove('hidden');
+        triggerHaptic(8);
+      });
+
+      document.getElementById('btn-close-project').addEventListener('click', () => {
+        document.getElementById('project-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-new-scene').addEventListener('click', () => {
+        runCommand('Nový model', () => {
+          voxels = [
+            { id: `vox_${seqId++}`, shapeId: 'blk_2x2x1', colorHex: PALETTE[1].hex, x: 0, y: 0.5, z: 0, rotK: 0 },
+            { id: `vox_${seqId++}`, shapeId: 'vox_1x1x1', colorHex: PALETTE[0].hex, x: -0.5, y: 1.5, z: 0.5, rotK: 0 }
+          ];
+          state.selectedId = null;
+        }, false);
+        document.getElementById('project-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-save-snap').addEventListener('click', async () => {
+        const label = `Snímek ${new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        await saveSnapshot(label);
+        await refreshSnapshotsList();
+        showToast(`Uloženo: ${label}`);
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', exportJson);
+      document.getElementById('btn-export-glb').addEventListener('click', exportGlb);
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        document.getElementById('clear-confirm-row').classList.remove('hidden');
+      });
+      document.getElementById('btn-clear-no').addEventListener('click', () => {
+        document.getElementById('clear-confirm-row').classList.add('hidden');
+      });
+      document.getElementById('btn-clear-yes').addEventListener('click', () => {
+        runCommand('Scéna vymazána', () => {
+          voxels = [];
+          state.selectedId = null;
+          state.ghostVisible = false;
+        }, false);
+        document.getElementById('clear-confirm-row').classList.add('hidden');
+        document.getElementById('project-modal').classList.add('hidden');
+      });
+
+      window.addEventListener('beforeunload', disposeAll);
+    }
+
+    async function init() {
+      initThree();
+      bindCanvasEvents();
+      bindUI();
+      applySettingsUI();
+
+      const saved = await loadSnapshot(AUTOSAVE_KEY);
+      if (saved && Array.isArray(saved.voxels) && saved.voxels.length > 0) {
+        voxels = saved.voxels.map(x => ({ ...x }));
+        let maxN = 0;
+        for (const v of voxels) {
+          const m = String(v.id).match(/(\d+)$/);
+          if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+        }
+        seqId = maxN + 1;
+      } else {
+        voxels = [
+          { id: 'vox_1', shapeId: 'blk_2x2x1', colorHex: PALETTE[1].hex, x: 0, y: 0.5, z: 0, rotK: 0 },
+          { id: 'vox_2', shapeId: 'vox_1x1x1', colorHex: PALETTE[0].hex, x: -0.5, y: 1.5, z: 0.5, rotK: 0 },
+          { id: 'vox_3', shapeId: 'slc_1x05x1', colorHex: PALETTE[2].hex, x: 0.5, y: 1.25, z: -0.5, rotK: 0 }
+        ];
+        seqId = 4;
+      }
+
+      spatialGrid.rebuild(voxels);
+      syncInstances();
+      syncSelectionUI();
+      updateHistoryUI();
+      invalidate();
+    }
+
+    init();
+  </script>
+</body>
+</html>
