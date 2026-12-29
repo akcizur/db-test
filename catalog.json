@@ -118,7 +118,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/docs/api-reference/acme-api.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/docs/api-reference/acme-api.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/docs/api-reference/acme-api.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/docs/api-reference/acme-api.html",
+      "thumbnail": "thumbnails/docs/api-reference/acme-api.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1582
     },
     {
       "path": "docs/api-reference/posts-api.html",
@@ -183,7 +190,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/docs/api-reference/posts-api.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/docs/api-reference/posts-api.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/docs/api-reference/posts-api.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/docs/api-reference/posts-api.html",
+      "thumbnail": "thumbnails/docs/api-reference/posts-api.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "studies/components/unified-glass-button.html",
@@ -272,7 +286,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/components/unified-glass-button.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/components/unified-glass-button.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/components/unified-glass-button.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/components/unified-glass-button.html",
+      "thumbnail": "thumbnails/studies/components/unified-glass-button.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/dashboards/elementor/dashboard-v2.html",
@@ -384,7 +405,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v2.html",
+      "thumbnail": "thumbnails/apps/dashboards/elementor/dashboard-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/dashboards/elementor/dashboard-v1.html",
@@ -501,7 +529,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/elementor/dashboard-v1.html",
+      "thumbnail": "thumbnails/apps/dashboards/elementor/dashboard-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1005
     },
     {
       "path": "apps/dashboards/ios-neutral-dashboard.html",
@@ -593,7 +628,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/ios-neutral-dashboard.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/ios-neutral-dashboard.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/ios-neutral-dashboard.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/ios-neutral-dashboard.html",
+      "thumbnail": "thumbnails/apps/dashboards/ios-neutral-dashboard.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/dashboards/marvie-os/minimal-shell.html",
@@ -666,7 +708,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/marvie-os/minimal-shell.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/minimal-shell.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/minimal-shell.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/minimal-shell.html",
+      "thumbnail": "thumbnails/apps/dashboards/marvie-os/minimal-shell.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/dashboards/marvie-os/bottom-sheet.html",
@@ -758,7 +807,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet.html",
+      "thumbnail": "thumbnails/apps/dashboards/marvie-os/bottom-sheet.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/dashboards/marvie-os/bottom-sheet-windows.html",
@@ -850,7 +906,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet-windows.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet-windows.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet-windows.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/bottom-sheet-windows.html",
+      "thumbnail": "thumbnails/apps/dashboards/marvie-os/bottom-sheet-windows.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/dashboards/marvie-os/onboarding-dashboard.html",
@@ -952,7 +1015,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/dashboards/marvie-os/onboarding-dashboard.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/onboarding-dashboard.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/onboarding-dashboard.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/dashboards/marvie-os/onboarding-dashboard.html",
+      "thumbnail": "thumbnails/apps/dashboards/marvie-os/onboarding-dashboard.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "studies/design-system/showcase.html",
@@ -1094,7 +1164,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/design-system/showcase.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/design-system/showcase.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/design-system/showcase.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/design-system/showcase.html",
+      "thumbnail": "thumbnails/studies/design-system/showcase.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 3026
     },
     {
       "path": "apps/storefront/apple-store/store-v1.html",
@@ -1215,7 +1292,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v1.html",
+      "thumbnail": "thumbnails/apps/storefront/apple-store/store-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1725
     },
     {
       "path": "apps/storefront/apple-store/store-v2.html",
@@ -1325,7 +1409,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v2.html",
+      "thumbnail": "thumbnails/apps/storefront/apple-store/store-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 973
     },
     {
       "path": "apps/storefront/apple-store/store-v3.html",
@@ -1464,7 +1555,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v3.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v3.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v3.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v3.html",
+      "thumbnail": "thumbnails/apps/storefront/apple-store/store-v3.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2003
     },
     {
       "path": "apps/storefront/apple-store/store-v4.html",
@@ -1607,7 +1705,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v4.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v4.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v4.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/apple-store/store-v4.html",
+      "thumbnail": "thumbnails/apps/storefront/apple-store/store-v4.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2003
     },
     {
       "path": "apps/storefront/shopp/material-flask-product-page.html",
@@ -1743,7 +1848,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/storefront/shopp/material-flask-product-page.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/shopp/material-flask-product-page.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/shopp/material-flask-product-page.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/storefront/shopp/material-flask-product-page.html",
+      "thumbnail": "thumbnails/apps/storefront/shopp/material-flask-product-page.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6405
     },
     {
       "path": "studies/effects/fade-away.html",
@@ -1797,7 +1909,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/effects/fade-away.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/effects/fade-away.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/effects/fade-away.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/effects/fade-away.html",
+      "thumbnail": "thumbnails/studies/effects/fade-away.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2016
     },
     {
       "path": "games/entitie/hud/crt-world-hud.html",
@@ -1896,7 +2015,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/hud/crt-world-hud.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/hud/crt-world-hud.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/hud/crt-world-hud.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/hud/crt-world-hud.html",
+      "thumbnail": "thumbnails/games/entitie/hud/crt-world-hud.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/crt-broken-console.html",
@@ -1976,7 +2102,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/crt-broken-console.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/crt-broken-console.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/crt-broken-console.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/crt-broken-console.html",
+      "thumbnail": "thumbnails/games/entitie/menus/crt-broken-console.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/nes-atari-simple-v1.html",
@@ -2044,7 +2177,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v1.html",
+      "thumbnail": "thumbnails/games/entitie/menus/nes-atari-simple-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/nes-atari-simple-v2.html",
@@ -2112,7 +2252,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-simple-v2.html",
+      "thumbnail": "thumbnails/games/entitie/menus/nes-atari-simple-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v1.html",
@@ -2202,7 +2349,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v1.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v2.html",
@@ -2292,7 +2446,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v2.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v3.html",
@@ -2383,7 +2544,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v3.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v3.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v3.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v3.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v3.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v4.html",
@@ -2474,7 +2642,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v4.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v4.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v4.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v4.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v4.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v5.html",
@@ -2563,7 +2738,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v5.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v5.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v5.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v5.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v5.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v6.html",
@@ -2659,7 +2841,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v6.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v6.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v6.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v6.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v6.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/world-menu-v7.html",
@@ -2755,7 +2944,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v7.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v7.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v7.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-v7.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-v7.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/prototypes/menu-basic.html",
@@ -2837,7 +3033,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/prototypes/menu-basic.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/menu-basic.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/menu-basic.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/menu-basic.html",
+      "thumbnail": "thumbnails/games/entitie/prototypes/menu-basic.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/prototypes/world-simulator-source.html",
@@ -2931,7 +3134,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/prototypes/world-simulator-source.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/world-simulator-source.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/world-simulator-source.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/world-simulator-source.html",
+      "thumbnail": "thumbnails/games/entitie/prototypes/world-simulator-source.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/menus/nes-atari-8bit.html",
@@ -3014,7 +3224,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-8bit.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-8bit.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-8bit.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/nes-atari-8bit.html",
+      "thumbnail": "thumbnails/games/entitie/menus/nes-atari-8bit.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/entitie/prototypes/inventory-and-chest.html",
@@ -3089,7 +3306,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/prototypes/inventory-and-chest.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/inventory-and-chest.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/inventory-and-chest.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/prototypes/inventory-and-chest.html",
+      "thumbnail": "thumbnails/games/entitie/prototypes/inventory-and-chest.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1014
     },
     {
       "path": "games/entitie/menus/world-menu-inventory-v8.html",
@@ -3154,7 +3378,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v8.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v8.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v8.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v8.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-inventory-v8.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1048
     },
     {
       "path": "games/entitie/menus/world-menu-inventory-v9.html",
@@ -3219,7 +3450,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v9.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v9.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v9.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/entitie/menus/world-menu-inventory-v9.html",
+      "thumbnail": "thumbnails/games/entitie/menus/world-menu-inventory-v9.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/music/vibe/modern-player.html",
@@ -3334,7 +3572,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/modern-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/modern-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/modern-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/modern-player.html",
+      "thumbnail": "thumbnails/apps/music/vibe/modern-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/music/vibe/neumorphic-player.html",
@@ -3447,7 +3692,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/neumorphic-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/neumorphic-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/neumorphic-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/neumorphic-player.html",
+      "thumbnail": "thumbnails/apps/music/vibe/neumorphic-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 840
     },
     {
       "path": "apps/music/vibe/amoled-player-compact.html",
@@ -3554,7 +3806,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-compact.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-compact.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-compact.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-compact.html",
+      "thumbnail": "thumbnails/apps/music/vibe/amoled-player-compact.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/music/vibe/amoled-player-controls.html",
@@ -3670,7 +3929,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-controls.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-controls.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-controls.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-controls.html",
+      "thumbnail": "thumbnails/apps/music/vibe/amoled-player-controls.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/music/vibe/amoled-player-queue.html",
@@ -3786,7 +4052,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-queue.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-queue.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-queue.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-queue.html",
+      "thumbnail": "thumbnails/apps/music/vibe/amoled-player-queue.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/music/vibe/amoled-player-reference.html",
@@ -3902,7 +4175,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-reference.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-reference.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-reference.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-reference.html",
+      "thumbnail": "thumbnails/apps/music/vibe/amoled-player-reference.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/music/vibe/amoled-player-v1.html",
@@ -4014,7 +4294,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/music/vibe/amoled-player-v1.html",
+      "thumbnail": "thumbnails/apps/music/vibe/amoled-player-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "studies/interfaces/vhs-terminal/terminal-4x3.html",
@@ -4076,7 +4363,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal-4x3.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal-4x3.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal-4x3.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal-4x3.html",
+      "thumbnail": "thumbnails/studies/interfaces/vhs-terminal/terminal-4x3.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "studies/interfaces/vhs-terminal/terminal.html",
@@ -4133,7 +4427,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/interfaces/vhs-terminal/terminal.html",
+      "thumbnail": "thumbnails/studies/interfaces/vhs-terminal/terminal.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/maple-lantern-house/empty-rooms-atmosphere.html",
@@ -4201,7 +4502,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms-atmosphere.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms-atmosphere.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms-atmosphere.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms-atmosphere.html",
+      "thumbnail": "thumbnails/games/maple-lantern-house/empty-rooms-atmosphere.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/maple-lantern-house/empty-rooms.html",
@@ -4269,7 +4577,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/empty-rooms.html",
+      "thumbnail": "thumbnails/games/maple-lantern-house/empty-rooms.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/maple-lantern-house/first-person-walkthrough.html",
@@ -4338,7 +4653,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/maple-lantern-house/first-person-walkthrough.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/first-person-walkthrough.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/first-person-walkthrough.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/maple-lantern-house/first-person-walkthrough.html",
+      "thumbnail": "thumbnails/games/maple-lantern-house/first-person-walkthrough.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "studies/motion/infinite-final/cinematic-edge-v1.html",
@@ -4444,7 +4766,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/cinematic-edge-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/cinematic-edge-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/cinematic-edge-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/cinematic-edge-v1.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/cinematic-edge-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 4547
     },
     {
       "path": "studies/motion/infinite-final/edge-glass-core.html",
@@ -4562,7 +4891,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-glass-core.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-glass-core.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-glass-core.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-glass-core.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/edge-glass-core.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 3605
     },
     {
       "path": "studies/motion/infinite-final/edge-motion-live.html",
@@ -4692,7 +5028,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-live.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-live.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-live.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-live.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/edge-motion-live.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6328
     },
     {
       "path": "studies/motion/infinite-final/edge-motion-study-v1.html",
@@ -4812,7 +5155,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v1.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/edge-motion-study-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6313
     },
     {
       "path": "studies/motion/infinite-final/edge-motion-study-v2.html",
@@ -4932,7 +5282,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/edge-motion-study-v2.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/edge-motion-study-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6313
     },
     {
       "path": "studies/motion/infinite-final/technical-thesis-expanded.html",
@@ -5062,7 +5419,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis-expanded.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis-expanded.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis-expanded.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis-expanded.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/technical-thesis-expanded.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 7023
     },
     {
       "path": "studies/motion/infinite-final/technical-thesis.html",
@@ -5197,7 +5561,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/technical-thesis.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/technical-thesis.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 7018
     },
     {
       "path": "studies/motion/infinite-final/hybrid-study.html",
@@ -5309,7 +5680,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/hybrid-study.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/hybrid-study.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/hybrid-study.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/hybrid-study.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/hybrid-study.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 4585
     },
     {
       "path": "studies/motion/infinite-final/living-grain-engine.html",
@@ -5397,7 +5775,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/living-grain-engine.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/living-grain-engine.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/living-grain-engine.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/living-grain-engine.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/living-grain-engine.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 3869
     },
     {
       "path": "studies/motion/infinite-final/steppers-v1.html",
@@ -5517,7 +5902,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v1.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/steppers-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6601
     },
     {
       "path": "studies/motion/infinite-final/steppers-v2.html",
@@ -5635,7 +6027,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v2.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/steppers-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6418
     },
     {
       "path": "studies/motion/infinite-final/steppers-v3.html",
@@ -5755,7 +6154,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v3.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v3.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v3.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/infinite-final/steppers-v3.html",
+      "thumbnail": "thumbnails/studies/motion/infinite-final/steppers-v3.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 6601
     },
     {
       "path": "studies/motion/monolith/scroll-fade-minimal.html",
@@ -5820,7 +6226,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-minimal.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-minimal.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-minimal.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-minimal.html",
+      "thumbnail": "thumbnails/studies/motion/monolith/scroll-fade-minimal.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "studies/motion/monolith/scroll-fade-showcase.html",
@@ -5922,7 +6335,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-showcase.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-showcase.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-showcase.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/scroll-fade-showcase.html",
+      "thumbnail": "thumbnails/studies/motion/monolith/scroll-fade-showcase.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 4123
     },
     {
       "path": "studies/motion/monolith/8mm-optics-v1.html",
@@ -6021,7 +6441,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/monolith/8mm-optics-v1.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-optics-v1.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-optics-v1.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-optics-v1.html",
+      "thumbnail": "thumbnails/studies/motion/monolith/8mm-optics-v1.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2889
     },
     {
       "path": "studies/motion/monolith/8mm-camera-rig-v2.html",
@@ -6120,7 +6547,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v2.html",
+      "thumbnail": "thumbnails/studies/motion/monolith/8mm-camera-rig-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2889
     },
     {
       "path": "studies/motion/monolith/8mm-camera-rig-v3.html",
@@ -6227,7 +6661,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v3.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v3.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v3.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/monolith/8mm-camera-rig-v3.html",
+      "thumbnail": "thumbnails/studies/motion/monolith/8mm-camera-rig-v3.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 3583
     },
     {
       "path": "studies/motion/scroll-parallax/layered-scroll-system.html",
@@ -6297,7 +6738,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/motion/scroll-parallax/layered-scroll-system.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/scroll-parallax/layered-scroll-system.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/scroll-parallax/layered-scroll-system.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/motion/scroll-parallax/layered-scroll-system.html",
+      "thumbnail": "thumbnails/studies/motion/scroll-parallax/layered-scroll-system.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1233
     },
     {
       "path": "tools/typography/font-layout-a4-lite.html",
@@ -6363,7 +6811,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/tools/typography/font-layout-a4-lite.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/tools/typography/font-layout-a4-lite.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/typography/font-layout-a4-lite.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/typography/font-layout-a4-lite.html",
+      "thumbnail": "thumbnails/tools/typography/font-layout-a4-lite.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2948
     },
     {
       "path": "tools/typography/font-layout-a4-grid.html",
@@ -6429,7 +6884,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/tools/typography/font-layout-a4-grid.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/tools/typography/font-layout-a4-grid.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/typography/font-layout-a4-grid.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/typography/font-layout-a4-grid.html",
+      "thumbnail": "thumbnails/tools/typography/font-layout-a4-grid.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2948
     },
     {
       "path": "tools/3d/re-al-3d-builder/ui-prototype.html",
@@ -6501,7 +6963,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/ui-prototype.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/ui-prototype.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/ui-prototype.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/ui-prototype.html",
+      "thumbnail": "thumbnails/tools/3d/re-al-3d-builder/ui-prototype.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "tools/3d/re-al-3d-builder/editor.html",
@@ -6604,7 +7073,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/editor.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/editor.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/editor.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/editor.html",
+      "thumbnail": "thumbnails/tools/3d/re-al-3d-builder/editor.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "tools/3d/re-al-3d-builder/production-architecture.html",
@@ -6686,7 +7162,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/production-architecture.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/production-architecture.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/production-architecture.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/re-al-3d-builder/production-architecture.html",
+      "thumbnail": "thumbnails/tools/3d/re-al-3d-builder/production-architecture.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "tools/3d/vektor-voxel-editor.html",
@@ -6783,7 +7266,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/tools/3d/vektor-voxel-editor.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/vektor-voxel-editor.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/vektor-voxel-editor.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/tools/3d/vektor-voxel-editor.html",
+      "thumbnail": "thumbnails/tools/3d/vektor-voxel-editor.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "games/pinvale/modular-brick-world.html",
@@ -6856,7 +7346,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/games/pinvale/modular-brick-world.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/games/pinvale/modular-brick-world.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/pinvale/modular-brick-world.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/games/pinvale/modular-brick-world.html",
+      "thumbnail": "thumbnails/games/pinvale/modular-brick-world.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 918
     },
     {
       "path": "apps/publishing/dimple-editorial.html",
@@ -6959,7 +7456,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/publishing/dimple-editorial.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/publishing/dimple-editorial.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/publishing/dimple-editorial.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/publishing/dimple-editorial.html",
+      "thumbnail": "thumbnails/apps/publishing/dimple-editorial.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1953
     },
     {
       "path": "apps/warehouse/stock-management-basic.html",
@@ -7089,7 +7593,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/warehouse/stock-management-basic.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/warehouse/stock-management-basic.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/warehouse/stock-management-basic.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/warehouse/stock-management-basic.html",
+      "thumbnail": "thumbnails/apps/warehouse/stock-management-basic.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/warehouse/stock-management-enterprise.html",
@@ -7177,7 +7688,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/warehouse/stock-management-enterprise.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/warehouse/stock-management-enterprise.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/warehouse/stock-management-enterprise.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/warehouse/stock-management-enterprise.html",
+      "thumbnail": "thumbnails/apps/warehouse/stock-management-enterprise.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/iptv-player/basic-player.html",
@@ -7228,7 +7746,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/iptv-player/basic-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/basic-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/basic-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/basic-player.html",
+      "thumbnail": "thumbnails/apps/media/iptv-player/basic-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/iptv-player/fullscreen-player-controls.html",
@@ -7279,7 +7804,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player-controls.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player-controls.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player-controls.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player-controls.html",
+      "thumbnail": "thumbnails/apps/media/iptv-player/fullscreen-player-controls.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/iptv-player/fullscreen-player.html",
@@ -7330,7 +7862,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/fullscreen-player.html",
+      "thumbnail": "thumbnails/apps/media/iptv-player/fullscreen-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/iptv-player/pill-controls-player.html",
@@ -7390,7 +7929,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/iptv-player/pill-controls-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/pill-controls-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/pill-controls-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/pill-controls-player.html",
+      "thumbnail": "thumbnails/apps/media/iptv-player/pill-controls-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/iptv-player/hls-player.html",
@@ -7450,7 +7996,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/iptv-player/hls-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/hls-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/hls-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/iptv-player/hls-player.html",
+      "thumbnail": "thumbnails/apps/media/iptv-player/hls-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/grotv/live-tv-player.html",
@@ -7536,7 +8089,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/grotv/live-tv-player.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/grotv/live-tv-player.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/grotv/live-tv-player.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/grotv/live-tv-player.html",
+      "thumbnail": "thumbnails/apps/media/grotv/live-tv-player.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/media/nocturne-tv/theme-remake.html",
@@ -7646,7 +8206,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-remake.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-remake.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-remake.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-remake.html",
+      "thumbnail": "thumbnails/apps/media/nocturne-tv/theme-remake.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2013
     },
     {
       "path": "apps/media/nocturne-tv/theme-standard-v5.html",
@@ -7758,7 +8325,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-standard-v5.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-standard-v5.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-standard-v5.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/media/nocturne-tv/theme-standard-v5.html",
+      "thumbnail": "thumbnails/apps/media/nocturne-tv/theme-standard-v5.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1823
     },
     {
       "path": "studies/typography/neuroformism/type-lab-v3.html",
@@ -7867,7 +8441,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v3.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v3.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v3.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v3.html",
+      "thumbnail": "thumbnails/studies/typography/neuroformism/type-lab-v3.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1285
     },
     {
       "path": "studies/typography/neuroformism/type-lab-v2.html",
@@ -7975,7 +8556,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v2.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v2.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v2.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/type-lab-v2.html",
+      "thumbnail": "thumbnails/studies/typography/neuroformism/type-lab-v2.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 1347
     },
     {
       "path": "studies/typography/neuroformism/soft-emboss-sample.html",
@@ -8033,7 +8621,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/studies/typography/neuroformism/soft-emboss-sample.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/soft-emboss-sample.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/soft-emboss-sample.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/studies/typography/neuroformism/soft-emboss-sample.html",
+      "thumbnail": "thumbnails/studies/typography/neuroformism/soft-emboss-sample.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/production/daily-evidence/core-demo.html",
@@ -8156,7 +8751,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/production/daily-evidence/core-demo.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/core-demo.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/core-demo.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/core-demo.html",
+      "thumbnail": "thumbnails/apps/production/daily-evidence/core-demo.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 863
     },
     {
       "path": "apps/production/daily-evidence/retro-workspace.html",
@@ -8320,7 +8922,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/production/daily-evidence/retro-workspace.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/retro-workspace.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/retro-workspace.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/retro-workspace.html",
+      "thumbnail": "thumbnails/apps/production/daily-evidence/retro-workspace.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/production/daily-evidence/operations-prototype.html",
@@ -8382,7 +8991,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/production/daily-evidence/operations-prototype.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/operations-prototype.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/operations-prototype.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/production/daily-evidence/operations-prototype.html",
+      "thumbnail": "thumbnails/apps/production/daily-evidence/operations-prototype.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 854
     },
     {
       "path": "apps/workspace/marvie-db/knowledge-base.html",
@@ -8477,7 +9093,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/workspace/marvie-db/knowledge-base.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/marvie-db/knowledge-base.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/marvie-db/knowledge-base.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/marvie-db/knowledge-base.html",
+      "thumbnail": "thumbnails/apps/workspace/marvie-db/knowledge-base.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/workspace/personal-archive.html",
@@ -8610,7 +9233,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/workspace/personal-archive.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/personal-archive.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/personal-archive.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/personal-archive.html",
+      "thumbnail": "thumbnails/apps/workspace/personal-archive.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 2886
     },
     {
       "path": "apps/workspace/bookmarks-workspace-sample.html",
@@ -8719,7 +9349,14 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace-sample.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace-sample.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace-sample.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace-sample.html",
+      "thumbnail": "thumbnails/apps/workspace/bookmarks-workspace-sample.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     },
     {
       "path": "apps/workspace/bookmarks-workspace.html",
@@ -8824,7 +9461,21 @@
       },
       "liveUrl": "https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace.html",
       "screenshotFull": "https://image.thum.io/get/fullpage/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace.html",
-      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace.html"
+      "screenshotFallback": "https://image.thum.io/get/width/1200/noanimate/https://akcizur.github.io/db-test/apps/workspace/bookmarks-workspace.html",
+      "thumbnail": "thumbnails/apps/workspace/bookmarks-workspace.webp",
+      "thumbnailGeneratedAt": "2026-12-29T02:51:59+00:00",
+      "thumbnailEngine": "Playwright / Chromium",
+      "thumbnailStatus": "generated",
+      "thumbnailMode": "full-page",
+      "thumbnailWidth": 1200,
+      "thumbnailHeight": 833
     }
-  ]
+  ],
+  "thumbnailGeneration": {
+    "engine": "Playwright / Chromium",
+    "generatedAt": "2026-12-29T02:51:59+00:00",
+    "success": 92,
+    "failed": 0,
+    "scope": "full-page, no crop; WebP thumbnails saved in repository"
+  }
 }
